@@ -5,6 +5,7 @@ use chadcn_components::badge::{Badge, Tone};
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
 use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
+use chadcn_components::date_picker::DayPicker;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
@@ -369,6 +370,35 @@ fn a_segmented_control_always_has_one_option_picked() {
     assert_eq!(html.matches(" checked").count(), 1, "{html}");
     let html = control("never");
     assert!(html.contains("value=\"1h\" checked"), "{html}");
+}
+
+#[test]
+fn a_day_picker_offers_only_its_days_in_a_monday_first_month() {
+    let html = text(
+        &DayPicker::new(Label("Day"), "day")
+            .day("2026-12-02")
+            .day("2028-02-29")
+            .selected("2026-12-02"),
+    );
+    // December 2026 starts on a Tuesday: one empty cell before the 1st.
+    assert!(
+        html.contains("<tbody><tr><td></td><td><span class=\"cn-day-off\" aria-disabled=\"true\">1</span></td><td><label class=\"cn-day\">"),
+        "{html}"
+    );
+    assert_eq!(html.matches("type=\"radio\"").count(), 2, "{html}");
+    assert!(
+        html.contains("value=\"2026-12-02\" aria-label=\"2 December 2026\" checked"),
+        "{html}"
+    );
+    assert!(html.contains("aria-label=\"29 February 2028\""), "{html}");
+    // Only the month that is not picked is turned away.
+    assert_eq!(html.matches("data-cn-off").count(), 1, "{html}");
+}
+
+#[test]
+#[should_panic(expected = "`2026-02-29` is not a date")]
+fn a_day_picker_rejects_a_day_that_does_not_exist() {
+    text(&DayPicker::new(Label("Day"), "day").day("2026-02-29"));
 }
 
 #[test]

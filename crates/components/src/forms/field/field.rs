@@ -1,12 +1,17 @@
 //! Labelled form fields: text input, password, textarea and select, with help and error text.
 //!
 //! ## Use when
-//! - Someone types or picks a value in a form. Every field has a visible label.
+//! - Someone types a value in a form, or picks one from a long dropdown. Every field has a
+//!   visible label.
 //!
 //! ## Use instead
 //! - Yes or no in a form that is saved: use [`Checkbox`](super::choice::Checkbox).
 //! - A setting that applies at once: use [`Switch`](super::choice::Switch).
 //! - Searching or filtering by typing: use [`SearchField`](super::search_field::SearchField).
+//! - A small count: use [`Stepper`](super::stepper::Stepper).
+//! - A rough amount in a range: use [`Slider`](super::slider::Slider).
+//! - A date: use [`DateInput`](super::date_picker::DateInput).
+//! - A file: use [`FileDrop`](super::file_drop::FileDrop).
 //! - A choice between a few options that need explaining: use
 //!   [`RadioCards`](super::choice::RadioCards).
 //!
@@ -126,8 +131,9 @@ impl<'a> Frame<'a> {
         }
     }
 
-    /// The wrapper and the `<label>`, then `control`, then the messages.
-    fn render(&self, out: &mut String, ui: &'static str, control: impl FnOnce(&mut String)) {
+    /// Writes a whole field: the wrapper with `data-ui`, the `<label>`, what `control`
+    /// writes and the messages.
+    pub fn render(&self, out: &mut String, ui: &'static str, control: impl FnOnce(&mut String)) {
         Tag::open(out, "div")
             .attr("data-ui", ui)
             .finish(&["cn-field"], &Attrs::default());

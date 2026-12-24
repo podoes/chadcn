@@ -12,6 +12,8 @@ pub mod button;
 pub mod card;
 #[path = "forms/choice/choice.rs"]
 pub mod choice;
+#[path = "forms/date_picker/date_picker.rs"]
+pub mod date_picker;
 #[path = "overlays/dialog/dialog.rs"]
 pub mod dialog;
 #[path = "display/empty_state/empty_state.rs"]
@@ -47,6 +49,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "button", css: include_str!("forms/button/button.css"), js: "" },
     Part { name: "card", css: include_str!("display/card/card.css"), js: "" },
     Part { name: "choice", css: include_str!("forms/choice/choice.css"), js: "" },
+    Part { name: "date_picker", css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js") },
     Part { name: "dialog", css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js") },
     Part { name: "empty_state", css: include_str!("display/empty_state/empty_state.css"), js: "" },
     Part { name: "field", css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js") },
@@ -69,6 +72,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "button", dir: "forms/button/", rust: include_str!("forms/button/button.rs"), css: include_str!("forms/button/button.css"), js: "", examples: include_str!("forms/button/examples.rs") },
     Source { name: "card", dir: "display/card/", rust: include_str!("display/card/card.rs"), css: include_str!("display/card/card.css"), js: "", examples: include_str!("display/card/examples.rs") },
     Source { name: "choice", dir: "forms/choice/", rust: include_str!("forms/choice/choice.rs"), css: include_str!("forms/choice/choice.css"), js: "", examples: include_str!("forms/choice/examples.rs") },
+    Source { name: "date_picker", dir: "forms/date_picker/", rust: include_str!("forms/date_picker/date_picker.rs"), css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js"), examples: include_str!("forms/date_picker/examples.rs") },
     Source { name: "dialog", dir: "overlays/dialog/", rust: include_str!("overlays/dialog/dialog.rs"), css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js"), examples: include_str!("overlays/dialog/examples.rs") },
     Source { name: "empty_state", dir: "display/empty_state/", rust: include_str!("display/empty_state/empty_state.rs"), css: include_str!("display/empty_state/empty_state.css"), js: "", examples: include_str!("display/empty_state/examples.rs") },
     Source { name: "field", dir: "forms/field/", rust: include_str!("forms/field/field.rs"), css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js"), examples: include_str!("forms/field/examples.rs") },

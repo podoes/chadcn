@@ -1,0 +1,53 @@
+.cn-date::-webkit-calendar-picker-indicator { cursor: pointer; }
+.cn-date:disabled::-webkit-calendar-picker-indicator { cursor: not-allowed; }
+.cn-cal { max-width: 420px; font-family: var(--cn-font-sans); }
+.cn-cal-head { display: flex; align-items: center; gap: 2px; margin-bottom: var(--cn-space-2); }
+.cn-cal-title { flex: 1; color: var(--cn-ink-strong); font-size: var(--cn-text-lg); font-weight: 600; line-height: 22px; }
+.cn-cal-nav {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cn-radius-sm);
+  background: transparent;
+  color: var(--cn-ink);
+  font-size: var(--cn-text-lg);
+  cursor: pointer;
+}
+.cn-cal-nav:hover { background: var(--cn-hover); }
+.cn-cal-nav:disabled { background: transparent; opacity: 0.4; cursor: not-allowed; }
+.cn-cal-grid { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+.cn-cal-grid th { padding: 6px 0; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-weight: 400; }
+.cn-cal-grid td { padding: 0; text-align: center; }
+.cn-day,
+.cn-day-off {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: var(--cn-radius-sm);
+  font-size: var(--cn-text-md);
+  line-height: 20px;
+}
+.cn-day-off { color: var(--cn-ink-muted); opacity: 0.5; }
+/* A fill tells a day that can be picked from one that cannot, beyond its shade. */
+.cn-day { position: relative; background: var(--cn-hover); color: var(--cn-ink); cursor: pointer; }
+.cn-day:hover { background: var(--cn-selected); }
+.cn-day:has(:checked) { background: var(--cn-action); color: var(--cn-on-action); font-weight: 600; }
+.cn-day:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-day:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+.cn-day-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+/* One month at a time where script can turn the page; all of them where it cannot. */
+@media (scripting: enabled) {
+  .cn-cal-month[data-cn-off] { display: none; }
+}
+@media (scripting: none) {
+  .cn-cal-nav { display: none; }
+  .cn-cal-month + .cn-cal-month { margin-top: var(--cn-space-4); }
+}
+@media (forced-colors: active) {
+  .cn-day { border: 1px solid ButtonText; }
+  .cn-day:has(:checked) { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
+  .cn-day-off { color: GrayText; opacity: 1; }
+}

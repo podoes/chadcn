@@ -37,6 +37,10 @@ pub const CHEVRON_DOWN: Icon = Icon::new(r#"<path d="m6 9 6 6 6-6"/>"#);
 pub const CIRCLE_ALERT: Icon = Icon::new(
     r#"<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>"#,
 );
+/// A chevron pointing left.
+pub const CHEVRON_LEFT: Icon = Icon::new(r#"<path d="m15 18-6-6 6-6"/>"#);
+/// A chevron pointing right.
+pub const CHEVRON_RIGHT: Icon = Icon::new(r#"<path d="m9 18 6-6-6-6"/>"#);
 /// A tick in a circle.
 pub const CIRCLE_CHECK: Icon =
     Icon::new(r#"<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>"#);
