@@ -1,0 +1,40 @@
+.cn-search {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 0 8px 0 15px;
+  border: 1px solid var(--cn-edge);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-field);
+  color: var(--cn-ink-strong);
+  cursor: text;
+}
+.cn-search > .cn-icon { flex: none; width: 18px; height: 18px; }
+.cn-search-input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cn-ink);
+  font: 400 var(--cn-text-md) / 22px var(--cn-font-sans);
+  caret-color: var(--cn-action-text);
+}
+.cn-search-input::placeholder { color: var(--cn-ink-muted); opacity: 1; }
+.cn-search-input::-webkit-search-cancel-button { appearance: none; margin: 0; }
+.cn-search-key {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-xs);
+  color: var(--cn-ink-muted);
+  font: 400 12px / 18px var(--cn-font-mono);
+  white-space: nowrap;
+}
+/* The ring goes around the whole box, not the bare input inside it. */
+.cn-search:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-search .cn-search-input:focus-visible { outline: none; }
+.cn-search:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+.cn-search-input:disabled { cursor: not-allowed; }

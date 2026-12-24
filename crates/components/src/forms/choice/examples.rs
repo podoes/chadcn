@@ -1,7 +1,8 @@
 //! The states of `choice` in the gallery, by name.
 
-use chadcn::Label;
-use chadcn_components::choice::{Checkbox, RadioCards, Switch};
+use chadcn::{Attributes, Label};
+use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
+use chadcn_components::icon;
 use maud::{Markup, html};
 
 use crate::states::{Example, column};
@@ -11,7 +12,37 @@ pub(crate) const STATES: &[Example] = &[
     ("disabled", choices_disabled),
     ("error", choices_error),
     ("radio-cards", radio_cards),
+    ("segmented", segmented),
+    ("segmented-disabled", segmented_disabled),
+    ("focus", segmented_focus),
 ];
+
+fn segmented() -> Markup {
+    column(&html! {
+        (Segmented::new(Label("View"), "view").icon_option("list", icon::INBOX, "List")
+            .icon_option("canvas", icon::COPY, "Canvas").hide_label())
+        (Segmented::new(Label("Period"), "range").option("1h", "1 h").option("24h", "24 h")
+            .option("7d", "7 d").option("30d", "30 d").selected("24h"))
+        (Segmented::new(Label("Log level"), "level").option("all", "All").option("warn", "Warnings")
+            .option("error", "Errors").small().help("Applies to the live log."))
+    })
+}
+
+fn segmented_disabled() -> Markup {
+    column(&html! {
+        (Segmented::new(Label("Restart"), "restart-off").option("crash", "On crash")
+            .option("always", "Always").disabled(true))
+        (Segmented::new(Label("Protocol"), "protocol").option("tcp", "TCP").option("udp", "UDP")
+            .error("This port is HTTP only."))
+    })
+}
+
+fn segmented_focus() -> Markup {
+    column(&html! {
+        (Segmented::new(Label("Period"), "range-focus").option("1h", "1 h").option("24h", "24 h")
+            .flag("data-gallery-focus"))
+    })
+}
 
 fn choices() -> Markup {
     column(&html! {

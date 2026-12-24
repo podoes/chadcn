@@ -232,7 +232,7 @@
   const contrast = (texts, report) => {
     const shown = new Map();
     for (const node of texts) shown.set(node.parentElement, node.data);
-    for (const field of document.querySelectorAll("input:not([type=checkbox], [type=radio], [type=hidden]), textarea")) {
+    for (const field of document.querySelectorAll("input:not([type=checkbox], [type=radio], [type=hidden], [type=range]), textarea")) {
       const text = field.value || field.placeholder;
       if (text && visible(field) && !covered(field)) shown.set(field, text);
     }

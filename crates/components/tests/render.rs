@@ -4,11 +4,16 @@ use chadcn::{Attributes, Id, Label};
 use chadcn_components::badge::{Badge, Tone};
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
-use chadcn_components::choice::{Checkbox, RadioCards, Switch};
+use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
+use chadcn_components::date_picker::DayPicker;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
+use chadcn_components::file_drop::FileDrop;
 use chadcn_components::menu::{Item, Menu};
+use chadcn_components::search_field::SearchField;
+use chadcn_components::slider::Slider;
+use chadcn_components::stepper::Stepper;
 use chadcn_components::table::{Column, Table};
 use chadcn_components::tabs::{LinkTabs, TabPanels};
 use chadcn_components::toast::{Toast, ToastRegion, Tone as ToastTone};
@@ -315,4 +320,134 @@ fn user_text_is_always_escaped() {
     for html in all {
         assert!(!html.contains("<script>"), "{html}");
     }
+}
+
+#[test]
+fn a_search_field_is_named_and_escapes_what_was_searched() {
+    let html = text(
+        &SearchField::new(Label("Search logs"), "q")
+            .value(EVIL)
+            .attr("data-bind", "q"),
+    );
+    assert!(
+        html.contains("<span class=\"cn-sr\">Search logs</span>"),
+        "{html}"
+    );
+    assert!(html.contains("name=\"q\" type=\"search\""), "{html}");
+    assert!(!html.contains("<script>"), "{html}");
+    assert!(html.contains("data-bind=\"q\">"), "{html}");
+}
+
+#[test]
+fn a_file_drop_is_named_by_its_label_and_described_by_the_rest() {
+    let html = text(
+        &FileDrop::new(Label("Drop compose.yml here"), "compose")
+            .accept(".yml")
+            .error("No services."),
+    );
+    for part in [
+        "type=\"file\" accept=\".yml\" aria-labelledby=\"compose-label\"",
+        "aria-describedby=\"compose-hint compose-chosen compose-error\"",
+        "id=\"compose-label\" class=\"cn-drop-title\">Drop compose.yml here</span>",
+        "role=\"status\"",
+    ] {
+        assert!(html.contains(part), "{part} missing in {html}");
+    }
+}
+
+#[test]
+fn a_segmented_control_always_has_one_option_picked() {
+    let control = |selected| {
+        text(
+            &Segmented::new(Label("Range"), "range")
+                .option("1h", "1 h")
+                .option("7d", "7 d")
+                .selected(selected),
+        )
+    };
+    let html = control("7d");
+    assert!(html.contains("value=\"7d\" checked"), "{html}");
+    assert_eq!(html.matches(" checked").count(), 1, "{html}");
+    let html = control("never");
+    assert!(html.contains("value=\"1h\" checked"), "{html}");
+}
+
+#[test]
+fn a_day_picker_offers_only_its_days_in_a_monday_first_month() {
+    let html = text(
+        &DayPicker::new(Label("Day"), "day")
+            .day("2026-12-02")
+            .day("2028-02-29")
+            .selected("2026-12-02"),
+    );
+    // December 2026 starts on a Tuesday: one empty cell before the 1st.
+    assert!(
+        html.contains("<tbody><tr><td></td><td><span class=\"cn-day-off\" aria-disabled=\"true\">1</span></td><td><label class=\"cn-day\">"),
+        "{html}"
+    );
+    assert_eq!(html.matches("type=\"radio\"").count(), 2, "{html}");
+    assert!(
+        html.contains("value=\"2026-12-02\" aria-label=\"2 December 2026\" checked"),
+        "{html}"
+    );
+    assert!(html.contains("aria-label=\"29 February 2028\""), "{html}");
+    // Only the month that is not picked is turned away.
+    assert_eq!(html.matches("data-cn-off").count(), 1, "{html}");
+}
+
+#[test]
+fn a_day_picker_leaves_out_what_is_not_a_date() {
+    let html = text(
+        &DayPicker::new(Label("Day"), "day")
+            .day("2026-02-29")
+            .day("2026-02-28"),
+    );
+    assert!(html.contains("value=\"2026-02-28\""), "{html}");
+    assert!(!html.contains("2026-02-29"), "{html}");
+}
+
+#[test]
+fn a_slider_shows_the_value_the_browser_will_hold() {
+    let slider = |value| {
+        text(
+            &Slider::new(Label("Memory"), "memory")
+                .min(64)
+                .max(1000)
+                .step(64)
+                .value(value)
+                .unit("MB"),
+        )
+    };
+    for (given, held) in [(500, "512"), (0, "64"), (5000, "960")] {
+        let html = slider(given);
+        assert!(html.contains(&format!("value=\"{held}\"")), "{html}");
+        assert!(
+            html.contains(&format!("aria-valuetext=\"{held} MB\"")),
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn a_stepper_says_which_button_is_at_its_end() {
+    let html = text(
+        &Stepper::new(Label("Copies"), "copies")
+            .min(1)
+            .max(8)
+            .value(8),
+    );
+    assert!(
+        html.contains("aria-label=\"Decrease Copies\" aria-controls=\"copies\" class"),
+        "{html}"
+    );
+    assert!(
+        html.contains(
+            "aria-label=\"Increase Copies\" aria-controls=\"copies\" aria-disabled=\"true\""
+        ),
+        "{html}"
+    );
+    assert!(
+        html.contains("type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"8\""),
+        "{html}"
+    );
 }

@@ -91,7 +91,39 @@
 .cn-radio-title { color: var(--cn-ink-strong); font-size: var(--cn-text-md); font-weight: 600; line-height: 20px; }
 .cn-radio-text { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 20px; }
 .cn-radio-card:has(:checked) .cn-radio-text { color: var(--cn-ink); }
+.cn-segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--cn-edge);
+  border-radius: var(--cn-radius-md);
+}
+.cn-segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cn-space-2);
+  min-height: 34px;
+  min-width: 40px;
+  padding: 0 14px;
+  border-radius: var(--cn-radius-sm);
+  color: var(--cn-ink-muted);
+  font: 500 var(--cn-text-md) / 1 var(--cn-font-sans);
+  cursor: pointer;
+}
+.cn-segments-sm .cn-segment { min-height: 28px; padding: 0 11px; font-size: var(--cn-text-sm); }
+.cn-segment:hover { color: var(--cn-ink); }
+.cn-segment:has(:checked) { background: var(--cn-selected); color: var(--cn-ink-strong); font-weight: 600; }
+.cn-segment:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 1px; }
+.cn-segment:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+/* The whole segment is the radio's target; the label draws it. */
+.cn-segment-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
 @media (forced-colors: active) {
+  .cn-segment:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .cn-checkbox, .cn-switch, .cn-radio { appearance: auto; }
   .cn-switch { appearance: none; border: 1px solid CanvasText; }
   .cn-switch::before { top: 2px; left: 2px; background: CanvasText; }

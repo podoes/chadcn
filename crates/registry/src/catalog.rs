@@ -79,7 +79,11 @@ pub fn covering(
         "button" if text => ("button", "Button"),
         "button" => ("button", "IconButton"),
         "input" => match kind {
-            Some("hidden" | "file" | "range" | "color" | "image") => return None,
+            Some("hidden" | "color" | "image") => return None,
+            Some("date") => ("date_picker", "DateInput"),
+            Some("file") => ("file_drop", "FileDrop"),
+            Some("range") => ("slider", "Slider"),
+            Some("search") => ("search_field", "SearchField"),
             Some("checkbox") => ("choice", "Checkbox"),
             Some("radio") => ("choice", "RadioCards"),
             Some("password") => ("field", "PasswordField"),

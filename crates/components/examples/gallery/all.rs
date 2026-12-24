@@ -10,16 +10,26 @@ mod button;
 mod card;
 #[path = "../../src/forms/choice/examples.rs"]
 mod choice;
+#[path = "../../src/forms/date_picker/examples.rs"]
+mod date_picker;
 #[path = "../../src/overlays/dialog/examples.rs"]
 mod dialog;
 #[path = "../../src/display/empty_state/examples.rs"]
 mod empty_state;
 #[path = "../../src/forms/field/examples.rs"]
 mod field;
+#[path = "../../src/forms/file_drop/examples.rs"]
+mod file_drop;
 #[path = "../../src/display/icon/examples.rs"]
 mod icon;
 #[path = "../../src/overlays/menu/examples.rs"]
 mod menu;
+#[path = "../../src/forms/search_field/examples.rs"]
+mod search_field;
+#[path = "../../src/forms/slider/examples.rs"]
+mod slider;
+#[path = "../../src/forms/stepper/examples.rs"]
+mod stepper;
 #[path = "../../src/display/table/examples.rs"]
 mod table;
 #[path = "../../src/navigation/tabs/examples.rs"]
@@ -36,11 +46,16 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("button", button::STATES),
     ("card", card::STATES),
     ("choice", choice::STATES),
+    ("date_picker", date_picker::STATES),
     ("dialog", dialog::STATES),
     ("empty_state", empty_state::STATES),
     ("field", field::STATES),
+    ("file_drop", file_drop::STATES),
     ("icon", icon::STATES),
     ("menu", menu::STATES),
+    ("search_field", search_field::STATES),
+    ("slider", slider::STATES),
+    ("stepper", stepper::STATES),
     ("table", table::STATES),
     ("tabs", tabs::STATES),
     ("toast", toast::STATES),

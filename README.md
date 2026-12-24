@@ -9,9 +9,10 @@ application uses them from the library, and copies one (`chadcn eject`) to chang
 (Button::new("Invite").variant(Variant::Primary).submit())
 ```
 
-In phase 1: button, icon button, field family, checkbox, switch, radio cards, dialog,
-menu, tabs, card, badge, table, toast, empty state, tooltip and icons, with a neutral and
-a warm theme, light and dark.
+So far: button, icon button, field family, search field, slider, stepper, file drop, date
+input and day picker, checkbox, switch, radio cards, segmented control, dialog, menu,
+tabs, card, badge, table, toast, empty state, tooltip and icons, with a neutral and a warm
+theme, light and dark.
 
 ## Start
 

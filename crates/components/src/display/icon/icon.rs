@@ -37,6 +37,10 @@ pub const CHEVRON_DOWN: Icon = Icon::new(r#"<path d="m6 9 6 6 6-6"/>"#);
 pub const CIRCLE_ALERT: Icon = Icon::new(
     r#"<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>"#,
 );
+/// A chevron pointing left.
+pub const CHEVRON_LEFT: Icon = Icon::new(r#"<path d="m15 18-6-6 6-6"/>"#);
+/// A chevron pointing right.
+pub const CHEVRON_RIGHT: Icon = Icon::new(r#"<path d="m9 18 6-6-6-6"/>"#);
 /// A tick in a circle.
 pub const CIRCLE_CHECK: Icon =
     Icon::new(r#"<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>"#);
@@ -63,6 +67,8 @@ pub const INBOX: Icon = Icon::new(
 /// An "i" in a circle.
 pub const INFO: Icon =
     Icon::new(r#"<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>"#);
+/// A minus sign.
+pub const MINUS: Icon = Icon::new(r#"<path d="M5 12h14"/>"#);
 /// A plus sign.
 pub const PLUS: Icon = Icon::new(r#"<path d="M5 12h14"/><path d="M12 5v14"/>"#);
 /// A magnifying glass.
@@ -76,5 +82,8 @@ pub const TRASH: Icon = Icon::new(
 pub const TRIANGLE_ALERT: Icon = Icon::new(
     r#"<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>"#,
 );
+/// An arrow up from a line.
+pub const UPLOAD: Icon =
+    Icon::new(r#"<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M5 21h14"/>"#);
 /// A cross.
 pub const X: Icon = Icon::new(r#"<path d="M18 6 6 18"/><path d="m6 6 12 12"/>"#);

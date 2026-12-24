@@ -1,9 +1,10 @@
-//! Choices: checkbox, switch and radio cards.
+//! Choices: checkbox, switch, radio cards and the segmented control.
 //!
 //! ## Use when
 //! - `Checkbox` for yes or no in a form that is saved with a button.
 //! - `Switch` for a setting that applies at once.
 //! - `RadioCards` for one of a few options that each need a sentence.
+//! - `Segmented` for one of two to five short options, such as a period or a view.
 //!
 //! ## Use instead
 //! - One of many short options: use [`SelectField`](super::field::SelectField).
@@ -13,7 +14,7 @@
 //! - Real checkboxes and radios are underneath, so Space, arrow keys and forms work
 //!   without script.
 //! - A switch has `role="switch"`.
-//! - Radio cards are a `<fieldset>` named by its legend.
+//! - Radio cards and a segmented control are a `<fieldset>` named by its legend.
 //! - Forced colours keep every state visible.
 //!
 //! ## Examples
@@ -38,8 +39,21 @@
 //!     .selected("git");
 //! assert!(source.render().into_string().contains("<fieldset"));
 //! ```
+//! ```
+//! use chadcn::{Attributes, Label};
+//! use chadcn_components::choice::Segmented;
+//! use maud::Render;
+//!
+//! let range = Segmented::new(Label("Period"), "range")
+//!     .option("1h", "1 h")
+//!     .option("24h", "24 h")
+//!     .selected("24h")
+//!     .hide_label()
+//!     .attr("data-on:change", "@get('/stats')");
+//! assert!(range.render().into_string().contains("value=\"24h\" checked"));
+//! ```
 
-use chadcn::{Attributes, Attrs, Label, Tag};
+use chadcn::{Attributes, Attrs, Icon, Label, Tag};
 use maud::Render;
 
 use super::field::Frame;
@@ -196,6 +210,148 @@ impl Attributes for Switch<'_> {
 impl Render for Switch<'_> {
     fn render_to(&self, out: &mut String) {
         self.0.render(out, "switch");
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Segment<'a> {
+    value: &'a str,
+    icon: Option<Icon>,
+    text: &'a str,
+}
+
+/// A few short options in one outlined row, one of them always on: the first
+/// without `selected`. Attributes go on every radio input, so `data-bind` works.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct Segmented<'a> {
+    frame: Frame<'a>,
+    segments: Vec<Segment<'a>>,
+    selected: Option<&'a str>,
+    hide_label: bool,
+    small: bool,
+    attrs: Attrs,
+}
+
+impl<'a> Segmented<'a> {
+    /// A control without options yet, submitted as `name`.
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            segments: Vec::new(),
+            selected: None,
+            hide_label: false,
+            small: false,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// Adds an option that submits `value` and reads `text`.
+    pub fn option(mut self, value: &'a str, text: &'a str) -> Self {
+        self.segments.push(Segment {
+            value,
+            icon: None,
+            text,
+        });
+        self
+    }
+
+    /// Adds an option with an icon before its text.
+    pub fn icon_option(mut self, value: &'a str, icon: Icon, text: &'a str) -> Self {
+        self.segments.push(Segment {
+            value,
+            icon: Some(icon),
+            text,
+        });
+        self
+    }
+
+    /// The value that is picked at first.
+    pub fn selected(mut self, value: &'a str) -> Self {
+        self.selected = Some(value);
+        self
+    }
+
+    /// The label is read but not shown, when what is around says what is chosen.
+    pub fn hide_label(mut self) -> Self {
+        self.hide_label = true;
+        self
+    }
+
+    /// Lower options, for a toolbar.
+    pub fn small(mut self) -> Self {
+        self.small = true;
+        self
+    }
+
+    /// Muted text under the control.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.frame.help = Some(help);
+        self
+    }
+
+    /// The error the server found; `None` when fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.frame.error = error.into();
+        self
+    }
+
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.frame.disabled = disabled;
+        self
+    }
+}
+
+impl Attributes for Segmented<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
+    }
+}
+
+impl Render for Segmented<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        Tag::open(out, "fieldset")
+            .attr("data-ui", "segmented")
+            .maybe("aria-describedby", frame.described_by())
+            .flag("disabled", frame.disabled)
+            .finish(&["cn-field", "cn-fieldset"], &Attrs::default());
+        out.push_str(if self.hide_label {
+            "<legend class=\"cn-sr\">"
+        } else {
+            "<legend class=\"cn-label\">"
+        });
+        frame.label.0.render_to(out);
+        out.push_str("</legend>");
+        out.push_str(if self.small {
+            "<div class=\"cn-segments cn-segments-sm\">"
+        } else {
+            "<div class=\"cn-segments\">"
+        });
+        let picked = self
+            .segments
+            .iter()
+            .position(|s| Some(s.value) == self.selected)
+            .unwrap_or(0);
+        for (at, segment) in self.segments.iter().enumerate() {
+            out.push_str("<label class=\"cn-segment\">");
+            Tag::open(out, "input")
+                .attr("type", "radio")
+                .attr("name", frame.name)
+                .attr("value", segment.value)
+                .maybe("aria-invalid", frame.invalid())
+                .flag("checked", at == picked)
+                .finish(&["cn-segment-input"], &self.attrs);
+            if let Some(icon) = segment.icon {
+                icon.render_to(out);
+            }
+            segment.text.render_to(out);
+            out.push_str("</label>");
+        }
+        out.push_str("</div>");
+        frame.messages(out);
+        out.push_str("</fieldset>");
     }
 }
 

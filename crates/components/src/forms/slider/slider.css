@@ -1,0 +1,41 @@
+.cn-slider { gap: var(--cn-space-1); }
+.cn-slider-head,
+.cn-slider-ends { display: flex; justify-content: space-between; gap: var(--cn-space-3); }
+.cn-slider-value { color: var(--cn-ink); font-size: var(--cn-text-md); line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cn-slider-ends { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 18px; }
+/* The thumb is 22px wide, so the middle of it, where the fill ends, is not at the plain share. */
+/* The server writes where the thumb is into `style`; the script keeps it there. */
+.cn-slider-input {
+  --cn-slider-at: 0;
+  --cn-slider-fill: calc(11px + (100% - 22px) * var(--cn-slider-at));
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  border-radius: var(--cn-radius-sm);
+  cursor: pointer;
+}
+.cn-slider-input::-webkit-slider-runnable-track {
+  height: 7px;
+  border-radius: var(--cn-radius-full);
+  background: linear-gradient(90deg, var(--cn-action) var(--cn-slider-fill), var(--cn-line-strong) var(--cn-slider-fill));
+}
+.cn-slider-input::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin-top: -7.5px;
+  border: 4px solid var(--cn-action);
+  border-radius: 50%;
+  background: var(--cn-ink);
+}
+.cn-slider-input::-moz-range-track { height: 7px; border-radius: var(--cn-radius-full); background: var(--cn-line-strong); }
+.cn-slider-input::-moz-range-progress { height: 7px; border-radius: var(--cn-radius-full); background: var(--cn-action); }
+.cn-slider-input::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border: 4px solid var(--cn-action); border-radius: 50%; background: var(--cn-ink); }
+.cn-slider-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.cn-slider-input[aria-invalid="true"] { outline: 2px solid var(--cn-danger); }
+@media (forced-colors: active) {
+  .cn-slider-input { appearance: auto; }
+}
