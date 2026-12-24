@@ -50,27 +50,36 @@ fn script_data_cannot_leave_its_string() {
 }
 
 #[test]
-fn the_class_check_names_the_file_the_line_and_the_class() {
-    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("classes");
+fn the_check_names_the_file_the_line_the_rule_and_the_fix() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("check");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("a.css"), ".cn-ok, .cn-ok:hover { --cn-x: 1 }").unwrap();
+    std::fs::write(dir.join("theme.css"), ":root { --cn-ink: #000000; }").unwrap();
     std::fs::write(
-        dir.join("a.rs"),
-        "// cn-comment\nlet a = \"cn-ok cn-nope\"; html! { .cn-extra {} \"cn-built-{x}\" };\n",
+        dir.join("a.css"),
+        ".cn-ok:hover { color: var(--cn-ink) }\n#add { color: var(--cn-gone); border-color: #fff }\n",
     )
     .unwrap();
-    let found: Vec<String> = chadcn::check::classes(&dir, &[".cn-extra {}"])
+    std::fs::write(
+        dir.join("a.rs"),
+        "// cn-comment\nlet a = \"cn-ok cn-nope\"; let b = format!(\"cn-built-{x}\");\n",
+    )
+    .unwrap();
+    let found: Vec<(String, usize, &str)> = chadcn::check::app(&dir, &[])
         .unwrap()
         .iter()
-        .map(ToString::to_string)
+        .map(|f| {
+            assert!(!f.fix().is_empty());
+            let file = f.file().file_name().unwrap().to_string_lossy().into_owned();
+            (file, f.line(), f.rule().name())
+        })
         .collect();
-    assert_eq!(found.len(), 2, "{found:?}");
-    assert!(
-        found[0].ends_with("a.rs:2: no CSS rule for `cn-nope`"),
-        "{found:?}"
-    );
-    assert!(
-        found[1].contains("`cn-built-` (write whole class names"),
-        "{found:?}"
+    assert_eq!(
+        found,
+        [
+            ("a.css".to_owned(), 2, "unknown-token"),
+            ("a.css".to_owned(), 2, "raw-colour"),
+            ("a.rs".to_owned(), 2, "unknown-class"),
+            ("a.rs".to_owned(), 2, "built-class"),
+        ]
     );
 }

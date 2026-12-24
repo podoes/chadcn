@@ -126,51 +126,6 @@ impl<'a> Frame<'a> {
     }
 }
 
-/// The methods every field has.
-macro_rules! framed {
-    ($($field:ident),*) => {$(
-        impl<'a> $field<'a> {
-            /// The control's id, when the name is not unique on the page. Default: the name.
-            pub fn id(mut self, id: &'a str) -> Self {
-                self.frame.id = Some(id);
-                self
-            }
-
-            /// Muted text under the control.
-            pub fn help(mut self, help: &'a str) -> Self {
-                self.frame.help = Some(help);
-                self
-            }
-
-            /// The error the server found; `None` when the value is fine.
-            pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-                self.frame.error = error.into();
-                self
-            }
-
-            /// The form cannot be sent without it.
-            pub fn required(mut self) -> Self {
-                self.frame.required = true;
-                self
-            }
-
-            /// Cannot be changed and is not sent.
-            pub fn disabled(mut self, disabled: bool) -> Self {
-                self.frame.disabled = disabled;
-                self
-            }
-        }
-
-        impl Attributes for $field<'_> {
-            fn attrs_mut(&mut self) -> &mut Attrs {
-                &mut self.attrs
-            }
-        }
-    )*};
-}
-
-framed!(Input, PasswordField, TextArea, SelectField);
-
 /// The `type` of a single line input. Passwords have [`PasswordField`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum InputKind {
@@ -250,6 +205,42 @@ impl<'a> Input<'a> {
         self.autocomplete = Some(token);
         self
     }
+
+    /// The control's id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the control.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.frame.help = Some(help);
+        self
+    }
+
+    /// The error the server found; `None` when the value is fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.frame.error = error.into();
+        self
+    }
+
+    /// The form cannot be sent without it.
+    pub fn required(mut self) -> Self {
+        self.frame.required = true;
+        self
+    }
+
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.frame.disabled = disabled;
+        self
+    }
+}
+
+impl Attributes for Input<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
+    }
 }
 
 impl Render for Input<'_> {
@@ -296,6 +287,42 @@ impl<'a> PasswordField<'a> {
     pub fn new_password(mut self) -> Self {
         self.new = true;
         self
+    }
+
+    /// The control's id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the control.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.frame.help = Some(help);
+        self
+    }
+
+    /// The error the server found; `None` when the value is fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.frame.error = error.into();
+        self
+    }
+
+    /// The form cannot be sent without it.
+    pub fn required(mut self) -> Self {
+        self.frame.required = true;
+        self
+    }
+
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.frame.disabled = disabled;
+        self
+    }
+}
+
+impl Attributes for PasswordField<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
     }
 }
 
@@ -364,6 +391,42 @@ impl<'a> TextArea<'a> {
         self.rows = rows;
         self
     }
+
+    /// The control's id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the control.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.frame.help = Some(help);
+        self
+    }
+
+    /// The error the server found; `None` when the value is fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.frame.error = error.into();
+        self
+    }
+
+    /// The form cannot be sent without it.
+    pub fn required(mut self) -> Self {
+        self.frame.required = true;
+        self
+    }
+
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.frame.disabled = disabled;
+        self
+    }
+}
+
+impl Attributes for TextArea<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
+    }
 }
 
 impl Render for TextArea<'_> {
@@ -418,6 +481,42 @@ impl<'a> SelectField<'a> {
     pub fn selected(mut self, value: &'a str) -> Self {
         self.selected = Some(value);
         self
+    }
+
+    /// The control's id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the control.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.frame.help = Some(help);
+        self
+    }
+
+    /// The error the server found; `None` when the value is fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.frame.error = error.into();
+        self
+    }
+
+    /// The form cannot be sent without it.
+    pub fn required(mut self) -> Self {
+        self.frame.required = true;
+        self
+    }
+
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.frame.disabled = disabled;
+        self
+    }
+}
+
+impl Attributes for SelectField<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
     }
 }
 

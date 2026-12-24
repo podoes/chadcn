@@ -1,0 +1,176 @@
+//! The `chadcn` command: arguments in, `chadcn_registry` calls, text or JSON out.
+
+use std::io::Write as _;
+use std::path::Path;
+use std::process::ExitCode;
+
+use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe};
+
+const USAGE: &str = "chadcn: components you own
+
+  chadcn init [--dir src/ui] [--theme neutral|warm]   set up the app in this directory
+  chadcn add <component>...                           copy components and what they need
+  chadcn list [--json]                                the components
+  chadcn describe <component> [--json]                what one is for and how to use it
+  chadcn diff                                         your edits and newer registry versions
+  chadcn update                                       merge newer versions into your copies
+  chadcn check [--json] [dir]                         classes and tokens; default dir: src
+";
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    match run(&args) {
+        Ok((text, code)) => {
+            // A closed pipe (`chadcn list | head`) is not a failure.
+            let _ = std::io::stdout().write_all(text.as_bytes());
+            ExitCode::from(code)
+        }
+        Err(error) => {
+            let mut message = format!("error: {error}");
+            let mut source = std::error::Error::source(&error);
+            while let Some(cause) = source {
+                message.push_str(&format!(": {cause}"));
+                source = cause.source();
+            }
+            // Nothing to do if stderr is gone too.
+            let _ = writeln!(std::io::stderr(), "{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// The output and the exit code: 1 when there is something to fix, 2 for bad usage.
+fn run(args: &[&str]) -> Result<(String, u8), Error> {
+    let here = Path::new(".");
+    let json = args.contains(&"--json");
+    let rest: Vec<&str> = args.iter().copied().filter(|a| *a != "--json").collect();
+    let mut out = String::new();
+    let mut code = 0;
+    match rest.as_slice() {
+        ["init", options @ ..] => {
+            let mut init = Init::default();
+            let mut options = options.iter();
+            while let Some(option) = options.next() {
+                match (*option, options.next()) {
+                    ("--dir", Some(dir)) => init.dir = Path::new(dir),
+                    ("--theme", Some(theme)) => init.theme = theme,
+                    _ => return Ok((USAGE.to_owned(), 2)),
+                }
+            }
+            App::init(here, init)?;
+            out = format!(
+                "Components go in {}. Add to Cargo.toml the crates `chadcn` and `maud`, \
+                 declare `mod ui;`, serve `ui::CSS` and `ui::JS`, then `chadcn add button`.\n",
+                init.dir.display()
+            );
+        }
+        ["add", names @ ..] if !names.is_empty() => {
+            for name in App::open(here)?.add(names)? {
+                out.push_str(&format!("added {name}\n"));
+            }
+        }
+        ["list"] if json => out = to_json(&catalog::manifest()),
+        ["list"] => {
+            for entry in catalog::manifest() {
+                let purpose = describe(entry.name)?.purpose;
+                out.push_str(&format!("{:<12} {purpose}\n", entry.name));
+            }
+        }
+        ["describe", name] => {
+            let d = describe(name)?;
+            if json {
+                out = to_json(&d);
+            } else {
+                out.push_str(&format!("{}: {}\n", d.name, d.purpose));
+                for (title, list) in [
+                    ("Use when", &d.use_when),
+                    ("Use instead", &d.use_instead),
+                    ("Accessibility", &d.accessibility),
+                ] {
+                    out.push_str(&format!("\n{title}\n"));
+                    for item in list {
+                        out.push_str(&format!("  - {item}\n"));
+                    }
+                }
+                for ty in &d.types {
+                    out.push_str(&format!("\n{}\n", ty.name));
+                    for c in &ty.constructors {
+                        let params: Vec<String> = c
+                            .required
+                            .iter()
+                            .map(|p| format!("{}: {}", p.name, p.ty))
+                            .collect();
+                        out.push_str(&format!("  ::{}({})\n", c.name, params.join(", ")));
+                    }
+                    for p in &ty.properties {
+                        out.push_str(&format!(
+                            "  .{}({})  default: {}\n",
+                            p.name,
+                            p.types.join(", "),
+                            p.default
+                        ));
+                    }
+                }
+                for example in &d.examples {
+                    out.push_str(&format!("\nExample\n{example}"));
+                }
+            }
+        }
+        ["diff"] => {
+            for change in App::open(here)?.diff()? {
+                out.push_str(&format!(
+                    "{}: {}\n{}",
+                    change.file.display(),
+                    kind(change.kind),
+                    change.diff
+                ));
+                code = 1;
+            }
+        }
+        ["update"] => {
+            for change in App::open(here)?.update()? {
+                out.push_str(&format!(
+                    "{}: {}\n",
+                    change.file.display(),
+                    kind(change.kind)
+                ));
+                if change.kind == ChangeKind::Conflict {
+                    code = 1;
+                }
+            }
+        }
+        ["check", dirs @ ..] if dirs.len() <= 1 => {
+            let findings = check::run(Path::new(dirs.first().copied().unwrap_or("src")))?;
+            code = u8::from(!findings.is_empty());
+            if json {
+                out = check::to_json(&findings) + "\n";
+            } else {
+                for finding in findings {
+                    out.push_str(&format!("{finding}\n"));
+                }
+            }
+        }
+        [] | ["help" | "--help" | "-h"] => out = USAGE.to_owned(),
+        _ => return Ok((USAGE.to_owned(), 2)),
+    }
+    Ok((out, code))
+}
+
+fn kind(kind: ChangeKind) -> &'static str {
+    match kind {
+        ChangeKind::Edited => "edited by you",
+        ChangeKind::Outdated => "newer version in the registry",
+        ChangeKind::Diverged => "edited by you, and newer in the registry",
+        ChangeKind::Conflict => "merged with conflicts, fix the markers",
+        ChangeKind::Updated => "updated",
+        _ => "changed",
+    }
+}
+
+fn to_json(value: &impl serde::Serialize) -> String {
+    // Only types with string keys are passed here, which always serialise.
+    let mut text = serde_json::to_string_pretty(value).expect("serialisable");
+    text.push('\n');
+    text
+}

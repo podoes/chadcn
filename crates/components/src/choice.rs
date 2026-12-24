@@ -100,87 +100,137 @@ impl<'a> Toggle<'a> {
     }
 }
 
-/// The methods checkbox and switch share.
-macro_rules! toggle {
-    ($(#[$doc:meta])* $name:ident, $ui:literal) => {
-        $(#[$doc])*
-        #[derive(Debug, Clone)]
-        #[must_use = "a component does nothing until it is rendered"]
-        pub struct $name<'a>(Toggle<'a>);
+/// A yes or no that is saved with the form.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct Checkbox<'a>(Toggle<'a>);
 
-        impl<'a> $name<'a> {
-            /// Unchecked, submitted as `name`.
-            pub fn new(label: Label<'a>, name: &'a str) -> Self {
-                Self(Toggle::new(label, name))
-            }
+impl<'a> Checkbox<'a> {
+    /// Off, submitted as `name`.
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self(Toggle::new(label, name))
+    }
 
-            /// Whether it starts on.
-            pub fn checked(mut self, checked: bool) -> Self {
-                self.0.checked = checked;
-                self
-            }
+    /// Whether it starts on.
+    pub fn checked(mut self, checked: bool) -> Self {
+        self.0.checked = checked;
+        self
+    }
 
-            /// What is submitted when on. Default: `on`.
-            pub fn value(mut self, value: &'a str) -> Self {
-                self.0.value = Some(value);
-                self
-            }
+    /// What is submitted when on; the browser sends `on` without it.
+    pub fn value(mut self, value: &'a str) -> Self {
+        self.0.value = Some(value);
+        self
+    }
 
-            /// The id, when the name is not unique on the page. Default: the name.
-            pub fn id(mut self, id: &'a str) -> Self {
-                self.0.frame.id = Some(id);
-                self
-            }
+    /// The id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.0.frame.id = Some(id);
+        self
+    }
 
-            /// Muted text under the label.
-            pub fn help(mut self, help: &'a str) -> Self {
-                self.0.frame.help = Some(help);
-                self
-            }
+    /// Muted text under the label.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.0.frame.help = Some(help);
+        self
+    }
 
-            /// The error the server found; `None` when fine.
-            pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-                self.0.frame.error = error.into();
-                self
-            }
+    /// The error the server found; `None` when fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.0.frame.error = error.into();
+        self
+    }
 
-            /// The form cannot be sent unless it is on.
-            pub fn required(mut self) -> Self {
-                self.0.frame.required = true;
-                self
-            }
+    /// The form cannot be sent unless it is on.
+    pub fn required(mut self) -> Self {
+        self.0.frame.required = true;
+        self
+    }
 
-            /// Cannot be changed and is not sent.
-            pub fn disabled(mut self, disabled: bool) -> Self {
-                self.0.frame.disabled = disabled;
-                self
-            }
-        }
-
-        impl Attributes for $name<'_> {
-            fn attrs_mut(&mut self) -> &mut Attrs {
-                &mut self.0.attrs
-            }
-        }
-
-        impl Render for $name<'_> {
-            fn render_to(&self, out: &mut String) {
-                self.0.render(out, $ui);
-            }
-        }
-    };
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.0.frame.disabled = disabled;
+        self
+    }
 }
 
-toggle!(
-    /// A yes or no that is saved with the form.
-    Checkbox,
-    "checkbox"
-);
-toggle!(
-    /// A setting that applies at once.
-    Switch,
-    "switch"
-);
+impl Attributes for Checkbox<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.0.attrs
+    }
+}
+
+impl Render for Checkbox<'_> {
+    fn render_to(&self, out: &mut String) {
+        self.0.render(out, "checkbox");
+    }
+}
+
+/// A setting that applies at once.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct Switch<'a>(Toggle<'a>);
+
+impl<'a> Switch<'a> {
+    /// Off, submitted as `name`.
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self(Toggle::new(label, name))
+    }
+
+    /// Whether it starts on.
+    pub fn checked(mut self, checked: bool) -> Self {
+        self.0.checked = checked;
+        self
+    }
+
+    /// What is submitted when on; the browser sends `on` without it.
+    pub fn value(mut self, value: &'a str) -> Self {
+        self.0.value = Some(value);
+        self
+    }
+
+    /// The id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.0.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the label.
+    pub fn help(mut self, help: &'a str) -> Self {
+        self.0.frame.help = Some(help);
+        self
+    }
+
+    /// The error the server found; `None` when fine.
+    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+        self.0.frame.error = error.into();
+        self
+    }
+
+    /// The form cannot be sent unless it is on.
+    pub fn required(mut self) -> Self {
+        self.0.frame.required = true;
+        self
+    }
+
+    /// Cannot be changed and is not sent.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.0.frame.disabled = disabled;
+        self
+    }
+}
+
+impl Attributes for Switch<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.0.attrs
+    }
+}
+
+impl Render for Switch<'_> {
+    fn render_to(&self, out: &mut String) {
+        self.0.render(out, "switch");
+    }
+}
 
 #[derive(Debug, Clone, Copy)]
 struct Card<'a> {

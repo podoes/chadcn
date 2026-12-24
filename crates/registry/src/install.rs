@@ -1,0 +1,389 @@
+//! Components copied into an application, and kept up to date.
+//!
+//! An app holds `chadcn.json` (where the files are, and the hash of each as installed)
+//! and `.chadcn/base/` (the installed text itself). With the old text at hand, an update
+//! of an edited file is an ordinary three way merge.
+
+use std::collections::BTreeMap;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde::{Deserialize, Serialize};
+
+use crate::Error;
+use crate::catalog::{self, BASE, Component, hex};
+
+const CONFIG: &str = "chadcn.json";
+const STORE: &str = ".chadcn/base";
+const THEME: &str = chadcn::check::THEME_FILE;
+
+#[derive(Debug, Serialize, Deserialize)]
+struct Config {
+    dir: PathBuf,
+    theme: String,
+    /// Component name to file name to the hash of what was installed.
+    components: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+/// How `init` sets an app up.
+#[derive(Debug, Clone, Copy)]
+#[non_exhaustive]
+pub struct Init<'a> {
+    /// Where the components go, relative to the app.
+    pub dir: &'a Path,
+    /// The theme to start from.
+    pub theme: &'a str,
+}
+
+impl Default for Init<'static> {
+    fn default() -> Self {
+        Self {
+            dir: Path::new("src/ui"),
+            theme: "neutral",
+        }
+    }
+}
+
+/// What differs about one installed file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ChangeKind {
+    /// The app edited it; the registry did not.
+    Edited,
+    /// The registry has a newer version; the app did not edit it.
+    Outdated,
+    /// Both changed.
+    Diverged,
+    /// Both changed and the merge left conflict markers (after `update`).
+    Conflict,
+    /// Updated or merged cleanly (after `update`).
+    Updated,
+}
+
+/// One file that is not as installed, or what `update` did to it.
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct Change {
+    /// The component.
+    pub component: String,
+    /// The file.
+    pub file: PathBuf,
+    /// What differs.
+    pub kind: ChangeKind,
+    /// Unified diffs for `diff`; empty after `update`.
+    pub diff: String,
+}
+
+/// An application that owns copies of components.
+#[derive(Debug)]
+pub struct App {
+    root: PathBuf,
+    config: Config,
+}
+
+impl App {
+    /// Sets `root` up: the theme, the shared files and `ui/mod.rs`.
+    ///
+    /// # Errors
+    /// If it is already set up, the theme is unknown, or a file cannot be written.
+    pub fn init(root: &Path, options: Init<'_>) -> Result<Self, Error> {
+        let path = root.join(CONFIG);
+        if path.exists() {
+            return Err(Error::AlreadyInitialised(path));
+        }
+        let theme = catalog::theme(options.theme)?;
+        let mut app = Self {
+            root: root.to_path_buf(),
+            config: Config {
+                dir: options.dir.to_path_buf(),
+                theme: options.theme.to_owned(),
+                components: BTreeMap::new(),
+            },
+        };
+        app.install("theme", vec![(THEME.to_owned(), theme.into())])?;
+        app.install(BASE.name, BASE.files())?;
+        app.finish()?;
+        Ok(app)
+    }
+
+    /// Opens an app that was set up with [`App::init`].
+    ///
+    /// # Errors
+    /// If `chadcn.json` is missing or unreadable.
+    pub fn open(root: &Path) -> Result<Self, Error> {
+        let path = root.join(CONFIG);
+        let text = match std::fs::read_to_string(&path) {
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                return Err(Error::NotInitialised(root.to_path_buf()));
+            }
+            other => other.map_err(|source| io(&path, source))?,
+        };
+        let config =
+            serde_json::from_str(&text).map_err(|source| Error::Config { path, source })?;
+        Ok(Self {
+            root: root.to_path_buf(),
+            config,
+        })
+    }
+
+    /// Copies components and what they depend on. Installed ones are left alone.
+    /// Returns the names that were added.
+    ///
+    /// # Errors
+    /// If a name is unknown, a file is in the way, or a file cannot be written.
+    pub fn add(&mut self, names: &[&str]) -> Result<Vec<&'static str>, Error> {
+        let mut pending: Vec<&'static Component> = names
+            .iter()
+            .map(|n| catalog::component(n))
+            .collect::<Result<_, _>>()?;
+        let mut added = Vec::new();
+        while let Some(component) = pending.pop() {
+            if self.config.components.contains_key(component.name)
+                || added.contains(&component.name)
+            {
+                continue;
+            }
+            for dependency in component.dependencies() {
+                pending.push(catalog::component(dependency)?);
+            }
+            self.install(component.name, component.files())?;
+            added.push(component.name);
+        }
+        self.finish()?;
+        added.sort_unstable();
+        Ok(added)
+    }
+
+    /// The installed components, without `theme` and `base`.
+    pub fn installed(&self) -> impl Iterator<Item = &str> {
+        self.config
+            .components
+            .keys()
+            .map(String::as_str)
+            .filter(|name| !matches!(*name, "theme" | "base"))
+    }
+
+    /// Where the app's own files and the registry differ.
+    ///
+    /// # Errors
+    /// If a file cannot be read or `git` cannot run.
+    pub fn diff(&self) -> Result<Vec<Change>, Error> {
+        let mut changes = Vec::new();
+        for (component, file, upstream) in self.files()? {
+            let local = self.root.join(&self.config.dir).join(&file);
+            let base = self.root.join(STORE).join(&file);
+            let text = read(&local)?;
+            let installed = &self.config.components[&component][&file];
+            let edited = hex(&text) != *installed;
+            let outdated = hex(&upstream) != *installed;
+            let kind = match (edited, outdated) {
+                (false, false) => continue,
+                (true, false) => ChangeKind::Edited,
+                (false, true) => ChangeKind::Outdated,
+                (true, true) => ChangeKind::Diverged,
+            };
+            let mut diff = String::new();
+            if edited {
+                diff.push_str("# your changes since it was installed\n");
+                diff.push_str(&git_diff(&base, &local)?);
+            }
+            if outdated {
+                let newer = self.root.join(STORE).join(format!("{file}.new"));
+                write(&newer, &upstream)?;
+                diff.push_str("# changes in the registry since it was installed\n");
+                let result = git_diff(&base, &newer);
+                std::fs::remove_file(&newer).map_err(|source| io(&newer, source))?;
+                diff.push_str(&result?);
+            }
+            changes.push(Change {
+                component,
+                file: local,
+                kind,
+                diff,
+            });
+        }
+        Ok(changes)
+    }
+
+    /// Brings installed files up to the registry: untouched files are replaced, edited
+    /// ones merged, and a merge that cannot be done leaves conflict markers.
+    ///
+    /// # Errors
+    /// If a file cannot be read or written, or `git` cannot run.
+    pub fn update(&mut self) -> Result<Vec<Change>, Error> {
+        let mut changes = Vec::new();
+        for (component, file, upstream) in self.files()? {
+            let installed = &self.config.components[&component][&file];
+            if hex(&upstream) == *installed {
+                continue;
+            }
+            let local = self.root.join(&self.config.dir).join(&file);
+            let base = self.root.join(STORE).join(&file);
+            let kind = if hex(&read(&local)?) == *installed {
+                write(&local, &upstream)?;
+                ChangeKind::Updated
+            } else {
+                let newer = self.root.join(STORE).join(format!("{file}.new"));
+                write(&newer, &upstream)?;
+                let status = Command::new("git")
+                    .args([
+                        "merge-file",
+                        "-L",
+                        "yours",
+                        "-L",
+                        "installed",
+                        "-L",
+                        "chadcn",
+                    ])
+                    .args([&local, &base, &newer])
+                    .status()
+                    .map_err(Error::Git)?;
+                std::fs::remove_file(&newer).map_err(|source| io(&newer, source))?;
+                // The exit code is the number of conflicts.
+                if status.success() {
+                    ChangeKind::Updated
+                } else {
+                    ChangeKind::Conflict
+                }
+            };
+            write(&base, &upstream)?;
+            if let Some(files) = self.config.components.get_mut(&component) {
+                files.insert(file, hex(&upstream));
+            }
+            changes.push(Change {
+                component,
+                file: local,
+                kind,
+                diff: String::new(),
+            });
+        }
+        self.finish()?;
+        Ok(changes)
+    }
+
+    /// Every installed file the registry still has, as `(component, file, new content)`.
+    fn files(&self) -> Result<Vec<(String, String, String)>, Error> {
+        let mut files = Vec::new();
+        for (name, installed) in &self.config.components {
+            let upstream = match name.as_str() {
+                "theme" => vec![(THEME.to_owned(), catalog::theme(&self.config.theme)?.into())],
+                "base" => BASE.files(),
+                name => catalog::component(name)?.files(),
+            };
+            for (file, content) in upstream {
+                if installed.contains_key(&file) {
+                    files.push((name.clone(), file, content.into_owned()));
+                }
+            }
+        }
+        Ok(files)
+    }
+
+    fn install(
+        &mut self,
+        component: &str,
+        files: Vec<(String, std::borrow::Cow<'_, str>)>,
+    ) -> Result<(), Error> {
+        let dir = self.root.join(&self.config.dir);
+        if let Some((name, _)) = files.iter().find(|(name, content)| {
+            std::fs::read_to_string(dir.join(name)).is_ok_and(|there| there != **content)
+        }) {
+            return Err(Error::Occupied(dir.join(name)));
+        }
+        let mut hashes = BTreeMap::new();
+        for (name, content) in files {
+            write(&dir.join(&name), &content)?;
+            write(&self.root.join(STORE).join(&name), &content)?;
+            hashes.insert(name, hex(&content));
+        }
+        self.config.components.insert(component.to_owned(), hashes);
+        Ok(())
+    }
+
+    /// Writes `mod.rs` and `chadcn.json` for what is installed.
+    fn finish(&self) -> Result<(), Error> {
+        let dir = self.root.join(&self.config.dir);
+        write(&dir.join("mod.rs"), &self.module())?;
+        let path = self.root.join(CONFIG);
+        let text = serde_json::to_string_pretty(&self.config).map_err(|source| Error::Config {
+            path: path.clone(),
+            source,
+        })?;
+        write(&path, &(text + "\n"))
+    }
+
+    fn module(&self) -> String {
+        let has = |extension: &str| {
+            let mut names: Vec<&String> = self
+                .config
+                .components
+                .values()
+                .flat_map(BTreeMap::keys)
+                .filter(|file| file.ends_with(extension) && *file != THEME)
+                .collect();
+            // The shared file goes first.
+            names.sort_by_key(|name| (!name.starts_with("base."), name.as_str()));
+            names
+        };
+        let mut out = String::from(
+            "//! chadcn components, copied in and yours to change. `chadcn add` rewrites this \
+             file.\n#![allow(\n    dead_code,\n    unused_imports,\n    unreachable_pub,\n    \
+             rustdoc::broken_intra_doc_links,\n    reason = \"an app uses the parts it needs\"\n\
+             )]\n\n",
+        );
+        for file in has(".rs") {
+            out.push_str(&format!("pub mod {};\n", file.trim_end_matches(".rs")));
+        }
+        out.push_str("\n/// Every stylesheet, the theme first. Serve it as one file.\n");
+        out.push_str(&format!(
+            "pub const CSS: &str = concat!(\n    include_str!(\"{THEME}\"),\n"
+        ));
+        for file in has(".css") {
+            out.push_str(&format!("    include_str!(\"{file}\"),\n"));
+        }
+        out.push_str(");\n\n/// Every script. Serve it as one file and load it with `defer`.\n");
+        out.push_str("pub const JS: &str = concat!(\n");
+        for file in has(".js") {
+            out.push_str(&format!("    include_str!(\"{file}\"),\n"));
+        }
+        out.push_str(
+            ");\n\n/// Changes when a style or script does: put it in their URLs.\n\
+             pub const VERSION: u64 = chadcn::fingerprint(CSS) ^ chadcn::fingerprint(JS);\n\n\
+             #[cfg(test)]\nmod test {\n    #[test]\n    fn classes_and_tokens_are_defined() {\n        \
+             let src = concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/src\");\n        \
+             let found = chadcn::check::app(src.as_ref(), &[]).expect(\"src is readable\");\n        \
+             let lines: Vec<String> = found.iter().map(ToString::to_string).collect();\n        \
+             assert!(lines.is_empty(), \"{}\", lines.join(\"\\n\"));\n    }\n}\n",
+        );
+        out
+    }
+}
+
+/// The unified diff of two files; empty when they are equal.
+fn git_diff(old: &Path, new: &Path) -> Result<String, Error> {
+    let output = Command::new("git")
+        .args(["diff", "--no-index", "--no-color", "--"])
+        .args([old, new])
+        .output()
+        .map_err(Error::Git)?;
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+fn read(path: &Path) -> Result<String, Error> {
+    std::fs::read_to_string(path).map_err(|source| io(path, source))
+}
+
+fn write(path: &Path, content: &str) -> Result<(), Error> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|source| io(parent, source))?;
+    }
+    std::fs::write(path, content).map_err(|source| io(path, source))
+}
+
+fn io(path: &Path, source: std::io::Error) -> Error {
+    Error::Io {
+        path: path.to_path_buf(),
+        source,
+    }
+}

@@ -1,0 +1,25 @@
+//! The chadcn catalog and what can be done with it. The `chadcn` command is a thin shell
+//! over this crate; other tools (a linter, a server for agents) use it the same way.
+//!
+//! - [`catalog`] is the registry: every component's files, dependencies and content hash.
+//! - [`describe`] turns a component's source into a [`Description`].
+//! - [`App`] installs, compares and updates components in an application.
+//! - [`check`] runs the class and token check and formats it.
+//!
+//! ```
+//! let button = chadcn_registry::describe("button")?;
+//! assert!(button.types.iter().any(|t| t.name == "IconButton"));
+//! # Ok::<(), chadcn_registry::Error>(())
+//! ```
+
+pub mod catalog;
+pub mod check;
+mod description;
+mod error;
+mod install;
+
+pub use description::{
+    Constructor, Description, Parameter, Property, Type, Variant, Variants, describe, describe_all,
+};
+pub use error::Error;
+pub use install::{App, Change, ChangeKind, Init};
