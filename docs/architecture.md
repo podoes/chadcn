@@ -13,7 +13,8 @@ copies components into your application, which then owns them. Why it is built l
 | `crates/components/themes` | Themes: tokens only. |
 | `crates/components/tests` | Rendered HTML and contrast. Not copied into apps. |
 | `crates/components/examples/gallery` | Every component in every state. |
-| `crates/registry` | Catalog, descriptions, install and update, check; the `chadcn` binary. |
+| `crates/registry` | Catalog, descriptions, install and update, check, docs, MCP; the `chadcn` binary. |
+| `crates/look` | The headless browser behind `chadcn look`: a small DevTools client and the audit. |
 
 ## Run
 
@@ -22,6 +23,34 @@ cargo run --example gallery             # http://127.0.0.1:4600, PORT overrides
 cargo run -p chadcn-registry -- list
 check                                   # the full gate
 ```
+
+## Check
+
+`chadcn check [--json] [--fix] [dir]` runs the class and token rules of `chadcn::check`
+(the ones your app's test runs) and reads each `html!` for raw elements, missing names and
+second main actions. An element that takes `cn-` classes is left alone, which is the way
+to write what a component cannot. A new element a component covers goes in
+`catalog::covering`.
+
+## Look
+
+```sh
+cargo run --example gallery &
+chadcn look button --theme warm-dark                 # a gallery component
+chadcn look snippet.html --width 390                 # a fragment with your app's styles
+chadcn look http://127.0.0.1:3000/ --compare old.png
+```
+
+The rules are in `crates/look/src/audit.js`. Contrast is WCAG AA, a target must be
+24×24px (an inline link in a sentence excepted), and focus order is what `Tab` does. The
+test `look_has_no_findings_on_any_state` runs every gallery address through it, so a new
+state is checked too.
+
+## MCP and docs
+
+`chadcn mcp` speaks JSON-RPC over stdio for the app it starts in; paths must stay inside
+it and addresses must be `http` or `https`. `chadcn docs --llm` prints the installed
+components from your copies. Both read components only through `catalog` and `describe`.
 
 ## Add a component
 

@@ -1,0 +1,7 @@
+# Each of these starts a headless Chromium; one at a time keeps memory and timing calm.
+[test-groups]
+browser = { max-threads = 1 }
+
+[[profile.default.overrides]]
+filter = 'binary(=toast) + binary(=select) + binary(=look) + test(=test::look_has_no_findings_on_any_state) + test(=a_client_can_initialise_and_use_every_tool)'
+test-group = 'browser'

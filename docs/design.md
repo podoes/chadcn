@@ -74,7 +74,10 @@ and name `crate::ui`. The workspace compiles and runs the originals.
 |---|---|
 | `crates/chadcn` | the runtime an app depends on; needs only `maud` |
 | `crates/components` | the canonical component sources, themes, tests, gallery |
-| `crates/registry` | the catalog, descriptions, install and update, the check; the `chadcn` binary |
+| `crates/registry` | the catalog, descriptions, install and update, the check, docs, MCP; the `chadcn` binary |
+| `crates/look` | the headless browser behind `chadcn look` |
+
+An app compiles none of the last two: the tools run from the installed binary.
 
 ## Tokens and themes
 
@@ -126,7 +129,10 @@ tests. A missing part is an error, so a test fails.
 |---|---|---|---|
 | manifest | `catalog::manifest()` | `chadcn list --json` | `[{name, files, dependencies, hash}]` |
 | description | `describe(name)`, `describe_all()` | `chadcn describe <name> --json` | `Description` |
-| class and token check | `check::run(dir)`, `check::to_json` | `chadcn check --json [dir]` | `[{file, line, rule, message, fix}]` |
+| check | `check::run(dir)`, `check::fix`, `check::to_json` | `chadcn check --json [--fix] [dir]` | `[{file, line, rule, message, fix}]` |
+| look | `look::look(root, request)` | `chadcn look <target> --json` | `{url, views: [{width, findings, screenshot, focus_order, tree}]}` |
+| docs for an agent | `docs::for_llm`, `docs::search` | `chadcn docs --llm` | text, or `Description`s |
+| agent server | `mcp::serve` | `chadcn mcp` | MCP over stdio |
 | install, compare, update | `App::{init, open, add, diff, update}` | `init`, `add`, `diff`, `update` | text |
 
 **Stable addresses.** The gallery serves `/c/{component}?state={state}&theme={theme}`: one
@@ -150,8 +156,13 @@ component, the instance and the change to make. Check findings carry a `fix`.
 | `serde`, `serde_json` | registry | `chadcn.json` and the JSON outputs |
 | `thiserror` | registry | the error type |
 | `axum` 0.8.9, `tokio` | gallery only | serve the gallery; the versions podkit pins |
+| `proc-macro2` | registry | line numbers of the maud tokens `check` reads |
 
-The command line is parsed by hand: seven commands, two options.
+The command line is parsed by hand. The DevTools client is 300 lines over the browser's
+debugging pipe, with no port and no websocket; a browser crate would bring an async
+runtime and generated protocol types for the dozen calls used. `look` needs `sh` to hand
+the browser its pipe, so it runs on Unix only. The MCP server is a line-based JSON-RPC
+loop with no SDK.
 
 ## Not done
 

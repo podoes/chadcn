@@ -505,9 +505,16 @@ impl App {
     /// If there is no such component, or the copy cannot be read or is not Rust.
     pub fn describe(&self, name: &str) -> Result<Description, Error> {
         let component = catalog::component(name)?;
-        let copy = |extension| self.local(&format!("{}.{extension}", component.name));
-        let css = component.css.map(|_| read(&copy("css"))).transpose()?;
-        description::from_source(component, &read(&copy("rs"))?, css.as_deref())
+        let mut rust = String::new();
+        let mut css = None;
+        for (file, _) in component.files() {
+            match Path::new(&file).extension().and_then(|e| e.to_str()) {
+                Some("rs") => rust = read(&self.local(&file))?,
+                Some("css") => css = Some(read(&self.local(&file))?),
+                _ => {}
+            }
+        }
+        description::from_source(component, &rust, css.as_deref())
     }
 
     /// The installed files with `extension`, the shared one first, without the theme.
