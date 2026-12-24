@@ -96,7 +96,10 @@ fn a_client_can_initialise_and_use_every_tool() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    assert_eq!(names, ["search", "describe", "tokens", "check", "look"]);
+    assert_eq!(
+        names,
+        ["search", "describe", "tokens", "eject", "check", "look"]
+    );
     // The list is in every conversation's context.
     assert!(
         tools.to_string().len() < 2500,
@@ -144,6 +147,40 @@ fn a_client_can_initialise_and_use_every_tool() {
 
     drop(client.input);
     assert!(client.child.wait().unwrap().success());
+}
+
+#[test]
+fn eject_writes_only_inside_the_app() {
+    let root = app("mcp-eject");
+    let outside = app("mcp-eject-outside");
+    let mut client = Client::start(&root);
+    let (done, failed) = client.call("eject", &json!({ "names": ["button"] }));
+    assert!(!failed && done.contains("ejected button"), "{done}");
+    assert!(done.contains("with_users"), "{done}");
+    assert!(root.join("src/ui/button/button.rs").is_file());
+
+    // A component folder that is a link to somewhere else.
+    std::os::unix::fs::symlink(&outside, root.join("src/ui/badge")).unwrap();
+    let (message, failed) = client.call("eject", &json!({ "names": ["badge"] }));
+    assert!(failed && message.contains("outside"), "{message}");
+    assert!(!outside.join("badge.rs").exists());
+    std::fs::remove_file(root.join("src/ui/badge")).unwrap();
+
+    // A components directory outside, also behind a directory that does not exist yet.
+    let config = std::fs::read_to_string(root.join("chadcn.json")).unwrap();
+    for dir in [
+        "../mcp-eject-outside/ui",
+        "nowhere/../../mcp-eject-outside/ui",
+    ] {
+        std::fs::write(
+            root.join("chadcn.json"),
+            config.replace("\"src/ui\"", &format!("\"{dir}\"")),
+        )
+        .unwrap();
+        let (message, failed) = client.call("eject", &json!({ "names": ["card"] }));
+        assert!(failed && message.contains("outside"), "{dir}: {message}");
+        assert!(!outside.join("ui").exists(), "{dir}");
+    }
 }
 
 #[test]

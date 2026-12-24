@@ -52,7 +52,8 @@ state is checked too.
 ## MCP and docs
 
 `chadcn mcp` speaks JSON-RPC over stdio for the app it starts in; paths must stay inside
-it and addresses must be `http` or `https`. `chadcn docs --llm` prints the
+it and addresses must be `http` or `https`. Its `eject` refuses when a file it would write is
+outside, through `..` or a symlink. `chadcn docs --llm` prints the
 components. Both, and `find` and `describe`, read the app's copy of an ejected component and
 the library's of the others, through `docs::all`.
 

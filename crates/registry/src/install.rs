@@ -123,6 +123,29 @@ pub struct Ejected {
     pub users: Vec<&'static str>,
 }
 
+impl Ejected {
+    /// What to tell whoever asked; `with_users` is how they ask for the users too.
+    #[must_use]
+    pub fn report(&self, with_users: &str) -> String {
+        let mut out = String::new();
+        for name in &self.added {
+            out.push_str(&format!("ejected {name}\n"));
+        }
+        if !self.users.is_empty() {
+            out.push_str(&format!(
+                "{} use the Rust code of what you ejected, and in the library they keep the \
+                 library's: a change to its markup or behaviour does not show in them (a style \
+                 change does).\nTo take them too: {with_users}\n",
+                self.users.join(", "),
+            ));
+        }
+        if out.is_empty() {
+            out.push_str("already ejected\n");
+        }
+        out
+    }
+}
+
 /// An application that uses the library and may own copies of components.
 #[derive(Debug)]
 pub struct App {
@@ -222,6 +245,19 @@ impl App {
         let dir = self.root.join(&self.config.dir);
         // Comparable with canonical source paths; it may have been deleted.
         dir.canonicalize().unwrap_or(dir)
+    }
+
+    /// Every file an eject can write.
+    pub(crate) fn writes(&self) -> Vec<PathBuf> {
+        let dir = self.root.join(&self.config.dir);
+        let mut paths = vec![dir.join("mod.rs"), self.root.join(CONFIG)];
+        for component in &catalog::COMPONENTS {
+            for (file, _) in component.files() {
+                paths.push(dir.join(&file));
+                paths.push(self.base(&file));
+            }
+        }
+        paths
     }
 
     /// The ejected components.

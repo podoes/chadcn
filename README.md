@@ -62,8 +62,8 @@ ejected one, so your changes are in it. Printed only; nothing is written into yo
 chadcn docs --llm
 ```
 
-**MCP server.** `chadcn mcp` serves `search`, `describe`, `tokens`, `check` and
-`look` over stdio for the app in the directory it starts in. To use it, add this to your
+**MCP server.** `chadcn mcp` serves `search`, `describe`, `tokens`, `eject`, `check`
+and `look` over stdio for the app in the directory it starts in. To use it, add this to your
 own MCP configuration:
 
 ```json

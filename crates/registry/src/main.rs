@@ -247,22 +247,8 @@ fn eject(here: &Path, names: &[&str]) -> Result<String, Error> {
         .copied()
         .filter(|n| *n != "--with-users")
         .collect();
-    let mut app = App::open(here)?;
-    let done = app.eject(&names, with_users)?;
-    let mut out = String::new();
-    for name in done.added {
-        out.push_str(&format!("ejected {name}\n"));
-    }
-    if !done.users.is_empty() {
-        out.push_str(&format!(
-            "{} use the Rust code of what you ejected, and in the library they keep the library's: \
-             a change to its markup or behaviour does not show in them (a style change does).\n\
-             To take them too: chadcn eject {} --with-users\n",
-            done.users.join(", "),
-            names.join(" "),
-        ));
-    }
-    Ok(out)
+    let done = App::open(here)?.eject(&names, with_users)?;
+    Ok(done.report(&format!("chadcn eject {} --with-users", names.join(" "))))
 }
 
 fn kind(kind: ChangeKind) -> &'static str {
