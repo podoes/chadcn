@@ -14,7 +14,7 @@ const USAGE: &str = "chadcn: components you own
   chadcn describe <component> [--json]                what one is for and how to use it
   chadcn diff                                         your edits and newer registry versions
   chadcn update                                       merge newer versions into your copies
-  chadcn check [--json] [dir]                         classes and tokens; default dir: src
+  chadcn check [--json] [--fix] [dir]                 mistakes in the sources; default dir: src
 ";
 
 fn main() -> ExitCode {
@@ -140,8 +140,20 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
                 }
             }
         }
-        ["check", dirs @ ..] if dirs.len() <= 1 => {
-            let findings = check::run(Path::new(dirs.first().copied().unwrap_or("src")))?;
+        ["check", options @ ..] => {
+            let fix = options.contains(&"--fix");
+            let dirs: Vec<&str> = options.iter().copied().filter(|o| *o != "--fix").collect();
+            if dirs.len() > 1 || dirs.iter().any(|d| d.starts_with('-')) {
+                return Ok((USAGE.to_owned(), 2));
+            }
+            let dir = Path::new(dirs.first().copied().unwrap_or("src"));
+            let mut findings = check::run(dir)?;
+            if fix {
+                let made = check::fix(&findings)?;
+                findings = check::run(dir)?;
+                // Not on stdout: with `--json` that is the list alone.
+                let _ = writeln!(std::io::stderr(), "fixed {made}");
+            }
             code = u8::from(!findings.is_empty());
             if json {
                 out = check::to_json(&findings) + "\n";

@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 use crate::Error;
 use crate::catalog::{self, BASE, Component, hex};
 
-const CONFIG: &str = "chadcn.json";
+pub(crate) const CONFIG: &str = "chadcn.json";
 const STORE: &str = ".chadcn/base";
 const THEME: &str = chadcn::check::THEME_FILE;
 
@@ -188,6 +188,14 @@ impl App {
         self.finish()?;
         added.sort_unstable();
         Ok(added)
+    }
+
+    /// The directory the components are copied into.
+    #[must_use]
+    pub fn components_dir(&self) -> PathBuf {
+        let dir = self.root.join(&self.config.dir);
+        // Comparable with canonical source paths; it may have been deleted.
+        dir.canonicalize().unwrap_or(dir)
     }
 
     /// The installed components, without `theme` and `base`.

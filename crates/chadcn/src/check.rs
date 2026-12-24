@@ -129,19 +129,10 @@ impl fmt::Display for Finding {
 /// # Errors
 /// If `dir` or a file in it cannot be read.
 pub fn app(dir: &Path, extra_css: &[&str]) -> io::Result<Vec<Finding>> {
-    let mut files = Vec::new();
-    let mut pending = vec![dir.to_path_buf()];
-    while let Some(dir) = pending.pop() {
-        for entry in std::fs::read_dir(dir)? {
-            let path = entry?.path();
-            if path.is_dir() {
-                pending.push(path);
-            } else if path.extension().is_some_and(|e| e == "rs" || e == "css") {
-                files.push((std::fs::read_to_string(&path)?, path));
-            }
-        }
-    }
-    files.sort_by(|a, b| a.1.cmp(&b.1));
+    let files = sources(dir)?
+        .into_iter()
+        .map(|path| Ok((std::fs::read_to_string(&path)?, path)))
+        .collect::<io::Result<Vec<_>>>()?;
 
     let is_css = |path: &Path| path.extension().is_some_and(|e| e == "css");
     let mut classes = BTreeSet::new();
@@ -205,8 +196,30 @@ pub fn app(dir: &Path, extra_css: &[&str]) -> io::Result<Vec<Finding>> {
     Ok(found)
 }
 
-/// The first hex or functional colour on a line of CSS.
-fn colour(line: &str) -> Option<&str> {
+/// Every `.rs` and `.css` file under `dir`, sorted: what [`app`] reads.
+///
+/// # Errors
+/// If a directory cannot be read.
+pub fn sources(dir: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    let mut pending = vec![dir.to_path_buf()];
+    while let Some(dir) = pending.pop() {
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            if path.is_dir() {
+                pending.push(path);
+            } else if path.extension().is_some_and(|e| e == "rs" || e == "css") {
+                files.push(path);
+            }
+        }
+    }
+    files.sort();
+    Ok(files)
+}
+
+/// The first hex or functional colour in a line of CSS or a `style` value.
+#[must_use]
+pub fn colour(line: &str) -> Option<&str> {
     for function in ["rgb(", "rgba(", "hsl(", "hsla(", "oklch(", "oklab("] {
         if line.contains(function) {
             return Some(function);

@@ -82,6 +82,33 @@ pub const THEMES: [(&str, &str); 2] = [
     ("warm", include_str!("../../components/themes/warm.css")),
 ];
 
+/// The component and type that cover an element written by hand, if one does. `kind` is
+/// the `type` of an `input`; `text` says whether there is visible text inside.
+#[must_use]
+pub fn covering(
+    element: &str,
+    kind: Option<&str>,
+    text: bool,
+) -> Option<(&'static str, &'static str)> {
+    Some(match element {
+        "button" if text => ("button", "Button"),
+        "button" => ("button", "IconButton"),
+        "input" => match kind {
+            Some("hidden" | "file" | "range" | "color" | "image") => return None,
+            Some("checkbox") => ("choice", "Checkbox"),
+            Some("radio") => ("choice", "RadioCards"),
+            Some("password") => ("field", "PasswordField"),
+            Some("submit" | "button" | "reset") => ("button", "Button"),
+            _ => ("field", "Input"),
+        },
+        "select" => ("field", "SelectField"),
+        "textarea" => ("field", "TextArea"),
+        "dialog" => ("dialog", "Dialog"),
+        "table" => ("table", "Table"),
+        _ => return None,
+    })
+}
+
 /// The component called `name`; `-` and `_` are the same.
 ///
 /// # Errors
