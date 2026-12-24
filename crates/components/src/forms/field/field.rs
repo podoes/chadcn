@@ -6,6 +6,7 @@
 //! ## Use instead
 //! - Yes or no in a form that is saved: use [`Checkbox`](super::choice::Checkbox).
 //! - A setting that applies at once: use [`Switch`](super::choice::Switch).
+//! - Searching or filtering by typing: use [`SearchField`](super::search_field::SearchField).
 //! - A choice between a few options that need explaining: use
 //!   [`RadioCards`](super::choice::RadioCards).
 //!

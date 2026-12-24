@@ -9,6 +9,7 @@ use chadcn_components::dialog::Dialog;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use chadcn_components::menu::{Item, Menu};
+use chadcn_components::search_field::SearchField;
 use chadcn_components::table::{Column, Table};
 use chadcn_components::tabs::{LinkTabs, TabPanels};
 use chadcn_components::toast::{Toast, ToastRegion, Tone as ToastTone};
@@ -315,4 +316,20 @@ fn user_text_is_always_escaped() {
     for html in all {
         assert!(!html.contains("<script>"), "{html}");
     }
+}
+
+#[test]
+fn a_search_field_is_named_and_escapes_what_was_searched() {
+    let html = text(
+        &SearchField::new(Label("Search logs"), "q")
+            .value(EVIL)
+            .attr("data-bind", "q"),
+    );
+    assert!(
+        html.contains("<span class=\"cn-sr\">Search logs</span>"),
+        "{html}"
+    );
+    assert!(html.contains("name=\"q\" type=\"search\""), "{html}");
+    assert!(!html.contains("<script>"), "{html}");
+    assert!(html.contains("data-bind=\"q\">"), "{html}");
 }

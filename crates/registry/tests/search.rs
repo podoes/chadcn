@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 33] = [
+const NEEDS: [(&str, &str); 35] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -36,6 +36,8 @@ const NEEDS: [(&str, &str); 33] = [
     ("warn before leaving", "dialog"),
     ("show a success notice", "toast"),
     ("progress indicator while deploying", "button"),
+    ("search box", "search_field"),
+    ("filter the list by typing", "search_field"),
 ];
 
 #[test]
