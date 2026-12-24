@@ -141,7 +141,9 @@ fn overview(id: &str, sheet: &str, mode: &str) -> Html<String> {
             switch.tab(theme.0, link)
         };
     }
-    let editor = std::env::var("CHADCN_EDITOR_URL").ok();
+    let editor = std::env::var("CHADCN_EDITOR_URL")
+        .ok()
+        .filter(|url| !url.is_empty());
     let body = html! {
         div class="g-shell" {
             nav class="g-side" aria-label="Components" {
