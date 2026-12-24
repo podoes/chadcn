@@ -16,13 +16,17 @@
 //! ```
 
 mod attrs;
+mod bundle;
 pub mod check;
+mod icon;
 mod id;
 mod label;
 mod tag;
 mod text;
 
 pub use attrs::{Attributes, Attrs};
+pub use bundle::{Bundle, Part};
+pub use icon::Icon;
 pub use id::Id;
 pub use label::Label;
 pub use tag::Tag;

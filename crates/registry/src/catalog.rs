@@ -3,6 +3,7 @@
 use std::borrow::Cow;
 use std::collections::BTreeSet;
 
+use chadcn_components::{SOURCES, Source};
 use serde::Serialize;
 
 use crate::Error;
@@ -13,65 +14,59 @@ use crate::Error;
 pub struct Component {
     /// The name used on the command line, also the module name.
     pub name: &'static str,
-    /// The Rust source; empty for `base`.
+    /// Its folder under the components' `src`, with a trailing `/`; empty if it has none.
+    pub dir: &'static str,
+    /// The Rust source.
     pub rust: &'static str,
     /// The stylesheet, if it has one.
     pub css: Option<&'static str>,
     /// The script, if it has one.
     pub js: Option<&'static str>,
+    /// The gallery states, or empty.
+    pub examples: &'static str,
 }
 
-macro_rules! source {
-    ($file:expr) => {
-        include_str!(concat!("../../components/src/", $file))
-    };
-}
-
-macro_rules! component {
-    ($name:literal, $css:expr, $js:expr) => {
-        Component {
-            name: $name,
-            rust: source!(concat!($name, ".rs")),
-            css: $css,
-            js: $js,
+impl Component {
+    const fn new(source: &Source) -> Self {
+        Self {
+            name: source.name,
+            dir: source.dir,
+            rust: source.rust,
+            css: if source.css.is_empty() {
+                None
+            } else {
+                Some(source.css)
+            },
+            js: if source.js.is_empty() {
+                None
+            } else {
+                Some(source.js)
+            },
+            examples: source.examples,
         }
-    };
-    ($name:literal) => {
-        component!($name, Some(source!(concat!($name, ".css"))), None)
-    };
-    ($name:literal, js) => {
-        component!(
-            $name,
-            Some(source!(concat!($name, ".css"))),
-            Some(source!(concat!($name, ".js")))
-        )
-    };
+    }
 }
 
 /// Shared styles and script every app gets from `init`.
 pub const BASE: Component = Component {
     name: "base",
+    dir: "",
     rust: "",
     css: Some(include_str!("../../components/src/base.css")),
     js: Some(include_str!("../../components/src/base.js")),
+    examples: "",
 };
 
 /// Every component, by name.
-pub const COMPONENTS: [Component; 13] = [
-    component!("badge"),
-    component!("button"),
-    component!("card"),
-    component!("choice"),
-    component!("dialog", js),
-    component!("empty_state"),
-    component!("field", js),
-    component!("icon"),
-    component!("menu", js),
-    component!("table"),
-    component!("tabs", js),
-    component!("toast", js),
-    component!("tooltip", js),
-];
+pub static COMPONENTS: [Component; SOURCES.len()] = {
+    let mut all = [Component::new(&SOURCES[0]); SOURCES.len()];
+    let mut i = 1;
+    while i < SOURCES.len() {
+        all[i] = Component::new(&SOURCES[i]);
+        i += 1;
+    }
+    all
+};
 
 /// The themes `init` can write, by name.
 pub const THEMES: [(&str, &str); 2] = [

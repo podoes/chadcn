@@ -14,6 +14,7 @@ publish = false
 [workspace.dependencies]
 chadcn = { path = "crates/chadcn" }
 chadcn-look = { path = "crates/look" }
+chadcn-components = { path = "crates/components" }
 chadcn-registry = { path = "crates/registry" }
 maud = "0.27.0"
 proc-macro2 = { version = "1", features = ["span-locations"] }

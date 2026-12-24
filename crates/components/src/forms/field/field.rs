@@ -48,18 +48,27 @@ use super::icon;
 
 /// The label, the messages and the ids every field shares.
 #[derive(Debug, Clone)]
-pub(crate) struct Frame<'a> {
-    pub(crate) label: Label<'a>,
-    pub(crate) name: &'a str,
-    pub(crate) id: Option<&'a str>,
-    pub(crate) help: Option<&'a str>,
-    pub(crate) error: Option<&'a str>,
-    pub(crate) required: bool,
-    pub(crate) disabled: bool,
+pub struct Frame<'a> {
+    /// The visible label.
+    pub label: Label<'a>,
+    /// The name the value is submitted as.
+    pub name: &'a str,
+    /// The control's id when it is not the name.
+    pub id: Option<&'a str>,
+    /// Muted text under the control.
+    pub help: Option<&'a str>,
+    /// What is wrong with the value.
+    pub error: Option<&'a str>,
+    /// The form cannot be sent without it.
+    pub required: bool,
+    /// Cannot be changed and is not sent.
+    pub disabled: bool,
 }
 
 impl<'a> Frame<'a> {
-    pub(crate) fn new(label: Label<'a>, name: &'a str) -> Self {
+    /// An empty field.
+    #[must_use]
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
         Self {
             label,
             name,
@@ -71,16 +80,21 @@ impl<'a> Frame<'a> {
         }
     }
 
-    pub(crate) fn id(&self) -> &'a str {
+    /// The control's id.
+    #[must_use]
+    pub fn id(&self) -> &'a str {
         self.id.unwrap_or(self.name)
     }
 
-    pub(crate) fn invalid(&self) -> Option<&'static str> {
+    /// The `aria-invalid` value.
+    #[must_use]
+    pub fn invalid(&self) -> Option<&'static str> {
         self.error.map(|_| "true")
     }
 
     /// The `aria-describedby` value for the messages that exist.
-    pub(crate) fn described_by(&self) -> Option<String> {
+    #[must_use]
+    pub fn described_by(&self) -> Option<String> {
         let id = self.id();
         match (self.help.is_some(), self.error.is_some()) {
             (false, false) => None,
@@ -90,7 +104,8 @@ impl<'a> Frame<'a> {
         }
     }
 
-    pub(crate) fn messages(&self, out: &mut String) {
+    /// Writes the help and error text.
+    pub fn messages(&self, out: &mut String) {
         if let Some(help) = self.help {
             Tag::open(out, "p")
                 .attr("id", format_args!("{}-help", self.id()))

@@ -100,6 +100,7 @@ name = "chadcn-registry"
 version = "0.1.0"
 dependencies = [
  "chadcn",
+ "chadcn-components",
  "chadcn-look",
  "proc-macro2",
  "quote",

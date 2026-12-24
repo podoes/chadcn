@@ -1,26 +1,34 @@
-//! The chadcn component registry: the canonical sources `chadcn add` copies into an app.
+//! The chadcn component registry: maud components with their styles and scripts.
 //!
-//! Every component is one `.rs` file plus its own `.css` and, when it needs one, `.js`.
-//! The module documentation of each file is its machine-readable description.
+//! An app uses them from this crate, and copies one with `chadcn eject` to change it. Each
+//! is a folder `src/<group>/<name>/`; `build.rs` finds them. The module documentation of
+//! each is its machine-readable description.
 #![allow(
     clippy::exhaustive_enums,
     clippy::exhaustive_structs,
     reason = "an app owns its copy of these types, so there is no semver boundary to protect"
 )]
 
-pub mod badge;
-pub mod button;
-pub mod card;
-pub mod choice;
-pub mod dialog;
-pub mod empty_state;
-pub mod field;
-pub mod icon;
-pub mod menu;
-pub mod table;
-pub mod tabs;
-pub mod toast;
-pub mod tooltip;
+mod all;
+
+pub use all::*;
+
+/// The files of one component, for tools: the registry and the gallery.
+#[derive(Debug, Clone, Copy)]
+pub struct Source {
+    /// The module name.
+    pub name: &'static str,
+    /// Its folder under `src`, with a trailing `/`; empty if it has none yet.
+    pub dir: &'static str,
+    /// The Rust source.
+    pub rust: &'static str,
+    /// The stylesheet, or empty.
+    pub css: &'static str,
+    /// The script, or empty.
+    pub js: &'static str,
+    /// The gallery states, or empty.
+    pub examples: &'static str,
+}
 
 /// Compiles and runs the Rust examples of the guide.
 #[cfg(doctest)]
