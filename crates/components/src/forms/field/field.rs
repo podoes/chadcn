@@ -41,7 +41,8 @@
 //! assert!(region.render().into_string().contains("value=\"us\" selected"));
 //! ```
 
-use chadcn::{Attributes, Attrs, Label, Tag};
+use chadcn::{Attrs, Label, Tag};
+use chadcn_macros::component;
 use maud::Render;
 
 use super::icon;
@@ -173,89 +174,24 @@ impl InputKind {
 }
 
 /// A single line input. Attributes go on the `<input>`.
+#[component(field, new = "A text input submitted as `name`.")]
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct Input<'a> {
     frame: Frame<'a>,
+    /// What kind of text it takes.
+    #[set]
     kind: InputKind,
+    /// The value it starts with.
+    #[set]
     value: Option<&'a str>,
+    /// An example of what to type. It is not a label.
+    #[set]
     placeholder: Option<&'a str>,
+    /// The HTML `autocomplete` token.
+    #[set]
     autocomplete: Option<&'a str>,
     attrs: Attrs,
-}
-
-impl<'a> Input<'a> {
-    /// A text input submitted as `name`.
-    pub fn new(label: Label<'a>, name: &'a str) -> Self {
-        Self {
-            frame: Frame::new(label, name),
-            kind: InputKind::default(),
-            value: None,
-            placeholder: None,
-            autocomplete: None,
-            attrs: Attrs::default(),
-        }
-    }
-
-    /// What kind of text it takes.
-    pub fn kind(mut self, kind: InputKind) -> Self {
-        self.kind = kind;
-        self
-    }
-
-    /// The value it starts with.
-    pub fn value(mut self, value: &'a str) -> Self {
-        self.value = Some(value);
-        self
-    }
-
-    /// An example of what to type. It is not a label.
-    pub fn placeholder(mut self, placeholder: &'a str) -> Self {
-        self.placeholder = Some(placeholder);
-        self
-    }
-
-    /// The HTML `autocomplete` token.
-    pub fn autocomplete(mut self, token: &'a str) -> Self {
-        self.autocomplete = Some(token);
-        self
-    }
-
-    /// The control's id, when the name is not unique on the page.
-    pub fn id(mut self, id: &'a str) -> Self {
-        self.frame.id = Some(id);
-        self
-    }
-
-    /// Muted text under the control.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
-        self
-    }
-
-    /// The error the server found; `None` when the value is fine.
-    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-        self.frame.error = error.into();
-        self
-    }
-
-    /// The form cannot be sent without it.
-    pub fn required(mut self) -> Self {
-        self.frame.required = true;
-        self
-    }
-
-    /// Cannot be changed and is not sent.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.frame.disabled = disabled;
-        self
-    }
-}
-
-impl Attributes for Input<'_> {
-    fn attrs_mut(&mut self) -> &mut Attrs {
-        &mut self.attrs
-    }
 }
 
 impl Render for Input<'_> {
@@ -279,66 +215,20 @@ impl Render for Input<'_> {
 }
 
 /// A password input with a button that shows what was typed. Attributes go on the
+/// A password input with a button that shows what was typed. Attributes go on the
 /// `<input>`.
+#[component(
+    field,
+    new = "The current password (`autocomplete=\"current-password\"`)."
+)]
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct PasswordField<'a> {
     frame: Frame<'a>,
-    new: bool,
-    attrs: Attrs,
-}
-
-impl<'a> PasswordField<'a> {
-    /// The current password (`autocomplete="current-password"`).
-    pub fn new(label: Label<'a>, name: &'a str) -> Self {
-        Self {
-            frame: Frame::new(label, name),
-            new: false,
-            attrs: Attrs::default(),
-        }
-    }
-
     /// A password being chosen, so password managers offer a new one.
-    pub fn new_password(mut self) -> Self {
-        self.new = true;
-        self
-    }
-
-    /// The control's id, when the name is not unique on the page.
-    pub fn id(mut self, id: &'a str) -> Self {
-        self.frame.id = Some(id);
-        self
-    }
-
-    /// Muted text under the control.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
-        self
-    }
-
-    /// The error the server found; `None` when the value is fine.
-    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-        self.frame.error = error.into();
-        self
-    }
-
-    /// The form cannot be sent without it.
-    pub fn required(mut self) -> Self {
-        self.frame.required = true;
-        self
-    }
-
-    /// Cannot be changed and is not sent.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.frame.disabled = disabled;
-        self
-    }
-}
-
-impl Attributes for PasswordField<'_> {
-    fn attrs_mut(&mut self) -> &mut Attrs {
-        &mut self.attrs
-    }
+    #[flag]
+    new_password: bool,
+    attrs: Attrs,
 }
 
 impl Render for PasswordField<'_> {
@@ -352,7 +242,7 @@ impl Render for PasswordField<'_> {
                 .attr("type", "password")
                 .attr(
                     "autocomplete",
-                    if self.new {
+                    if self.new_password {
                         "new-password"
                     } else {
                         "current-password"
@@ -375,73 +265,19 @@ impl Render for PasswordField<'_> {
 }
 
 /// A multi line input. Attributes go on the `<textarea>`.
+#[component(field, new = "A textarea of four rows.")]
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct TextArea<'a> {
     frame: Frame<'a>,
+    /// The text it starts with.
+    #[set]
     value: &'a str,
+    /// How many lines are visible.
+    #[set]
+    #[start(4)]
     rows: u8,
     attrs: Attrs,
-}
-
-impl<'a> TextArea<'a> {
-    /// A textarea of four rows.
-    pub fn new(label: Label<'a>, name: &'a str) -> Self {
-        Self {
-            frame: Frame::new(label, name),
-            value: "",
-            rows: 4,
-            attrs: Attrs::default(),
-        }
-    }
-
-    /// The text it starts with.
-    pub fn value(mut self, value: &'a str) -> Self {
-        self.value = value;
-        self
-    }
-
-    /// How many lines are visible.
-    pub fn rows(mut self, rows: u8) -> Self {
-        self.rows = rows;
-        self
-    }
-
-    /// The control's id, when the name is not unique on the page.
-    pub fn id(mut self, id: &'a str) -> Self {
-        self.frame.id = Some(id);
-        self
-    }
-
-    /// Muted text under the control.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
-        self
-    }
-
-    /// The error the server found; `None` when the value is fine.
-    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-        self.frame.error = error.into();
-        self
-    }
-
-    /// The form cannot be sent without it.
-    pub fn required(mut self) -> Self {
-        self.frame.required = true;
-        self
-    }
-
-    /// Cannot be changed and is not sent.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.frame.disabled = disabled;
-        self
-    }
-}
-
-impl Attributes for TextArea<'_> {
-    fn attrs_mut(&mut self) -> &mut Attrs {
-        &mut self.attrs
-    }
 }
 
 impl Render for TextArea<'_> {
@@ -466,72 +302,23 @@ impl Render for TextArea<'_> {
 }
 
 /// A native `<select>`. Attributes go on the `<select>`.
+#[component(field, new = "A select without options yet.")]
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct SelectField<'a> {
     frame: Frame<'a>,
     options: Vec<(&'a str, &'a str)>,
+    /// The value that is picked at first.
+    #[set]
     selected: Option<&'a str>,
     attrs: Attrs,
 }
 
 impl<'a> SelectField<'a> {
-    /// A select without options yet.
-    pub fn new(label: Label<'a>, name: &'a str) -> Self {
-        Self {
-            frame: Frame::new(label, name),
-            options: Vec::new(),
-            selected: None,
-            attrs: Attrs::default(),
-        }
-    }
-
     /// Adds an option that submits `value` and reads `text`.
     pub fn option(mut self, value: &'a str, text: &'a str) -> Self {
         self.options.push((value, text));
         self
-    }
-
-    /// The value that is picked at first.
-    pub fn selected(mut self, value: &'a str) -> Self {
-        self.selected = Some(value);
-        self
-    }
-
-    /// The control's id, when the name is not unique on the page.
-    pub fn id(mut self, id: &'a str) -> Self {
-        self.frame.id = Some(id);
-        self
-    }
-
-    /// Muted text under the control.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
-        self
-    }
-
-    /// The error the server found; `None` when the value is fine.
-    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-        self.frame.error = error.into();
-        self
-    }
-
-    /// The form cannot be sent without it.
-    pub fn required(mut self) -> Self {
-        self.frame.required = true;
-        self
-    }
-
-    /// Cannot be changed and is not sent.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.frame.disabled = disabled;
-        self
-    }
-}
-
-impl Attributes for SelectField<'_> {
-    fn attrs_mut(&mut self) -> &mut Attrs {
-        &mut self.attrs
     }
 }
 

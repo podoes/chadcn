@@ -35,7 +35,8 @@
 //! assert!(delete.render().into_string().contains("aria-label=\"Delete app\""));
 //! ```
 
-use chadcn::{Attributes, Attrs, Id, Label, Tag};
+use chadcn::{Attrs, Id, Label, Tag};
+use chadcn_macros::component;
 use maud::Render;
 
 use super::icon::Icon;
@@ -98,80 +99,42 @@ struct Command<'a> {
 }
 
 /// A button with a text label, or a link drawn as one.
+#[component(new = "A `<button type=\"button\">`.")]
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct Button<'a> {
+    #[required]
     label: &'a str,
     href: Option<&'a str>,
+    /// What the action means.
+    #[set]
     variant: Variant,
+    /// How tall the button is.
+    #[set]
     size: Size,
+    /// An icon before the label.
+    #[set]
     icon: Option<Icon>,
     command: Option<Command<'a>>,
+    /// Submits the form around it.
+    #[flag]
     submit: bool,
+    /// Cannot be pressed. A disabled link loses its `href`.
+    #[set]
     disabled: bool,
+    /// Work is running: shows a spinner and cannot be pressed.
+    #[set]
     loading: bool,
     attrs: Attrs,
 }
 
 impl<'a> Button<'a> {
-    /// A `<button type="button">`.
-    pub fn new(label: &'a str) -> Self {
-        Self {
-            label,
-            href: None,
-            variant: Variant::default(),
-            size: Size::default(),
-            icon: None,
-            command: None,
-            submit: false,
-            disabled: false,
-            loading: false,
-            attrs: Attrs::default(),
-        }
-    }
-
     /// An `<a href>` drawn as a button, for navigation.
     pub fn link(label: &'a str, href: &'a str) -> Self {
         Self {
             href: Some(href),
             ..Self::new(label)
         }
-    }
-
-    /// What the action means.
-    pub fn variant(mut self, variant: Variant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    /// How tall the button is.
-    pub fn size(mut self, size: Size) -> Self {
-        self.size = size;
-        self
-    }
-
-    /// An icon before the label.
-    pub fn icon(mut self, icon: Icon) -> Self {
-        self.icon = Some(icon);
-        self
-    }
-
-    /// Submits the form around it.
-    pub fn submit(mut self) -> Self {
-        self.submit = true;
-        self
-    }
-
-    /// Cannot be pressed. A disabled link loses its `href`.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// Work is running: shows a spinner and cannot be pressed.
-    pub fn loading(mut self, loading: bool) -> Self {
-        self.loading = loading;
-        self
     }
 
     /// Opens the [`Dialog`](super::dialog::Dialog) with this id as a modal.
@@ -190,12 +153,6 @@ impl<'a> Button<'a> {
             target: dialog,
         });
         self
-    }
-}
-
-impl Attributes for Button<'_> {
-    fn attrs_mut(&mut self) -> &mut Attrs {
-        &mut self.attrs
     }
 }
 
@@ -239,50 +196,28 @@ impl Render for Button<'_> {
 }
 
 /// A square button that shows only an icon.
+#[component(new = "`label` is the accessible name; an icon says nothing to a screen reader.")]
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct IconButton<'a> {
+    #[required]
     label: Label<'a>,
+    #[required]
     icon: Icon,
+    /// What the action means.
+    #[set]
     variant: Variant,
+    /// How large the button is.
+    #[set]
     size: Size,
     command: Option<Command<'a>>,
+    /// Cannot be pressed.
+    #[set]
     disabled: bool,
     attrs: Attrs,
 }
 
 impl<'a> IconButton<'a> {
-    /// `label` is the accessible name; an icon says nothing to a screen reader.
-    pub fn new(label: Label<'a>, icon: Icon) -> Self {
-        Self {
-            label,
-            icon,
-            variant: Variant::default(),
-            size: Size::default(),
-            command: None,
-            disabled: false,
-            attrs: Attrs::default(),
-        }
-    }
-
-    /// What the action means.
-    pub fn variant(mut self, variant: Variant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    /// How large the button is.
-    pub fn size(mut self, size: Size) -> Self {
-        self.size = size;
-        self
-    }
-
-    /// Cannot be pressed.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
     /// Opens the dialog with this id as a modal.
     pub fn opens(mut self, dialog: Id<'a>) -> Self {
         self.command = Some(Command {
@@ -292,19 +227,13 @@ impl<'a> IconButton<'a> {
         self
     }
 
-    /// Closes the dialog with this id.
+    /// Closes the dialog with this id without submitting anything.
     pub fn closes(mut self, dialog: Id<'a>) -> Self {
         self.command = Some(Command {
             name: "close",
             target: dialog,
         });
         self
-    }
-}
-
-impl Attributes for IconButton<'_> {
-    fn attrs_mut(&mut self) -> &mut Attrs {
-        &mut self.attrs
     }
 }
 

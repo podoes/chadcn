@@ -80,6 +80,7 @@ dependencies = [
  "axum",
  "chadcn",
  "chadcn-look",
+ "chadcn-macros",
  "chadcn-registry",
  "maud",
  "serde_json",
@@ -93,6 +94,15 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+]
+
+[[package]]
+name = "chadcn-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

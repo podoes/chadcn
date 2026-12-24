@@ -12,6 +12,7 @@ workspace = true
 
 [dependencies]
 chadcn.workspace = true
+chadcn-macros.workspace = true
 maud.workspace = true
 
 [dev-dependencies]
