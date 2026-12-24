@@ -96,13 +96,15 @@ focus ring. It fails when an edge colour is weakened.
 | Menu | `popover="auto"`, anchor positioning | arrow keys, `aria-expanded` |
 | Tooltip | `popover="manual"` | show on hover and focus, placement |
 | Tabs | links need nothing | panel tabs: selection and arrows |
-| Select | native `<select>`, closed control restyled | none |
+| Select | native `<select>`; open list styled with `appearance: base-select` | none |
 | Checkbox, switch, radio | native inputs | none |
 
 All scripts together are 11 kB, 3.5 kB gzipped; all component styles 21 kB, 4.2 kB
-gzipped (unminified, without a theme). The open list of a select is the platform's: a
-styled one needs `appearance: base-select`, which only some browsers have and which needs
-script elsewhere to stay named.
+gzipped (unminified, without a theme). The open list of a select is styled where the
+browser has `appearance: base-select` and stays the platform's elsewhere, without script
+either way. Measured in Chromium 159: role, name, value and type-ahead are the same; an
+arrow key on the closed control opens the list, where the Linux native control changes the
+value in place.
 
 Icons are inline SVG constants, so there is no sprite to serve and a typo does not
 compile. Datastar is not a dependency: components forward its attributes, and their

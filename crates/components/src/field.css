@@ -47,6 +47,36 @@
 .cn-select .cn-input:disabled { cursor: not-allowed; }
 .cn-select > .cn-icon { position: absolute; top: 50%; right: 14px; translate: 0 -50%; color: var(--cn-ink-muted); pointer-events: none; }
 .cn-select option { background: var(--cn-raised); color: var(--cn-ink); }
+/* The open list, where the browser can style it; elsewhere it stays the platform's. */
+@supports (appearance: base-select) {
+  @media (forced-colors: none) {
+    .cn-select select.cn-input,
+    .cn-select select.cn-input::picker(select) { appearance: base-select; }
+    .cn-select select.cn-input { display: flex; align-items: center; }
+    .cn-select select.cn-input::picker-icon { display: none; }
+    .cn-select select.cn-input::picker(select) {
+      margin-block: 7px;
+      padding: 6px;
+      border: 1px solid var(--cn-line-strong);
+      border-radius: var(--cn-radius-lg);
+      background: var(--cn-raised);
+      color: var(--cn-ink);
+      box-shadow: var(--cn-shadow-float);
+    }
+    .cn-select option {
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: var(--cn-radius-sm);
+      background: transparent;
+      cursor: pointer;
+    }
+    .cn-select option:hover,
+    .cn-select option:focus-visible { background: var(--cn-hover); }
+    .cn-select option:focus-visible { outline: 2px solid var(--cn-focus); outline-offset: -2px; }
+    .cn-select option:checked { background: var(--cn-selected); }
+    .cn-select option:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+}
 @media (forced-colors: active) {
   .cn-input:user-invalid, .cn-input[aria-invalid="true"] { border-style: dashed; border-width: 2px; }
   .cn-select .cn-input { appearance: auto; }

@@ -368,12 +368,17 @@ impl Page {
     /// If the browser refuses.
     pub fn press(&mut self, key: Key) -> Result<(), Error> {
         let (name, code) = key.parts();
-        for kind in ["rawKeyDown", "keyUp"] {
-            self.call(
-                "Input.dispatchKeyEvent",
-                &json!({ "type": kind, "key": name, "code": name, "windowsVirtualKeyCode": code }),
-            )?;
+        let mut event = json!({ "key": name, "code": name, "windowsVirtualKeyCode": code });
+        // Without the carriage return nothing is activated.
+        if key == Key::Enter {
+            event["type"] = "keyDown".into();
+            event["text"] = "\r".into();
+        } else {
+            event["type"] = "rawKeyDown".into();
         }
+        self.call("Input.dispatchKeyEvent", &event)?;
+        event["type"] = "keyUp".into();
+        self.call("Input.dispatchKeyEvent", &event)?;
         Ok(())
     }
 

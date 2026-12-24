@@ -29,7 +29,7 @@ pub(crate) fn decode(text: &str) -> Option<Vec<u8>> {
         bits += 6;
         if bits >= 8 {
             bits -= 8;
-            out.push(group.to_be_bytes()[3 - bits / 8]);
+            out.push((group >> bits).to_be_bytes()[3]);
             group &= (1 << bits) - 1;
         }
     }
