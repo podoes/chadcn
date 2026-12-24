@@ -1,0 +1,15 @@
+[package]
+name = "chadcn-components"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "The chadcn component registry: maud components with their CSS and scripts."
+
+[lints]
+workspace = true
+
+[dependencies]
+chadcn.workspace = true
+maud.workspace = true

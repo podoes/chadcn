@@ -1,24 +1,28 @@
-[package]
-name = "chadcn"
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
-description = "TODO: describe chadcn"
-# Before publishing to crates.io: set `license` (or `license-file`) and `repository`,
-# add `keywords`/`categories`, remove the line below, and drop the
-# `[licenses.private]` block from deny.toml so `cargo deny` checks this crate's license too.
+license = "MIT"
+# Before publishing to crates.io: set `repository`, add `keywords`/`categories`,
+# and remove `publish = false`.
 publish = false
 
-[dependencies]
-thiserror = "2.0.21"
+[workspace.dependencies]
+chadcn = { path = "crates/chadcn" }
+chadcn-components = { path = "crates/components" }
+maud = "0.27.0"
 
-[lints.rust]
+[workspace.lints.rust]
 unsafe_code = "deny"            # allow per module only with a SAFETY comment and review
 missing_docs = "warn"           # public items are documented
 unreachable_pub = "warn"        # pub only where the API really exposes it
 variant_size_differences = "warn" # enum variants of very different size waste space; box the big one
 
-[lints.clippy]
+[workspace.lints.clippy]
 # imports
 wildcard_imports = "warn"
 enum_glob_use = "warn"

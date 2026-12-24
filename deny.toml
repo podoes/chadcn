@@ -17,10 +17,6 @@ allow = [
   "MPL-2.0",
 ]
 
-# Workspace crates set `publish = false`, so they are not license-checked.
-[licenses.private]
-ignore = true
-
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"

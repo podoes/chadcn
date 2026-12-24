@@ -8,3 +8,5 @@ future-size-threshold = 4096
 trivial-copy-size-limit = 16
 # `Result<_, E>` with an `E` above 128 B: box the error (`result_large_err`, on by default).
 large-error-threshold = 128
+# docs/rust-style.md: no unwrap() outside tests.
+allow-unwrap-in-tests = true

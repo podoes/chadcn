@@ -1,0 +1,1 @@
+//! The chadcn component registry.
