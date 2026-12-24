@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use crate::{App, Description, Error, catalog, describe_all};
+use crate::{App, Description, Error, catalog};
 
 /// Everything an agent needs to use the components installed in `app`, read from the
 /// app's own copies, so its changes are in it.
@@ -39,7 +39,7 @@ pub fn for_llm(app: &App) -> Result<String, Error> {
         // Writing to a `String` cannot fail.
         let _ = writeln!(
             out,
-            "\nNot installed, add with `chadcn add <name>`: {}",
+            "\nThe other components, see `chadcn describe <name>`: {}",
             missing.join(", ")
         );
     }
@@ -134,115 +134,4 @@ pub fn component(out: &mut String, d: &Description, length: Length) {
         }
         out.push_str("```\n");
     }
-}
-
-/// Words that mean the same when someone says what they need.
-const SYNONYMS: [&[&str]; 9] = [
-    &["pick", "choose", "choice", "select", "option"],
-    &["modal", "popup", "dialog", "confirm"],
-    &[
-        "notify",
-        "notification",
-        "toast",
-        "message",
-        "announce",
-        "tell",
-        "worked",
-        "saved",
-        "finished",
-        "failed",
-        "happened",
-    ],
-    &["empty", "nothing", "yet"],
-    &["list", "row", "data", "table", "column"],
-    &["on", "off", "toggle", "switch", "enable"],
-    &["type", "enter", "input", "field", "form", "text"],
-    &["action", "button", "submit", "press", "click"],
-    &["status", "state", "badge", "tag"],
-];
-
-const STOPWORDS: [&str; 24] = [
-    "a",
-    "an",
-    "the",
-    "of",
-    "to",
-    "for",
-    "in",
-    "on",
-    "one",
-    "two",
-    "three",
-    "or",
-    "and",
-    "with",
-    "is",
-    "it",
-    "that",
-    "something",
-    "someone",
-    "my",
-    "i",
-    "some",
-    "user",
-    "show",
-];
-
-fn words(text: &str) -> impl Iterator<Item = String> {
-    text.split(|c: char| !c.is_alphanumeric())
-        .filter(|w| !w.is_empty())
-        .map(|w| {
-            let w = w.to_lowercase();
-            // Enough to match a plural.
-            match w.strip_suffix('s') {
-                Some(stem) if stem.len() > 2 && !stem.ends_with('s') => stem.to_owned(),
-                _ => w,
-            }
-        })
-}
-
-/// The components that fit `need`, such as "pick one of three options", best first.
-///
-/// # Errors
-/// If a registry source cannot be described.
-pub fn search(need: &str) -> Result<Vec<Description>, Error> {
-    let mut wanted: Vec<String> = words(need)
-        .filter(|w| !STOPWORDS.contains(&w.as_str()))
-        .collect();
-    let same: Vec<String> = SYNONYMS
-        .iter()
-        .filter(|group| wanted.iter().any(|w| group.contains(&w.as_str())))
-        .flat_map(|group| group.iter().map(|w| (*w).to_owned()))
-        .collect();
-    wanted.extend(same);
-    wanted.sort_unstable();
-    wanted.dedup();
-
-    let mut scored: Vec<(usize, Description)> = describe_all()?
-        .into_iter()
-        .filter_map(|d| {
-            let types: Vec<&str> = d
-                .types
-                .iter()
-                .flat_map(|t| [t.name.as_str(), t.doc.as_str()])
-                .collect();
-            // Where a word is found says how much it means. `use_instead` is left out:
-            // it names what the component is not.
-            let places = [
-                (8, format!("{} {}", d.name, types.join(" "))),
-                (4, d.purpose.clone()),
-                (3, d.use_when.join(" ")),
-            ];
-            let score = places
-                .iter()
-                .map(|(weight, text)| {
-                    let has: Vec<String> = words(text).collect();
-                    weight * wanted.iter().filter(|w| has.contains(w)).count()
-                })
-                .sum();
-            (score > 0).then_some((score, d))
-        })
-        .collect();
-    scored.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.name.cmp(b.1.name)));
-    Ok(scored.into_iter().take(4).map(|(_, d)| d).collect())
 }

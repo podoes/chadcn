@@ -85,8 +85,8 @@ impl Finding {
         let subject = &self.subject;
         match self.rule {
             Rule::UnknownClass => format!(
-                "add `.{subject} {{}}` to a stylesheet, correct the spelling, or install the \
-                 component that owns it with `chadcn add <name>` (`chadcn list` shows them)"
+                "add `.{subject} {{}}` to a stylesheet, correct the spelling, or use the \
+                 component that owns it (`chadcn list` shows them)"
             ),
             Rule::BuiltClass => {
                 "write each class as a whole string literal and choose one with `match`".to_owned()

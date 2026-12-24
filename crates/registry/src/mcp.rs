@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::docs::{self, Length};
-use crate::{App, Error, catalog, check, describe, look};
+use crate::{App, Error, catalog, check, describe, describe_all, look, search};
 
 /// Protocol versions whose `initialize` and tools are as implemented here.
 const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -108,7 +108,7 @@ fn tools() -> Value {
         tool(
             "describe",
             "One component: when to use it, how to build it, properties, examples. Reads \
-             the app's own copy when it is installed.",
+             the app's own copy when it has one.",
             &json!({ "name": text("component name, e.g. field") }),
             &["name"],
         ),
@@ -118,12 +118,7 @@ fn tools() -> Value {
             &json!({}),
             &[],
         ),
-        tool(
-            "add",
-            "Copy components and what they need into the app.",
-            &json!({ "names": { "type": "array", "items": { "type": "string" } } }),
-            &["names"],
-        ),
+        // A tool that copies a component into the app (`eject`) belongs here.
         tool(
             "check",
             "Find mistakes in the sources: markup a component covers, unknown classes, \
@@ -175,16 +170,15 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
     let mut out = String::new();
     match name {
         "search" => {
-            let installed = App::open(root).ok();
-            for d in docs::search(string(arguments, "need")?)? {
-                let here = installed
-                    .as_ref()
-                    .is_some_and(|app| app.installed().any(|n| n == d.name));
+            let all = describe_all()?;
+            for d in search::search(string(arguments, "need")?, &all)
+                .into_iter()
+                .take(4)
+            {
                 let _ = writeln!(
                     out,
-                    "{}{}: {}\n  use when: {}",
+                    "{}: {}\n  use when: {}",
                     d.name,
-                    if here { " (installed)" } else { "" },
                     d.purpose,
                     d.use_when.join(" ")
                 );
@@ -197,13 +191,10 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
         "describe" => {
             let name = catalog::component(string(arguments, "name")?)?.name;
             let app = App::open(root).ok();
-            let installed = app.filter(|app| app.installed().any(|n| n == name));
-            let description = match &installed {
+            let own = app.filter(|app| app.installed().any(|n| n == name));
+            let description = match &own {
                 Some(app) => app.describe(name)?,
-                None => {
-                    let _ = writeln!(out, "Not installed; use the `add` tool first.");
-                    describe(name)?
-                }
+                None => describe(name)?,
             };
             docs::component(&mut out, &description, Length::Full);
         }
@@ -218,22 +209,6 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
                     let _ = writeln!(out, "{line}");
                 }
             }
-        }
-        "add" => {
-            let names: Vec<&str> = arguments["names"]
-                .as_array()
-                .map(|list| list.iter().filter_map(Value::as_str).collect())
-                .unwrap_or_default();
-            if names.is_empty() {
-                return Err(Error::BadRequest(
-                    "`names` must list component names".to_owned(),
-                ));
-            }
-            let added = App::open(root)?.add(&names)?;
-            let _ = match added.as_slice() {
-                [] => writeln!(out, "already installed"),
-                added => writeln!(out, "added {}", added.join(", ")),
-            };
         }
         "check" => {
             let dir = inside(root, arguments["dir"].as_str().unwrap_or("src"))?;

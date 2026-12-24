@@ -109,6 +109,12 @@ pub fn covering(
     })
 }
 
+/// How an application names a component's type.
+#[must_use]
+pub fn path(component: &str, type_name: &str) -> String {
+    format!("ui::{component}::{type_name}")
+}
+
 /// The component called `name`; `-` and `_` are the same.
 ///
 /// # Errors

@@ -1,0 +1,59 @@
+//! Needs as someone would say them, and the component that has to come first.
+
+use chadcn_registry::{describe_all, search::search};
+
+const NEEDS: [(&str, &str); 33] = [
+    ("pick one option", "choice"),
+    ("single choice from a few", "choice"),
+    ("choose a plan where each needs explaining", "choice"),
+    ("pick a region from a long dropdown", "field"),
+    ("yes or no in a form", "choice"),
+    ("turn a setting on or off", "choice"),
+    ("accept the terms", "choice"),
+    ("confirm deletion", "dialog"),
+    ("are you sure before destroying", "dialog"),
+    ("modal form", "dialog"),
+    ("secret input", "field"),
+    ("password", "field"),
+    ("email address", "field"),
+    ("write a long multiline description", "field"),
+    ("empty list", "empty_state"),
+    ("nothing to show yet", "empty_state"),
+    ("status of a deploy", "badge"),
+    ("mark something as failed", "badge"),
+    ("transient message", "toast"),
+    ("tell the user it saved", "toast"),
+    ("more actions", "menu"),
+    ("several actions for one object", "menu"),
+    ("compare rows of data", "table"),
+    ("switch between sections of a page", "tabs"),
+    ("navigation between sections", "tabs"),
+    ("explain an icon button on hover", "tooltip"),
+    ("group related content under a heading", "card"),
+    ("a link that looks like a button", "button"),
+    ("start a deploy when pressed", "button"),
+    ("trash icon", "icon"),
+    ("warn before leaving", "dialog"),
+    ("show a success notice", "toast"),
+    ("progress indicator while deploying", "button"),
+];
+
+#[test]
+fn each_need_finds_its_component_first() {
+    let all = describe_all().unwrap();
+    let wrong: Vec<String> = NEEDS
+        .iter()
+        .filter_map(|(need, expected)| {
+            let found: Vec<&str> = search(need, &all).iter().take(3).map(|d| d.name).collect();
+            (found.first() != Some(expected))
+                .then(|| format!("{need:?}: want {expected}, got {found:?}"))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_need_with_nothing_in_common_finds_nothing() {
+    let all = describe_all().unwrap();
+    assert!(search("kubernetes", &all).is_empty());
+}

@@ -68,21 +68,13 @@ struct View {
 
 struct File<'a> {
     path: &'a Path,
-    installed: &'a [&'a str],
     tokens: &'a Tokens,
     findings: &'a mut Vec<Finding>,
 }
 
-pub(super) fn markup(
-    path: &Path,
-    source: &str,
-    installed: &[&str],
-    tokens: &Tokens,
-    findings: &mut Vec<Finding>,
-) {
+pub(super) fn markup(path: &Path, source: &str, tokens: &Tokens, findings: &mut Vec<Finding>) {
     let mut file = File {
         path,
-        installed,
         tokens,
         findings,
     };
@@ -277,17 +269,13 @@ impl File<'_> {
         let styled = element.classes.iter().any(|c| c.starts_with("cn-"));
         let text = has_text(&element.children);
         if !styled && let Some((component, type_name)) = catalog::covering(name, kind, text) {
-            let install = if self.installed.contains(&component) {
-                String::new()
-            } else {
-                format!("run `chadcn add {}`, then ", component.replace('_', "-"))
-            };
             self.report(
                 line,
                 "raw-element",
                 format!("a `{name}` written by hand; `{type_name}` covers it"),
                 format!(
-                    "{install}use `ui::{component}::{type_name}` (`chadcn describe {component}`)"
+                    "use `{}` (`chadcn describe {component}`)",
+                    catalog::path(component, type_name)
                 ),
             );
         }

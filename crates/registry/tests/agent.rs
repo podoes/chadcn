@@ -96,10 +96,7 @@ fn a_client_can_initialise_and_use_every_tool() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    assert_eq!(
-        names,
-        ["search", "describe", "tokens", "add", "check", "look"]
-    );
+    assert_eq!(names, ["search", "describe", "tokens", "check", "look"]);
     // The list is in every conversation's context.
     assert!(
         tools.to_string().len() < 2500,
@@ -110,8 +107,6 @@ fn a_client_can_initialise_and_use_every_tool() {
     let (found, _) = client.call("search", &json!({ "need": "pick one of three options" }));
     assert!(found.starts_with("choice:"), "{found}");
 
-    let (added, failed) = client.call("add", &json!({ "names": ["button"] }));
-    assert_eq!((added.as_str(), failed), ("added button, icon\n", false));
     let (described, _) = client.call("describe", &json!({ "name": "button" }));
     assert!(
         described.contains("Button::new(label: &str)"),
@@ -152,22 +147,6 @@ fn a_client_can_initialise_and_use_every_tool() {
 }
 
 #[test]
-fn a_need_in_plain_words_finds_the_component() {
-    for (need, first) in [
-        ("pick one of three options", "choice"),
-        ("ask before deleting", "dialog"),
-        ("tell the user it worked", "toast"),
-        ("show a list of deployments", "table"),
-        ("turn a setting on", "choice"),
-        ("nothing to show yet", "empty_state"),
-        ("several actions for one object", "menu"),
-    ] {
-        let found = docs::search(need).unwrap();
-        assert_eq!(found.first().map(|d| d.name), Some(first), "{need}");
-    }
-}
-
-#[test]
 fn the_short_docs_show_the_apps_own_changes() {
     let root = app("llm-docs");
     let mut installed = App::open(&root).unwrap();
@@ -186,5 +165,5 @@ fn the_short_docs_show_the_apps_own_changes() {
     assert!(text.contains(".blinking()"), "{text}");
     assert!(text.contains("## badge:"), "{text}");
     assert!(!text.contains("## table:"), "{text}");
-    assert!(text.contains("Not installed"), "{text}");
+    assert!(text.contains("The other components"), "{text}");
 }

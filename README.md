@@ -60,7 +60,7 @@ them. Printed only; nothing is written into your project.
 chadcn docs --llm
 ```
 
-**MCP server.** `chadcn mcp` serves `search`, `describe`, `tokens`, `add`, `check` and
+**MCP server.** `chadcn mcp` serves `search`, `describe`, `tokens`, `check` and
 `look` over stdio for the app in the directory it starts in. To use it, add this to your
 own MCP configuration:
 

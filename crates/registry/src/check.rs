@@ -75,7 +75,6 @@ pub fn run(dir: &Path) -> Result<Vec<Finding>, Error> {
         .map(App::open)
         .transpose()?;
     let owned = app.as_ref().map(App::components_dir);
-    let installed: Vec<&str> = app.iter().flat_map(App::installed).collect();
     let tokens = match &owned {
         Some(owned) => rules::plain_tokens(&owned.join(chadcn::check::THEME_FILE))?,
         None => BTreeMap::new(),
@@ -112,7 +111,7 @@ pub fn run(dir: &Path) -> Result<Vec<Finding>, Error> {
             path: file.clone(),
             source,
         })?;
-        rules::markup(&file, &source, &installed, &tokens, &mut findings);
+        rules::markup(&file, &source, &tokens, &mut findings);
     }
     findings.sort_by(|a, b| (&a.file, a.line, a.rule).cmp(&(&b.file, b.line, b.rule)));
     findings.dedup();

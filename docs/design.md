@@ -131,9 +131,16 @@ tests. A missing part is an error, so a test fails.
 | description | `describe(name)`, `describe_all()` | `chadcn describe <name> --json` | `Description` |
 | check | `check::run(dir)`, `check::fix`, `check::to_json` | `chadcn check --json [--fix] [dir]` | `[{file, line, rule, message, fix}]` |
 | look | `look::look(root, request)` | `chadcn look <target> --json` | `{url, views: [{width, findings, screenshot, focus_order, tree}]}` |
-| docs for an agent | `docs::for_llm`, `docs::search` | `chadcn docs --llm` | text, or `Description`s |
+| docs for an agent | `docs::for_llm` | `chadcn docs --llm` | text, or `Description`s |
+| component for a need | `search::search(need, &descriptions)` | the MCP `search` tool | best first |
 | agent server | `mcp::serve` | `chadcn mcp` | MCP over stdio |
 | install, compare, update | `App::{init, open, add, diff, update}` | `init`, `add`, `diff`, `update` | text |
+
+**Search** is plain ranking over the descriptions: a rare word counts more than a common
+one, a name or a "use when" line more than other prose, a "use instead" line counts for
+the component it points to, and a short list of synonyms covers what people call things.
+`crates/registry/tests/search.rs` is the table of needs and expected first answers; add a
+row when an agent asks for something and gets the wrong component.
 
 **Stable addresses.** The gallery serves `/c/{component}?state={state}&theme={theme}`: one
 state alone, without animation. Themes are `neutral-light`, `neutral-dark`, `warm-light`,
