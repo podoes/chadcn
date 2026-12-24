@@ -99,6 +99,8 @@ const CLEAN: &str = r#"
 <p><label style="display: inline-block; padding: 4px 0"><input type="checkbox"> Remember me</label></p>
 <div style="overflow-x: auto"><div style="width: 900px">A wide table scrolls.</div></div>
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">For screen readers only</span>
+<style>.enters { transition: opacity 400ms; } @starting-style { .enters { opacity: 0; } }</style>
+<p class="enters">Fades in when the page loads</p>
 <button class="cn-button" disabled>Not now</button>
 <button class="cn-button cn-button-primary">Save</button>
 "#;

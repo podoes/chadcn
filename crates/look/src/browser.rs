@@ -299,14 +299,18 @@ impl Page {
         self.settle()
     }
 
-    /// Waits for fonts and two frames, so that what scripts did on load is laid out.
+    /// Waits for fonts, two frames and the animations that end, so that what is measured
+    /// is what stays. An animation still running after two seconds is left to run.
     ///
     /// # Errors
     /// If the page does not answer.
     pub fn settle(&mut self) -> Result<(), Error> {
         self.eval(
             "document.fonts.ready.then(() => new Promise((done) => \
-             requestAnimationFrame(() => requestAnimationFrame(() => done()))))",
+             requestAnimationFrame(() => requestAnimationFrame(() => done())))).then(() => \
+             Promise.race([Promise.allSettled(document.getAnimations()\
+             .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)\
+             .map((a) => a.finished)), new Promise((done) => setTimeout(done, 2000))]))",
         )?;
         Ok(())
     }
