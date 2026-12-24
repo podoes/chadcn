@@ -130,7 +130,8 @@ runs `chadcn update`.
 
 ## MSRV
 
-`rust-version` in `Cargo.toml` is the minimum supported Rust version (currently `1.99`).
+`rust-version` in `Cargo.toml` is the minimum supported Rust version (currently `1.94`), which an app and
+its copied components compile on. The development toolchain is pinned in `rust-toolchain.toml`.
 
 ## Errors
 
