@@ -1,19 +1,22 @@
 # Architecture
 
-chadcn is a component library for maud applications, in the way of shadcn/ui: a command
-copies components into your application, which then owns them. Why it is built like this:
+chadcn is a component library for maud applications. An application uses the components
+from the library and ejects the ones it wants to change: their source is copied into it,
+as shadcn/ui does, and call sites stay as they are. Why it is built like this:
 [design.md](design.md).
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| `crates/chadcn` | Runtime: `Attrs`, `Attributes`, `Tag`, `Label`, `Id`, `check`, `js_string`, `fingerprint`. |
-| `crates/components/src` | One `.rs` per component, with its `.css` and `.js` beside it. |
+| `crates/chadcn` | Runtime an app never copies: `Attrs`, `Attributes`, `Tag`, `Label`, `Id`, `Icon`, `Bundle`, `check`. |
+| `crates/components/src/<group>/<name>/` | One component: `<name>.rs`, `.css`, `.js` and `examples.rs`. |
+| `crates/components/src/<name>.rs` | Components not moved to a folder yet. |
+| `crates/components/build.rs` | Finds the components and writes `src/all.rs` and `examples/gallery/all.rs`. |
 | `crates/components/themes` | Themes: tokens only. |
-| `crates/components/tests` | Rendered HTML and contrast. Not copied into apps. |
+| `crates/components/tests` | Rendered HTML and contrast. |
 | `crates/components/examples/gallery` | Every component in every state. |
-| `crates/registry` | Catalog, descriptions, install and update, check, docs, MCP; the `chadcn` binary. |
+| `crates/registry` | Catalog, descriptions, eject and update, find, check, docs, MCP; the `chadcn` binary. |
 | `crates/look` | The headless browser behind `chadcn look`: a small DevTools client and the audit. |
 
 ## Run
@@ -49,23 +52,30 @@ state is checked too.
 ## MCP and docs
 
 `chadcn mcp` speaks JSON-RPC over stdio for the app it starts in; paths must stay inside
-it and addresses must be `http` or `https`. `chadcn docs --llm` prints the installed
-components from your copies. Both read components only through `catalog` and `describe`.
+it and addresses must be `http` or `https`. `chadcn docs --llm` prints the
+components. Both, and `find` and `describe`, read the app's copy of an ejected component and
+the library's of the others, through `docs::all`.
 
 ## Add a component
 
-1. `crates/components/src/<name>.rs`, `<name>.css` and, if unavoidable, `<name>.js`.
-   Module docs: a first line saying what it is, `## Use when`, `## Use instead`,
-   `## Accessibility`, `## Examples` with two doc tests.
+Add a folder `crates/components/src/<group>/<name>/`; the group is a folder such as
+`forms`, `overlays`, `display` or `navigation`, and is not part of the import path. No
+list names it: the next build finds it and rewrites `src/all.rs`, which you commit.
+
+1. `<name>.rs`, `<name>.css` and, if unavoidable, `<name>.js`. Module docs: a first line
+   saying what it is, `## Use when`, `## Use instead`, `## Accessibility`, `## Examples`
+   with two doc tests.
 2. A builder struct per element. Required values are `new` arguments; `Label` for
    accessible names. Implement `Attributes` and `Render`, mark the type `#[must_use]`, put
-   `data-ui="<name>"` on the root. Write public methods out, not through a macro: the
-   description is read from the source.
-3. Classes start with `cn-<name>`; colours, corners and type come from tokens. Cover
+   `data-ui="<name>"` on the root. Setters two types share go in a `macro_rules!` without
+   arguments in the same file, so a copy holds them and the description reader sees them.
+3. A copy must work beside the library: import siblings as `use super::<name>`, use no
+   `pub(crate)` item, and put a type other components take as an argument in `chadcn`.
+   A test checks the last two.
+4. Classes start with `cn-<name>`; colours, corners and type come from tokens. Cover
    `forced-colors`; `base.css` already handles reduced motion.
-4. `pub mod` in `src/lib.rs`, an entry in `catalog::COMPONENTS`, states in
-   `examples/gallery/states.rs`, its files in the gallery's `COMPONENT_CSS` and `SCRIPT`.
-5. Tests in `tests/render.rs`, including the escaping test.
+5. `examples.rs`: `pub(crate) const STATES: &[Example]`, the gallery's states.
+6. Tests in `tests/render.rs`, including the escaping test.
 
 ## Theme
 
@@ -79,11 +89,10 @@ Edit `ui/theme.css` in your app, or add a file to `crates/components/themes` and
 cargo install --path crates/registry      # the `chadcn` command
 cd my-app
 chadcn init --theme warm                  # or neutral
-chadcn add button field dialog table
 ```
 
-Add `chadcn` and `maud` to `Cargo.toml`, declare `mod ui;`, serve `ui::CSS` and `ui::JS`
-(put `ui::VERSION` in their URLs) and render:
+Add `chadcn`, `chadcn-components` and `maud` to `Cargo.toml` and declare `mod ui;`. Serve
+`ui::ASSETS.css` and `ui::ASSETS.js` (put `ui::ASSETS.version` in their URLs) and render:
 
 ```rust
 use chadcn::Attributes; // `attr`, `flag` and `class`
@@ -99,7 +108,23 @@ fn actions() -> Markup {
 # assert!(actions().into_string().contains("cn-button-primary"));
 ```
 
-In an app the path is `crate::ui::button`.
+In an app the path is `crate::ui::button`, before and after ejecting.
+
+## Change a component in your app
+
+```sh
+chadcn find delete confirm   # the component, its file and line, and whether you ejected it
+chadcn eject button          # src/ui/button/; `ui::button` is now your copy
+chadcn diff                  # your changes, and newer ones in the registry
+chadcn update                # merge the newer ones into your copies
+```
+
+A library component that uses an ejected one (`dialog` draws its buttons with `button`)
+keeps using the library's Rust code. Your style changes reach it, your Rust changes do
+not. `eject` names those components, and `--with-users` copies them too.
+
+Install the `chadcn` command from the same version as the library your app depends on:
+it copies its own sources.
 
 ## Move a podkit page over
 
@@ -155,7 +180,7 @@ with `ui-` ones, but the two token sets live side by side until the last page.
 ## Semver
 
 The runtime crate follows semver. Components do not: an app gets a new version when it
-runs `chadcn update`.
+updates the library, and for an ejected component when it runs `chadcn update`.
 
 ## MSRV
 

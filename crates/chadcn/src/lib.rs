@@ -1,5 +1,5 @@
-//! The part of chadcn an application does not copy: the attribute type every component
-//! forwards, the class name check, and a few helpers that must not fork.
+//! What the components stand on and an application never copies: the attribute type every
+//! component forwards, the icon and bundle types, the class name check and a few helpers.
 //!
 //! ```
 //! use chadcn::{Attrs, Tag};
