@@ -60,7 +60,8 @@ the library's of the others, through `docs::all`.
 
 Add a folder `crates/components/src/<group>/<name>/`; the group is a folder such as
 `forms`, `overlays`, `display` or `navigation`, and is not part of the import path. No
-list names it: the next build finds it and rewrites `src/all.rs`, which you commit.
+list names it: the next build finds it and rewrites `src/all.rs`, which you commit; `check`
+fails when a build changes the tree.
 
 1. `<name>.rs`, `<name>.css` and, if unavoidable, `<name>.js`. Module docs: a first line
    saying what it is, `## Use when`, `## Use instead`, `## Accessibility`, `## Examples`
