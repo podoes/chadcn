@@ -4,12 +4,15 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, docs, look, mcp};
+use chadcn_registry::{
+    App, ChangeKind, Error, Init, catalog, check, describe, docs, find, look, mcp,
+};
 
 const USAGE: &str = "chadcn: a component library, and components you own
 
   chadcn init [--dir src/ui] [--theme neutral|warm]   set up the app in this directory
   chadcn eject <component>... [--with-users]          copy components here to change them
+  chadcn find <word>...                               which component, in which file
   chadcn list [--json]                                the components
   chadcn describe <component> [--json]                what one is for and how to use it
   chadcn diff                                         your edits and newer registry versions
@@ -71,6 +74,22 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             );
         }
         ["eject", names @ ..] if !names.is_empty() => out = eject(here, names)?,
+        ["find", words @ ..] if !words.is_empty() => {
+            for hit in find(here, &words.join(" "))?.into_iter().take(5) {
+                let ejected = if hit.ejected { " (ejected)" } else { "" };
+                out.push_str(&format!(
+                    "{:<12} {}:{}{ejected}  {}\n",
+                    hit.name,
+                    hit.file.display(),
+                    hit.line,
+                    hit.text
+                ));
+            }
+            if out.is_empty() {
+                out = "nothing matches; `chadcn list` shows the components\n".to_owned();
+                code = 1;
+            }
+        }
         ["list"] if json => out = to_json(&catalog::manifest()),
         ["list"] => {
             for entry in catalog::manifest() {

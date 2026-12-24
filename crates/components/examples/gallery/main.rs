@@ -4,6 +4,10 @@
 //! - `/c/{component}?state={state}&theme={theme}` renders one state alone, without
 //!   animation, for screenshots and tools.
 //! - `/index.json` lists every such address.
+//!
+//! A component shows its source file. A click copies the path, or opens the URL in
+//! `CHADCN_EDITOR_URL`, where `{path}` stands for the absolute path, such as
+//! `vscode://file{path}`.
 
 mod all;
 mod states;
@@ -45,6 +49,22 @@ static STATES: LazyLock<Vec<State>> = LazyLock::new(|| {
 });
 
 const GALLERY_JS: &str = include_str!("gallery.js");
+
+/// The component's source: what is shown, and a link to it when `editor` is a URL.
+fn source(name: &str, editor: Option<&str>) -> Markup {
+    let dir = chadcn_registry::catalog::component(name).map_or("", |c| c.dir);
+    let file = format!("src/{dir}{name}.rs");
+    let shown = format!("crates/components/{file}");
+    html! {
+        @if let Some(editor) = editor {
+            a class="g-path" href=(editor.replace("{path}", &format!("{}/{file}", env!("CARGO_MANIFEST_DIR")))) {
+                (shown)
+            }
+        } @else {
+            button class="g-path" type="button" data-copy=(shown) title="Copy the path" { (shown) }
+        }
+    }
+}
 
 const PAGE_CSS: &str = include_str!("gallery.css");
 
@@ -121,6 +141,7 @@ fn overview(id: &str, sheet: &str, mode: &str) -> Html<String> {
             switch.tab(theme.0, link)
         };
     }
+    let editor = std::env::var("CHADCN_EDITOR_URL").ok();
     let body = html! {
         div class="g-shell" {
             nav class="g-side" aria-label="Components" {
@@ -137,6 +158,7 @@ fn overview(id: &str, sheet: &str, mode: &str) -> Html<String> {
                     section id=(d.name) class="g-section" {
                         h2 { (d.name.replace('_', " ")) }
                         p { (d.purpose.replace('`', "")) }
+                        (source(d.name, editor.as_deref()))
                         div class="g-states" {
                             @for state in STATES.iter().filter(|s| s.component == d.name) {
                                 figure class="g-state" {
@@ -257,7 +279,7 @@ async fn main() -> std::io::Result<()> {
 mod test {
     use chadcn_look::{Options, Page, find, inspect};
 
-    use super::{STATES, index, router};
+    use super::{STATES, index, router, source};
 
     /// Every address of `/index.json` in a real browser, on a phone and on a desktop.
     #[tokio::test(flavor = "multi_thread")]
@@ -302,6 +324,22 @@ mod test {
                 state.name
             );
         }
+    }
+
+    #[test]
+    fn a_component_shows_its_file_and_opens_it_in_the_configured_editor() {
+        let copy = source("button", None).into_string();
+        assert!(
+            copy.contains("data-copy=\"crates/components/src/forms/button/button.rs\""),
+            "{copy}"
+        );
+        let open = source("badge", Some("ed://open{path}")).into_string();
+        let href = concat!(
+            "href=\"ed://open",
+            env!("CARGO_MANIFEST_DIR"),
+            "/src/badge.rs\""
+        );
+        assert!(open.contains(href), "{open}");
     }
 
     #[test]

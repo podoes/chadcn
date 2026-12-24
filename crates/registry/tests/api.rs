@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use chadcn_registry::{
-    App, ChangeKind, Description, Error, Init, catalog, check, describe, describe_all,
+    App, ChangeKind, Description, Error, Init, catalog, check, describe, describe_all, find,
 };
 
 /// A fresh directory for one test.
@@ -418,4 +418,34 @@ fn a_merge_that_fails_changes_nothing() {
         );
     }
     assert!(!root.join(".chadcn/base/card/card.css.new").exists());
+}
+
+#[test]
+fn find_points_at_the_line_that_says_it_in_the_apps_copy() {
+    let root = scratch("find");
+    let first = |need| find(&root, need).unwrap().remove(0);
+    // A visible text of the gallery that nothing else says.
+    let server = first("Falkenstein");
+    assert_eq!(server.name, "field");
+    assert!(
+        server.file.ends_with("forms/field/examples.rs"),
+        "{server:?}"
+    );
+    assert!(server.text.contains("Falkenstein"), "{server:?}");
+
+    let mut app = App::init(&root, Init::default()).unwrap();
+    app.eject(&["button"], false).unwrap();
+    let copy = root.join("src/ui/button/button.rs");
+    let text = std::fs::read_to_string(&copy).unwrap();
+    std::fs::write(&copy, format!("//! Mine.\n{text}")).unwrap();
+    let hit = first("square button with only an icon");
+    assert_eq!((hit.name, hit.ejected), ("button", true));
+    assert_eq!(hit.file, Path::new("src/ui/button/button.rs"));
+    let line = std::fs::read_to_string(&copy)
+        .unwrap()
+        .lines()
+        .nth(hit.line - 1)
+        .unwrap()
+        .to_owned();
+    assert!(line.contains("square button"), "{line}");
 }

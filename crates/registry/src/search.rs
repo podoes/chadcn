@@ -6,7 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::Description;
+use crate::{Description, catalog};
 
 /// How much finding a word somewhere says about a component.
 const NAME: f64 = 8.0;
@@ -153,7 +153,7 @@ impl Index {
 }
 
 /// The string literals a person would read in an example.
-fn texts(example: &str) -> impl Iterator<Item = &str> {
+pub(crate) fn texts(example: &str) -> impl Iterator<Item = &str> {
     example
         .lines()
         .filter(|line| !line.trim_start().starts_with("assert"))
@@ -177,7 +177,9 @@ fn index(all: &[Description]) -> Vec<Index> {
                 own.add(METHOD, &property.name);
             }
         }
-        for example in &d.examples {
+        // The module's doc tests and the states of the gallery.
+        let states = catalog::component(d.name).map_or("", |c| c.examples);
+        for example in d.examples.iter().map(String::as_str).chain([states]) {
             for text in texts(example) {
                 own.add(EXAMPLE, text);
             }
@@ -202,6 +204,14 @@ fn index(all: &[Description]) -> Vec<Index> {
         }
     }
     found
+}
+
+/// How many words of `need` are in `text`.
+pub(crate) fn shared(need: &str, text: &str) -> usize {
+    let spelled = split_name(text);
+    let there: BTreeSet<String> = words(&spelled).map(stem).collect();
+    let wanted: BTreeSet<String> = words(need).map(stem).collect();
+    wanted.intersection(&there).count()
 }
 
 /// The components of `all` that fit `need`, such as "pick one option", best first.
