@@ -69,7 +69,7 @@ a public signature that names another component's type.
 
 **CSS and JS.** `ui::ASSETS` joins the theme, the library's parts and the app's own; an
 own part takes the place of the library's part of the same name. All styles are served,
-used or not (21 kB, 4.2 kB gzipped): Rust cannot say which components an app uses, so
+used or not (33 kB, 6.2 kB gzipped): Rust cannot say which components an app uses, so
 leaving some out needs a list in the app that fails silently when it is incomplete.
 
 **Fixes after you changed your copy.** `chadcn.json` records the hash of each file as
@@ -139,9 +139,12 @@ focus ring. It fails when an edge colour is weakened.
 | Tooltip | `popover="manual"` | show on hover and focus, placement |
 | Tabs | links need nothing | panel tabs: selection and arrows |
 | Select | native `<select>`; open list styled with `appearance: base-select` | none |
-| Checkbox, switch, radio | native inputs | none |
+| Checkbox, switch, radio, segmented control | native inputs | none |
+| Date | `<input type="date">` | none |
+| Days with something on them | radios in a month table: a date input cannot grey out single days | month turning, arrow keys across months |
+| Slider, stepper, file drop | native range, number and file inputs | shown value, the two buttons, the chosen name |
 
-All scripts together are 11 kB, 3.5 kB gzipped; all component styles 21 kB, 4.2 kB
+All scripts together are 18 kB, 5.1 kB gzipped; all component styles 33 kB, 6.2 kB
 gzipped (unminified, without a theme). The open list of a select is styled where the
 browser has `appearance: base-select` and stays the platform's elsewhere, without script
 either way. Measured in Chromium 159: role, name, value and type-ahead are the same; an
