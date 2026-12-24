@@ -27,31 +27,7 @@
 //! The paths below are from Lucide (ISC License, Copyright (c) Lucide Icons and
 //! Contributors; some derived from Feather, MIT License, Copyright (c) Cole Bemis).
 
-use maud::Render;
-
-/// The drawing of one icon.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Icon(&'static str);
-
-impl Icon {
-    /// An icon from SVG elements on a 24x24 grid. They are written to the page unescaped,
-    /// which is why they must be `'static`: never build one from data.
-    #[must_use]
-    pub const fn new(elements: &'static str) -> Self {
-        Self(elements)
-    }
-}
-
-impl Render for Icon {
-    fn render_to(&self, out: &mut String) {
-        out.push_str(
-            "<svg data-ui=\"icon\" class=\"cn-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" \
-             focusable=\"false\">",
-        );
-        out.push_str(self.0);
-        out.push_str("</svg>");
-    }
-}
+pub use chadcn::Icon;
 
 /// A tick.
 pub const CHECK: Icon = Icon::new(r#"<path d="M20 6 9 17l-5-5"/>"#);

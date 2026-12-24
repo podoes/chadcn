@@ -5,16 +5,19 @@
 //! | `purpose` | the first paragraph of the module docs |
 //! | `use_when`, `use_instead`, `accessibility` | the lists under those module doc headings |
 //! | `examples` | the module's doc tests, compiled and run by `cargo test` |
-//! | `types` | the public structs, their constructors (required) and builder methods |
+//! | `types` | the public structs, their constructors (required) and builder methods, also those from a `macro_rules!` without arguments in the same file |
 //! | property `default` | what the constructor puts in the field the method sets |
 //! | `variants` | the public enums and their `#[default]` |
 //! | `tokens`, `dependencies` | the stylesheet and the imports |
 
 use std::collections::BTreeMap;
 
-use quote::ToTokens;
+use proc_macro2::TokenTree;
+use quote::{ToTokens, quote};
 use serde::Serialize;
-use syn::{Attribute, Expr, FnArg, ImplItem, Item, Pat, Stmt, Type as SynType, Visibility};
+use syn::{
+    Attribute, Expr, FnArg, ImplItem, Item, ItemImpl, Pat, Stmt, Type as SynType, Visibility,
+};
 
 use crate::Error;
 use crate::catalog::{self, COMPONENTS, Component, component};
@@ -39,7 +42,7 @@ pub struct Description {
     pub variants: Vec<Variants>,
     /// The CSS tokens its stylesheet reads.
     pub tokens: Vec<String>,
-    /// The components installed with it.
+    /// The other components it uses.
     pub dependencies: Vec<&'static str>,
     /// Compiled examples.
     pub examples: Vec<String>,
@@ -220,6 +223,7 @@ pub(crate) fn from_source(
             _ => {}
         }
     }
+    let macros = setter_macros(&file.items);
     for item in &file.items {
         let Item::Impl(block) = item else { continue };
         let Some(ty) = types.get_mut(&type_name(&block.self_ty)) else {
@@ -232,7 +236,22 @@ pub(crate) fn from_source(
                 .is_some_and(|s| s.ident == "Attributes");
             continue;
         }
-        methods(ty, &block.items, &variants);
+        // Setters shared through a macro count as written out, after the hand written ones.
+        let mut items = block.items.clone();
+        for item in &block.items {
+            let ImplItem::Macro(call) = item else {
+                continue;
+            };
+            let shared = macros.get(&call.mac.path.to_token_stream().to_string());
+            let shared = shared.ok_or_else(|| {
+                fail(format!(
+                    "`{}!` in an impl needs a `macro_rules!` without arguments in the same file",
+                    tidy(&call.mac.path)
+                ))
+            })?;
+            items.extend(shared.iter().cloned());
+        }
+        methods(ty, &items, &variants);
     }
     let description = Description {
         name: source.name,
@@ -247,6 +266,24 @@ pub(crate) fn from_source(
         examples: docs.examples,
     };
     Ok(description)
+}
+
+/// The methods of each `macro_rules!` whose one rule takes nothing: `() => { .. }`.
+fn setter_macros(items: &[Item]) -> BTreeMap<String, Vec<ImplItem>> {
+    items
+        .iter()
+        .filter_map(|item| {
+            let Item::Macro(item) = item else { return None };
+            // The rule is `()`, `=`, `>`, then the body.
+            let body = item.mac.tokens.clone().into_iter().nth(3)?;
+            let TokenTree::Group(body) = body else {
+                return None;
+            };
+            let body = body.stream();
+            let block: ItemImpl = syn::parse2(quote!(impl Setters { #body })).ok()?;
+            Some((item.ident.as_ref()?.to_string(), block.items))
+        })
+        .collect()
 }
 
 /// Sorts the public methods of an inherent impl into constructors and properties.

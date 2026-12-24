@@ -5,12 +5,12 @@
 
 use std::fmt::Write as _;
 use std::io::{self, BufRead, Write};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 
 use serde_json::{Value, json};
 
 use crate::docs::{self, Length};
-use crate::{App, Error, catalog, check, describe, describe_all, look, search};
+use crate::{App, Error, catalog, check, look, search};
 
 /// Protocol versions whose `initialize` and tools are as implemented here.
 const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -118,7 +118,19 @@ fn tools() -> Value {
             &json!({}),
             &[],
         ),
-        // A tool that copies a component into the app (`eject`) belongs here.
+        tool(
+            "eject",
+            "Copy components into the app to change their source; call sites stay the same. \
+             Only needed to change one.",
+            &json!({
+                "names": { "type": "array", "items": { "type": "string" } },
+                "with_users": {
+                    "type": "boolean",
+                    "description": "also the components that use them",
+                },
+            }),
+            &["names"],
+        ),
         tool(
             "check",
             "Find mistakes in the sources: markup a component covers, unknown classes, \
@@ -160,6 +172,40 @@ fn inside(root: &Path, relative: &str) -> Result<PathBuf, Error> {
     }
 }
 
+/// Whether writing `path` stays under `root`, which is canonical: it has no `..`, and the
+/// nearest part of it that exists, symlinks resolved, is inside.
+fn stays_inside(root: &Path, path: &Path) -> bool {
+    !path.components().any(|c| c == Component::ParentDir)
+        && path
+            .ancestors()
+            .find(|p| p.symlink_metadata().is_ok())
+            .and_then(|p| p.canonicalize().ok())
+            .is_some_and(|p| p.starts_with(root))
+}
+
+fn eject(root: &Path, arguments: &Value) -> Result<String, Error> {
+    let names: Vec<&str> = arguments["names"]
+        .as_array()
+        .and_then(|names| names.iter().map(Value::as_str).collect())
+        .filter(|names: &Vec<&str>| !names.is_empty())
+        .ok_or_else(|| Error::BadRequest("`names` must be a list of components".to_owned()))?;
+    let root = root.canonicalize().map_err(|source| Error::Io {
+        path: root.to_path_buf(),
+        source,
+    })?;
+    let mut app = App::open(&root)?;
+    if let Some(path) = app.writes().iter().find(|p| !stays_inside(&root, p)) {
+        return Err(Error::BadRequest(format!(
+            "`{}` is outside the app's directory",
+            path.display()
+        )));
+    }
+    let with_users = arguments["with_users"].as_bool().unwrap_or(false);
+    Ok(app
+        .eject(&names, with_users)?
+        .report("call eject again with `with_users`"))
+}
+
 fn string<'a>(arguments: &'a Value, name: &str) -> Result<&'a str, Error> {
     arguments[name]
         .as_str()
@@ -170,7 +216,7 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
     let mut out = String::new();
     match name {
         "search" => {
-            let all = describe_all()?;
+            let all = docs::all(root)?;
             for d in search::search(string(arguments, "need")?, &all)
                 .into_iter()
                 .take(4)
@@ -189,13 +235,7 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
             }
         }
         "describe" => {
-            let name = catalog::component(string(arguments, "name")?)?.name;
-            let app = App::open(root).ok();
-            let own = app.filter(|app| app.installed().any(|n| n == name));
-            let description = match &own {
-                Some(app) => app.describe(name)?,
-                None => describe(name)?,
-            };
+            let description = docs::find_one(root, string(arguments, "name")?)?;
             docs::component(&mut out, &description, Length::Full);
         }
         "tokens" => {
@@ -210,6 +250,7 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
                 }
             }
         }
+        "eject" => out = eject(root, arguments)?,
         "check" => {
             let dir = inside(root, arguments["dir"].as_str().unwrap_or("src"))?;
             let findings = check::run(&dir)?;

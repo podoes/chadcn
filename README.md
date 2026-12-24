@@ -1,8 +1,8 @@
 # chadcn
 
-Components you own, for Rust applications that render on the server: [maud] templates,
-plain CSS with tokens, native platform features first, and as little script as possible.
-In the way of shadcn/ui, a command copies each component into your application.
+Components for Rust applications that render on the server: [maud] templates, plain CSS
+with tokens, native platform features first, and as little script as possible. An
+application uses them from the library, and copies one (`chadcn eject`) to change it.
 
 ```rust,ignore
 (Input::new(Label("Email"), "email").kind(InputKind::Email).required().flag("data-bind:email"))
@@ -17,7 +17,9 @@ a warm theme, light and dark.
 
 ```sh
 cargo install --path crates/registry
-cd my-app && chadcn init && chadcn add button field
+cd my-app && chadcn init          # then `use ui::button::Button;`
+chadcn find delete confirm        # which component, in which file
+chadcn eject button               # own its source; call sites stay as they are
 cargo run --example gallery        # in this repository: every component and state
 ```
 
@@ -53,15 +55,15 @@ tree: ...
 `--compare before.png` shows what changed against an earlier screenshot or a design frame.
 It names the areas, and writes a picture with the changed pixels in magenta.
 
-**Short docs for an agent's context.** Read from your app's copies, so your changes are in
-them. Printed only; nothing is written into your project.
+**Short docs for an agent's context.** Every component, read from your app's copy where you
+ejected one, so your changes are in it. Printed only; nothing is written into your project.
 
 ```sh
 chadcn docs --llm
 ```
 
-**MCP server.** `chadcn mcp` serves `search`, `describe`, `tokens`, `check` and
-`look` over stdio for the app in the directory it starts in. To use it, add this to your
+**MCP server.** `chadcn mcp` serves `search`, `describe`, `tokens`, `eject`, `check`
+and `look` over stdio for the app in the directory it starts in. To use it, add this to your
 own MCP configuration:
 
 ```json
@@ -87,7 +89,7 @@ scripts/release.sh --dry-run  # next version and its changelog
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Components copied into your application are yours to change,
+MIT, see [LICENSE](LICENSE). Components ejected into your application are yours to change,
 under the same licence.
 
 The icon paths are from Lucide (ISC, some from Feather, MIT). The gallery ships Inter,

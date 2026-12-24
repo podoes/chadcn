@@ -9,3 +9,10 @@
     document.querySelector("[data-gallery-focus]")?.focus({ focusVisible: true });
   }
 })();
+document.addEventListener("click", async (event) => {
+  const path = event.target.closest?.("[data-copy]");
+  if (!path) return;
+  await navigator.clipboard.writeText(path.dataset.copy);
+  path.textContent = "Copied";
+  setTimeout(() => (path.textContent = path.dataset.copy), 1200);
+});

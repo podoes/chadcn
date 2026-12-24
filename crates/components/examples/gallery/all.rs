@@ -1,0 +1,48 @@
+// Written by build.rs from the folders of `src`. Do not edit.
+
+use crate::states::Example;
+
+#[path = "../../src/display/badge/examples.rs"]
+mod badge;
+#[path = "../../src/forms/button/examples.rs"]
+mod button;
+#[path = "../../src/display/card/examples.rs"]
+mod card;
+#[path = "../../src/forms/choice/examples.rs"]
+mod choice;
+#[path = "../../src/overlays/dialog/examples.rs"]
+mod dialog;
+#[path = "../../src/display/empty_state/examples.rs"]
+mod empty_state;
+#[path = "../../src/forms/field/examples.rs"]
+mod field;
+#[path = "../../src/display/icon/examples.rs"]
+mod icon;
+#[path = "../../src/overlays/menu/examples.rs"]
+mod menu;
+#[path = "../../src/display/table/examples.rs"]
+mod table;
+#[path = "../../src/navigation/tabs/examples.rs"]
+mod tabs;
+#[path = "../../src/overlays/toast/examples.rs"]
+mod toast;
+#[path = "../../src/overlays/tooltip/examples.rs"]
+mod tooltip;
+
+/// The states each component folder brings.
+#[rustfmt::skip]
+pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
+    ("badge", badge::STATES),
+    ("button", button::STATES),
+    ("card", card::STATES),
+    ("choice", choice::STATES),
+    ("dialog", dialog::STATES),
+    ("empty_state", empty_state::STATES),
+    ("field", field::STATES),
+    ("icon", icon::STATES),
+    ("menu", menu::STATES),
+    ("table", table::STATES),
+    ("tabs", tabs::STATES),
+    ("toast", toast::STATES),
+    ("tooltip", tooltip::STATES),
+];

@@ -12,6 +12,8 @@
 .g-section { padding-top: 40px; }
 .g-section > h2 { margin: 0; color: var(--cn-ink-strong); font: 600 20px / 28px var(--cn-font-display); text-transform: capitalize; }
 .g-section > p { margin: 2px 0 16px; color: var(--cn-ink-muted); }
+.g-path { display: inline-block; margin: 0 0 14px; padding: 0; border: 0; background: none; color: var(--cn-ink-muted); font: 400 12px var(--cn-font-mono); text-decoration: underline dotted; cursor: pointer; }
+.g-path:hover { color: var(--cn-action-text); }
 .g-states { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
 .g-state { display: flex; flex-direction: column; min-width: 0; margin: 0; border: 1px solid var(--cn-line); border-radius: var(--cn-radius-lg); }
 .g-state figcaption { padding: 8px 14px; border-bottom: 1px solid var(--cn-line); font: 400 12px var(--cn-font-mono); }

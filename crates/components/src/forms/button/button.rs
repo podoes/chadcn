@@ -97,6 +97,47 @@ struct Command<'a> {
     target: Id<'a>,
 }
 
+/// The setters `Button` and `IconButton` share.
+macro_rules! press_setters {
+    () => {
+        /// What the action means.
+        pub fn variant(mut self, variant: Variant) -> Self {
+            self.variant = variant;
+            self
+        }
+
+        /// How large the button is.
+        pub fn size(mut self, size: Size) -> Self {
+            self.size = size;
+            self
+        }
+
+        /// Cannot be pressed. A disabled link loses its `href`.
+        pub fn disabled(mut self, disabled: bool) -> Self {
+            self.disabled = disabled;
+            self
+        }
+
+        /// Opens the [`Dialog`](super::dialog::Dialog) with this id as a modal.
+        pub fn opens(mut self, dialog: Id<'a>) -> Self {
+            self.command = Some(Command {
+                name: "show-modal",
+                target: dialog,
+            });
+            self
+        }
+
+        /// Closes the dialog with this id without submitting anything.
+        pub fn closes(mut self, dialog: Id<'a>) -> Self {
+            self.command = Some(Command {
+                name: "close",
+                target: dialog,
+            });
+            self
+        }
+    };
+}
+
 /// A button with a text label, or a link drawn as one.
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
@@ -138,18 +179,6 @@ impl<'a> Button<'a> {
         }
     }
 
-    /// What the action means.
-    pub fn variant(mut self, variant: Variant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    /// How tall the button is.
-    pub fn size(mut self, size: Size) -> Self {
-        self.size = size;
-        self
-    }
-
     /// An icon before the label.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
@@ -162,35 +191,13 @@ impl<'a> Button<'a> {
         self
     }
 
-    /// Cannot be pressed. A disabled link loses its `href`.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
     /// Work is running: shows a spinner and cannot be pressed.
     pub fn loading(mut self, loading: bool) -> Self {
         self.loading = loading;
         self
     }
 
-    /// Opens the [`Dialog`](super::dialog::Dialog) with this id as a modal.
-    pub fn opens(mut self, dialog: Id<'a>) -> Self {
-        self.command = Some(Command {
-            name: "show-modal",
-            target: dialog,
-        });
-        self
-    }
-
-    /// Closes the dialog with this id without submitting anything.
-    pub fn closes(mut self, dialog: Id<'a>) -> Self {
-        self.command = Some(Command {
-            name: "close",
-            target: dialog,
-        });
-        self
-    }
+    press_setters!();
 }
 
 impl Attributes for Button<'_> {
@@ -265,41 +272,7 @@ impl<'a> IconButton<'a> {
         }
     }
 
-    /// What the action means.
-    pub fn variant(mut self, variant: Variant) -> Self {
-        self.variant = variant;
-        self
-    }
-
-    /// How large the button is.
-    pub fn size(mut self, size: Size) -> Self {
-        self.size = size;
-        self
-    }
-
-    /// Cannot be pressed.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.disabled = disabled;
-        self
-    }
-
-    /// Opens the dialog with this id as a modal.
-    pub fn opens(mut self, dialog: Id<'a>) -> Self {
-        self.command = Some(Command {
-            name: "show-modal",
-            target: dialog,
-        });
-        self
-    }
-
-    /// Closes the dialog with this id.
-    pub fn closes(mut self, dialog: Id<'a>) -> Self {
-        self.command = Some(Command {
-            name: "close",
-            target: dialog,
-        });
-        self
-    }
+    press_setters!();
 }
 
 impl Attributes for IconButton<'_> {

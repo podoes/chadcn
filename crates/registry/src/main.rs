@@ -4,12 +4,15 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, docs, look, mcp};
+use chadcn_registry::{
+    App, ChangeKind, Error, Init, catalog, check, describe, docs, find, look, mcp,
+};
 
-const USAGE: &str = "chadcn: components you own
+const USAGE: &str = "chadcn: a component library, and components you own
 
   chadcn init [--dir src/ui] [--theme neutral|warm]   set up the app in this directory
-  chadcn add <component>...                           copy components and what they need
+  chadcn eject <component>... [--with-users]          copy components here to change them
+  chadcn find <word>...                               which component, in which file
   chadcn list [--json]                                the components
   chadcn describe <component> [--json]                what one is for and how to use it
   chadcn diff                                         your edits and newer registry versions
@@ -65,14 +68,26 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             }
             App::init(here, init)?;
             out = format!(
-                "Components go in {}. Add to Cargo.toml the crates `chadcn` and `maud`, \
-                 declare `mod ui;`, serve `ui::CSS` and `ui::JS`, then `chadcn add button`.\n",
+                "Wrote {}. Add to Cargo.toml the crates `chadcn`, `chadcn-components` and `maud`, \
+                 declare `mod ui;`, use `ui::button::Button`, and serve `ui::ASSETS`.\n",
                 init.dir.display()
             );
         }
-        ["add", names @ ..] if !names.is_empty() => {
-            for name in App::open(here)?.add(names)? {
-                out.push_str(&format!("added {name}\n"));
+        ["eject", names @ ..] if !names.is_empty() => out = eject(here, names)?,
+        ["find", words @ ..] if !words.is_empty() => {
+            for hit in find(here, &words.join(" "))?.into_iter().take(5) {
+                let ejected = if hit.ejected { " (ejected)" } else { "" };
+                out.push_str(&format!(
+                    "{:<12} {}:{}{ejected}  {}\n",
+                    hit.name,
+                    hit.file.display(),
+                    hit.line,
+                    hit.text
+                ));
+            }
+            if out.is_empty() {
+                out = "nothing matches; `chadcn list` shows the components\n".to_owned();
+                code = 1;
             }
         }
         ["list"] if json => out = to_json(&catalog::manifest()),
@@ -83,7 +98,7 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             }
         }
         ["describe", name] => {
-            let d = describe(name)?;
+            let d = docs::find_one(here, name)?;
             if json {
                 out = to_json(&d);
             } else {
@@ -206,11 +221,10 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             };
         }
         ["docs", "--llm"] => {
-            let app = App::open(here)?;
             out = if json {
-                to_json(&docs::installed(&app)?)
+                to_json(&docs::all(here)?)
             } else {
-                docs::for_llm(&app)?
+                docs::for_llm(here)?
             };
         }
         // Answers as requests arrive, so it writes stdout itself.
@@ -224,6 +238,17 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
         _ => return Ok((USAGE.to_owned(), 2)),
     }
     Ok((out, code))
+}
+
+fn eject(here: &Path, names: &[&str]) -> Result<String, Error> {
+    let with_users = names.contains(&"--with-users");
+    let names: Vec<&str> = names
+        .iter()
+        .copied()
+        .filter(|n| *n != "--with-users")
+        .collect();
+    let done = App::open(here)?.eject(&names, with_users)?;
+    Ok(done.report(&format!("chadcn eject {} --with-users", names.join(" "))))
 }
 
 fn kind(kind: ChangeKind) -> &'static str {

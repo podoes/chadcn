@@ -48,36 +48,75 @@ What makes the builders work:
 - A method cannot take a run time attribute name such as `data-bind:{key}`. Write that
   element with maud and the component's classes.
 
-## Distribution: a CLI copies the source into the application
+## Distribution: a library, and eject
 
-As shadcn does. `chadcn init` writes the theme, the shared files and `ui/mod.rs`;
-`chadcn add` copies `.rs`, `.css` and `.js` per component with its dependencies. The app
-owns them. Only what must not fork is a crate: `chadcn` (attributes, tags, `Label`, `Id`,
-the class and token check, two string helpers).
+An app's `ui/mod.rs`, written by `chadcn`, re-exports `chadcn-components`. `chadcn eject
+button` copies the component's folder beside it and declares `pub mod button;`. A local
+item shadows a glob import, so `ui::button::Button` means the copy from then on and no
+call site changes. rust-analyzer follows both.
 
-No reason against this default was found. A library of components would need options for
-every change an app wants; a copy needs an edit.
+There is no `add`: the one reason to copy a component is to change it.
+
+**The limit.** The library is compiled before the app, so its `dialog` keeps the library's
+`button` after the app ejects `button`. A design without this would compile every
+component inside the app (source included by a macro), which gives up the library. So
+`eject` names the components that use the ejected one and `--with-users` takes them. The
+classes are shared, so style changes reach everything.
+
+**Types two components share** must be one type, or a call site stops compiling after an
+eject. `Icon` is therefore in `chadcn`, the field's `Frame` is public, and a test refuses
+a public signature that names another component's type.
+
+**CSS and JS.** `ui::ASSETS` joins the theme, the library's parts and the app's own; an
+own part takes the place of the library's part of the same name. All styles are served,
+used or not (21 kB, 4.2 kB gzipped): Rust cannot say which components an app uses, so
+leaving some out needs a list in the app that fails silently when it is incomplete.
 
 **Fixes after you changed your copy.** `chadcn.json` records the hash of each file as
-installed and `.chadcn/base/` keeps that text (commit both). `chadcn diff` shows your
+ejected and `.chadcn/base/` keeps that text (commit both). `chadcn diff` shows your
 changes and the registry's since then. `chadcn update` replaces untouched files and runs
 `git merge-file` on edited ones; what cannot merge gets conflict markers and exit code 1.
-It also installs files and dependencies a component gained. A file a component lost is
-deleted if you did not edit it; if you did, it stays on disk, leaves `mod.rs`, and the
-output says so. If `git` fails, nothing is changed.
 `git` is the only external tool.
+It also installs files a component gained and deletes files it lost, unless you edited
+them.
 
-Copied sources differ from the registry in one way: their examples are marked `ignore`
-and name `crate::ui`. The workspace compiles and runs the originals.
+## One folder per component, found by a build script
 
 | Crate | Holds |
 |---|---|
 | `crates/chadcn` | the runtime an app depends on; needs only `maud` |
-| `crates/components` | the canonical component sources, themes, tests, gallery |
-| `crates/registry` | the catalog, descriptions, install and update, the check, docs, MCP; the `chadcn` binary |
+| `crates/components` | the components an app uses, themes, tests, gallery |
+| `crates/registry` | the catalog, descriptions, eject and update, find, the check, docs, MCP; the `chadcn` binary |
 | `crates/look` | the headless browser behind `chadcn look` |
 
 An app compiles none of the last two: the tools run from the installed binary.
+
+| Way | Adding a component | rustfmt | rust-analyzer |
+|---|---|---|---|
+| Build script, modules in `OUT_DIR` | a folder | skips the files | follows |
+| Proc macro that lists a directory | a folder, and a crate to write | skips the files | follows |
+| Checked in list with a test | a folder and a line | follows | follows |
+| Build script that writes the checked in list (chosen) | a folder | follows | follows |
+
+The build script writes `src/all.rs` and the gallery's `all.rs`, only when they change.
+Writing into the source tree is unusual; it is what keeps the modules ordinary files to
+every tool. The catalog and the gallery read the same lists.
+
+## Shared setters: `macro_rules!`, not an attribute macro
+
+Both were written for `button` and `field` (history: "prototype #[component]").
+
+| | `macro_rules!` in the file (chosen) | `#[component]` |
+|---|---|---|
+| Lines of code, button and field | 219 and 354 (from 239 and 406) | 183 and 252, plus 162 in the macro crate |
+| All visible after eject | yes | no: the setters are in another crate |
+| Descriptions read from source | yes | loses every generated method |
+| New crates | none | `chadcn-macros`, also in the app |
+
+Compiler messages, completion and rustdoc were the same, and so were build times (2.1 s
+clean, 0.15 s incremental). A trait with default methods was not used: an app would have
+to import it, and after ejecting `field` it would have two traits of the same name. The
+other components were moved to folders afterwards; only `choice` had setters to share.
 
 ## Tokens and themes
 
@@ -134,7 +173,8 @@ tests. A missing part is an error, so a test fails.
 | docs for an agent | `docs::for_llm` | `chadcn docs --llm` | text, or `Description`s |
 | component for a need | `search::search(need, &descriptions)` | the MCP `search` tool | best first |
 | agent server | `mcp::serve` | `chadcn mcp` | MCP over stdio |
-| install, compare, update | `App::{init, open, add, diff, update}` | `init`, `add`, `diff`, `update` | text |
+| eject, compare, update | `App::{init, open, eject, diff, update}` | `init`, `eject`, `diff`, `update` | text |
+| which component, where | `find(root, need)` | `chadcn find <word>...` | text |
 
 **Search** is plain ranking over the descriptions: a rare word counts more than a common
 one, a name or a "use when" line more than other prose, a "use instead" line counts for
@@ -159,7 +199,7 @@ component, the instance and the change to make. Check findings carry a `fix`.
 | Crate | Where | Why |
 |---|---|---|
 | `maud` 0.27 | runtime | the templates |
-| `syn`, `quote` | registry | read descriptions from source |
+| `syn`, `quote`, `proc-macro2` | registry | read descriptions from source |
 | `serde`, `serde_json` | registry | `chadcn.json` and the JSON outputs |
 | `thiserror` | registry | the error type |
 | `axum` 0.8.9, `tokio` | gallery only | serve the gallery; the versions podkit pins |
@@ -175,5 +215,6 @@ loop with no SDK.
 
 - A link or other markup inside a field's help text; `help` takes text.
 - A combobox, a searchable select, and the other components of the design system.
-- Minified assets and a `chadcn remove`.
+- Minified assets and a `chadcn remove` (to un-eject: delete the folder and its entry in
+  `chadcn.json`, then run `chadcn update`).
 - Testing in Firefox and Safari, and with a screen reader.

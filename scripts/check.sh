@@ -33,8 +33,21 @@ if [ -z "${CARGO_BUILD_JOBS:-}" ]; then
   export CARGO_BUILD_JOBS=$((jobs > 0 ? jobs : 1))
 fi
 
+# A build may rewrite checked in files (crates/components/build.rs writes the module
+# lists); what was committed must be what it writes.
+tree() {
+  git status --porcelain
+  git diff HEAD | git hash-object --stdin
+}
+before=$(tree)
+
 cargo fmt --all --check
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+if [ "$(tree)" != "$before" ]; then
+  git status --short >&2
+  echo "check: the build changed the tree; commit what it wrote and run again" >&2
+  exit 1
+fi
 cargo nextest run --workspace --all-features --locked --no-tests=pass
 cargo test --workspace --doc --all-features --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked

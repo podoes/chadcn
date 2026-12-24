@@ -13,7 +13,7 @@ fn app(name: &str, page: &str, css: &str) -> PathBuf {
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("src")).unwrap();
     let mut app = App::init(&root, Init::default()).unwrap();
-    app.add(&["button", "field"]).unwrap();
+    app.eject(&["button", "field"], false).unwrap();
     std::fs::write(root.join("src/page.rs"), page).unwrap();
     std::fs::write(root.join("src/page.css"), css).unwrap();
     root
