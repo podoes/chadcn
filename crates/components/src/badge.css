@@ -1,0 +1,18 @@
+.cn-badge { display: inline-flex; align-items: center; gap: 9px; color: var(--cn-ink-muted); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); white-space: nowrap; }
+.cn-badge::before { content: ""; flex: none; width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; }
+.cn-badge-success { color: var(--cn-ink); }
+.cn-badge-success::before { width: 7px; height: 7px; border: 0; background: var(--cn-success); }
+.cn-badge-warning { color: var(--cn-warning-text); }
+.cn-badge-warning::before { width: 10px; height: 10px; border: 2.5px solid var(--cn-warning); border-right-color: transparent; }
+.cn-badge-danger { color: var(--cn-danger-text); }
+.cn-badge-danger::before { border: 0; border-radius: 0; background: var(--cn-danger); rotate: 45deg; }
+.cn-badge-action { color: var(--cn-action-text); }
+.cn-badge-action::before { border: 0; border-radius: 2px; background: var(--cn-action); }
+.cn-badge-plain { padding: 1px 9px; border-radius: var(--cn-radius-xs); background: var(--cn-hover); color: var(--cn-ink); font-size: var(--cn-text-sm); }
+.cn-badge-plain::before { display: none; }
+@media (forced-colors: active) {
+  .cn-badge::before { forced-color-adjust: none; border-color: CanvasText; }
+  .cn-badge-success::before, .cn-badge-danger::before, .cn-badge-action::before { background: CanvasText; }
+  .cn-badge-warning::before { border-right-color: transparent; }
+  .cn-badge-plain { border: 1px solid CanvasText; }
+}

@@ -1,0 +1,450 @@
+//! Labelled form fields: text input, password, textarea and select, with help and error text.
+//!
+//! ## Use when
+//! - Someone types or picks a value in a form. Every field has a visible label.
+//!
+//! ## Use instead
+//! - Yes or no in a form that is saved: use [`Checkbox`](super::choice::Checkbox).
+//! - A setting that applies at once: use [`Switch`](super::choice::Switch).
+//! - A choice between a few options that need explaining: use
+//!   [`RadioCards`](super::choice::RadioCards).
+//!
+//! ## Accessibility
+//! - A field cannot be built without a [`Label`](chadcn::Label).
+//! - Help and error text are tied to the control with `aria-describedby`; an error also
+//!   sets `aria-invalid` and is announced.
+//! - Browser validation turns a field red only after it was used (`:user-invalid`).
+//! - A password field has no way to set a value: a secret is never written into a page.
+//!
+//! ## Examples
+//! ```
+//! use chadcn::{Attributes, Label};
+//! use chadcn_components::field::{Input, InputKind};
+//! use maud::Render;
+//!
+//! let email = Input::new(Label("Email"), "email")
+//!     .kind(InputKind::Email)
+//!     .required()
+//!     .error("Enter an email address.")
+//!     .flag("data-bind:email");
+//! assert!(email.render().into_string().contains("aria-invalid=\"true\""));
+//! ```
+//! ```
+//! use chadcn::Label;
+//! use chadcn_components::field::SelectField;
+//! use maud::Render;
+//!
+//! let region = SelectField::new(Label("Region"), "region")
+//!     .option("eu", "Europe")
+//!     .option("us", "United States")
+//!     .selected("us");
+//! assert!(region.render().into_string().contains("value=\"us\" selected"));
+//! ```
+
+use chadcn::{Attributes, Attrs, Label, Tag};
+use maud::Render;
+
+use super::icon;
+
+/// The label, the messages and the ids every field shares.
+#[derive(Debug, Clone)]
+pub(crate) struct Frame<'a> {
+    pub(crate) label: Label<'a>,
+    pub(crate) name: &'a str,
+    pub(crate) id: Option<&'a str>,
+    pub(crate) help: Option<&'a str>,
+    pub(crate) error: Option<&'a str>,
+    pub(crate) required: bool,
+    pub(crate) disabled: bool,
+}
+
+impl<'a> Frame<'a> {
+    pub(crate) fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self {
+            label,
+            name,
+            id: None,
+            help: None,
+            error: None,
+            required: false,
+            disabled: false,
+        }
+    }
+
+    pub(crate) fn id(&self) -> &'a str {
+        self.id.unwrap_or(self.name)
+    }
+
+    pub(crate) fn invalid(&self) -> Option<&'static str> {
+        self.error.map(|_| "true")
+    }
+
+    /// The `aria-describedby` value for the messages that exist.
+    pub(crate) fn described_by(&self) -> Option<String> {
+        let id = self.id();
+        match (self.help.is_some(), self.error.is_some()) {
+            (false, false) => None,
+            (true, false) => Some(format!("{id}-help")),
+            (false, true) => Some(format!("{id}-error")),
+            (true, true) => Some(format!("{id}-help {id}-error")),
+        }
+    }
+
+    pub(crate) fn messages(&self, out: &mut String) {
+        if let Some(help) = self.help {
+            Tag::open(out, "p")
+                .attr("id", format_args!("{}-help", self.id()))
+                .finish(&["cn-help"], &Attrs::default());
+            help.render_to(out);
+            out.push_str("</p>");
+        }
+        if let Some(error) = self.error {
+            Tag::open(out, "p")
+                .attr("id", format_args!("{}-error", self.id()))
+                .attr("role", "alert")
+                .finish(&["cn-error"], &Attrs::default());
+            icon::CIRCLE_ALERT.render_to(out);
+            out.push_str("<span>");
+            error.render_to(out);
+            out.push_str("</span></p>");
+        }
+    }
+
+    /// The wrapper and the `<label>`, then `control`, then the messages.
+    fn render(&self, out: &mut String, ui: &'static str, control: impl FnOnce(&mut String)) {
+        Tag::open(out, "div")
+            .attr("data-ui", ui)
+            .finish(&["cn-field"], &Attrs::default());
+        Tag::open(out, "label")
+            .attr("for", self.id())
+            .finish(&["cn-label"], &Attrs::default());
+        self.label.0.render_to(out);
+        out.push_str("</label>");
+        control(out);
+        self.messages(out);
+        out.push_str("</div>");
+    }
+}
+
+/// The methods every field has.
+macro_rules! framed {
+    ($($field:ident),*) => {$(
+        impl<'a> $field<'a> {
+            /// The control's id, when the name is not unique on the page. Default: the name.
+            pub fn id(mut self, id: &'a str) -> Self {
+                self.frame.id = Some(id);
+                self
+            }
+
+            /// Muted text under the control.
+            pub fn help(mut self, help: &'a str) -> Self {
+                self.frame.help = Some(help);
+                self
+            }
+
+            /// The error the server found; `None` when the value is fine.
+            pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+                self.frame.error = error.into();
+                self
+            }
+
+            /// The form cannot be sent without it.
+            pub fn required(mut self) -> Self {
+                self.frame.required = true;
+                self
+            }
+
+            /// Cannot be changed and is not sent.
+            pub fn disabled(mut self, disabled: bool) -> Self {
+                self.frame.disabled = disabled;
+                self
+            }
+        }
+
+        impl Attributes for $field<'_> {
+            fn attrs_mut(&mut self) -> &mut Attrs {
+                &mut self.attrs
+            }
+        }
+    )*};
+}
+
+framed!(Input, PasswordField, TextArea, SelectField);
+
+/// The `type` of a single line input. Passwords have [`PasswordField`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum InputKind {
+    /// Any text.
+    #[default]
+    Text,
+    /// An email address.
+    Email,
+    /// A web address.
+    Url,
+    /// A number.
+    Number,
+    /// A search term.
+    Search,
+    /// A phone number.
+    Tel,
+}
+
+impl InputKind {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Text => "text",
+            Self::Email => "email",
+            Self::Url => "url",
+            Self::Number => "number",
+            Self::Search => "search",
+            Self::Tel => "tel",
+        }
+    }
+}
+
+/// A single line input. Attributes go on the `<input>`.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct Input<'a> {
+    frame: Frame<'a>,
+    kind: InputKind,
+    value: Option<&'a str>,
+    placeholder: Option<&'a str>,
+    autocomplete: Option<&'a str>,
+    attrs: Attrs,
+}
+
+impl<'a> Input<'a> {
+    /// A text input submitted as `name`.
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            kind: InputKind::default(),
+            value: None,
+            placeholder: None,
+            autocomplete: None,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// What kind of text it takes.
+    pub fn kind(mut self, kind: InputKind) -> Self {
+        self.kind = kind;
+        self
+    }
+
+    /// The value it starts with.
+    pub fn value(mut self, value: &'a str) -> Self {
+        self.value = Some(value);
+        self
+    }
+
+    /// An example of what to type. It is not a label.
+    pub fn placeholder(mut self, placeholder: &'a str) -> Self {
+        self.placeholder = Some(placeholder);
+        self
+    }
+
+    /// The HTML `autocomplete` token.
+    pub fn autocomplete(mut self, token: &'a str) -> Self {
+        self.autocomplete = Some(token);
+        self
+    }
+}
+
+impl Render for Input<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        frame.render(out, "input", |out| {
+            Tag::open(out, "input")
+                .attr("id", frame.id())
+                .attr("name", frame.name)
+                .attr("type", self.kind.as_str())
+                .maybe("value", self.value)
+                .maybe("placeholder", self.placeholder)
+                .maybe("autocomplete", self.autocomplete)
+                .maybe("aria-describedby", frame.described_by())
+                .maybe("aria-invalid", frame.invalid())
+                .flag("required", frame.required)
+                .flag("disabled", frame.disabled)
+                .finish(&["cn-input"], &self.attrs);
+        });
+    }
+}
+
+/// A password input with a button that shows what was typed. Attributes go on the
+/// `<input>`.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct PasswordField<'a> {
+    frame: Frame<'a>,
+    new: bool,
+    attrs: Attrs,
+}
+
+impl<'a> PasswordField<'a> {
+    /// The current password (`autocomplete="current-password"`).
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            new: false,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// A password being chosen, so password managers offer a new one.
+    pub fn new_password(mut self) -> Self {
+        self.new = true;
+        self
+    }
+}
+
+impl Render for PasswordField<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        frame.render(out, "password", |out| {
+            out.push_str("<div class=\"cn-password\">");
+            Tag::open(out, "input")
+                .attr("id", frame.id())
+                .attr("name", frame.name)
+                .attr("type", "password")
+                .attr(
+                    "autocomplete",
+                    if self.new {
+                        "new-password"
+                    } else {
+                        "current-password"
+                    },
+                )
+                .maybe("aria-describedby", frame.described_by())
+                .maybe("aria-invalid", frame.invalid())
+                .flag("required", frame.required)
+                .flag("disabled", frame.disabled)
+                .finish(&["cn-input"], &self.attrs);
+            out.push_str(
+                "<button type=\"button\" class=\"cn-reveal\" data-cn-reveal \
+                 aria-label=\"Show password\" aria-pressed=\"false\">",
+            );
+            icon::EYE.render_to(out);
+            icon::EYE_OFF.render_to(out);
+            out.push_str("</button></div>");
+        });
+    }
+}
+
+/// A multi line input. Attributes go on the `<textarea>`.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct TextArea<'a> {
+    frame: Frame<'a>,
+    value: &'a str,
+    rows: u8,
+    attrs: Attrs,
+}
+
+impl<'a> TextArea<'a> {
+    /// A textarea of four rows.
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            value: "",
+            rows: 4,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// The text it starts with.
+    pub fn value(mut self, value: &'a str) -> Self {
+        self.value = value;
+        self
+    }
+
+    /// How many lines are visible.
+    pub fn rows(mut self, rows: u8) -> Self {
+        self.rows = rows;
+        self
+    }
+}
+
+impl Render for TextArea<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        frame.render(out, "textarea", |out| {
+            Tag::open(out, "textarea")
+                .attr("id", frame.id())
+                .attr("name", frame.name)
+                .attr("rows", self.rows)
+                .maybe("aria-describedby", frame.described_by())
+                .maybe("aria-invalid", frame.invalid())
+                .flag("required", frame.required)
+                .flag("disabled", frame.disabled)
+                .finish(&["cn-input", "cn-textarea"], &self.attrs);
+            // The parser drops one newline after `<textarea>`; keep the value's own.
+            out.push('\n');
+            self.value.render_to(out);
+            out.push_str("</textarea>");
+        });
+    }
+}
+
+/// A native `<select>`. Attributes go on the `<select>`.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct SelectField<'a> {
+    frame: Frame<'a>,
+    options: Vec<(&'a str, &'a str)>,
+    selected: Option<&'a str>,
+    attrs: Attrs,
+}
+
+impl<'a> SelectField<'a> {
+    /// A select without options yet.
+    pub fn new(label: Label<'a>, name: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            options: Vec::new(),
+            selected: None,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// Adds an option that submits `value` and reads `text`.
+    pub fn option(mut self, value: &'a str, text: &'a str) -> Self {
+        self.options.push((value, text));
+        self
+    }
+
+    /// The value that is picked at first.
+    pub fn selected(mut self, value: &'a str) -> Self {
+        self.selected = Some(value);
+        self
+    }
+}
+
+impl Render for SelectField<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        frame.render(out, "select", |out| {
+            out.push_str("<div class=\"cn-select\">");
+            Tag::open(out, "select")
+                .attr("id", frame.id())
+                .attr("name", frame.name)
+                .maybe("aria-describedby", frame.described_by())
+                .maybe("aria-invalid", frame.invalid())
+                .flag("required", frame.required)
+                .flag("disabled", frame.disabled)
+                .finish(&["cn-input"], &self.attrs);
+            for (value, text) in &self.options {
+                Tag::open(out, "option")
+                    .attr("value", value)
+                    .flag("selected", self.selected == Some(*value))
+                    .finish(&[], &Attrs::default());
+                text.render_to(out);
+                out.push_str("</option>");
+            }
+            out.push_str("</select>");
+            icon::CHEVRON_DOWN.render_to(out);
+            out.push_str("</div>");
+        });
+    }
+}

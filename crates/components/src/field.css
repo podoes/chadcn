@@ -1,0 +1,54 @@
+.cn-field { display: flex; flex-direction: column; gap: var(--cn-space-2); margin: 0; font-family: var(--cn-font-sans); }
+.cn-label { color: var(--cn-ink); font-size: var(--cn-text-md); font-weight: 500; line-height: 20px; }
+.cn-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--cn-edge);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-field);
+  color: var(--cn-ink);
+  font: 400 var(--cn-text-md) / 22px var(--cn-font-sans);
+  caret-color: var(--cn-action-text);
+}
+.cn-input::placeholder { color: var(--cn-ink-muted); opacity: 1; }
+.cn-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.cn-input:user-invalid,
+.cn-input[aria-invalid="true"] { border-color: var(--cn-danger); box-shadow: 0 0 0 1px var(--cn-danger); }
+.cn-textarea { padding-block: 10px; resize: vertical; field-sizing: content; min-height: 96px; max-height: 320px; }
+.cn-help,
+.cn-error { margin: 0; font-size: var(--cn-text-sm); line-height: 18px; }
+.cn-help { color: var(--cn-ink-muted); }
+.cn-error { display: flex; gap: 6px; align-items: flex-start; color: var(--cn-danger-text); }
+.cn-error .cn-icon { margin-top: 2px; width: 14px; height: 14px; }
+.cn-password { position: relative; }
+.cn-password .cn-input { padding-right: 48px; }
+.cn-reveal {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cn-radius-xs);
+  background: transparent;
+  color: var(--cn-ink-muted);
+  font-size: var(--cn-text-lg);
+  cursor: pointer;
+}
+.cn-reveal:hover { background: var(--cn-hover); color: var(--cn-ink); }
+.cn-reveal[aria-pressed="false"] .cn-icon:last-child,
+.cn-reveal[aria-pressed="true"] .cn-icon:first-child { display: none; }
+.cn-select { position: relative; }
+.cn-select .cn-input { appearance: none; padding-right: 40px; cursor: pointer; text-overflow: ellipsis; }
+.cn-select .cn-input:disabled { cursor: not-allowed; }
+.cn-select > .cn-icon { position: absolute; top: 50%; right: 14px; translate: 0 -50%; color: var(--cn-ink-muted); pointer-events: none; }
+.cn-select option { background: var(--cn-raised); color: var(--cn-ink); }
+@media (forced-colors: active) {
+  .cn-input:user-invalid, .cn-input[aria-invalid="true"] { border-style: dashed; border-width: 2px; }
+  .cn-select .cn-input { appearance: auto; }
+  .cn-select > .cn-icon { display: none; }
+}

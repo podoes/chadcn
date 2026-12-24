@@ -1,0 +1,58 @@
+/* The default theme: quiet greys, light and dark. A theme is data only: colours, corners,
+   type, spacing, elevation and motion. */
+:root {
+  --cn-bg: light-dark(#fafafa, #0c0c0e);
+  --cn-surface: light-dark(#ffffff, #131316);
+  --cn-raised: light-dark(#ffffff, #1a1a1e);
+  --cn-field: light-dark(#ffffff, #18181c);
+  --cn-hover: light-dark(#f1f1f3, #232328);
+  --cn-selected: light-dark(#ebebee, #2c2c33);
+  --cn-ink: light-dark(#26262b, #e4e4e7);
+  --cn-ink-strong: light-dark(#0b0b0d, #fafafa);
+  --cn-ink-muted: light-dark(#5c5c66, #a1a1ab);
+  --cn-line: light-dark(#e6e6e9, #27272c);
+  --cn-line-strong: light-dark(#d4d4d8, #37373f);
+  --cn-edge: light-dark(#85858f, #6f6f7b);
+  --cn-action: light-dark(#1c1c20, #f4f4f5);
+  --cn-on-action: light-dark(#fafafa, #18181b);
+  --cn-action-hover: light-dark(#3a3a41, #d4d4d8);
+  --cn-action-text: light-dark(#1c1c20, #f4f4f5);
+  --cn-action-soft: light-dark(#f1f1f3, #232328);
+  --cn-danger: light-dark(#c3223d, #f2607a);
+  --cn-on-danger: light-dark(#ffffff, #1a0a0d);
+  --cn-danger-hover: light-dark(#a51c33, #ff8a9d);
+  --cn-danger-text: light-dark(#ab1a33, #ff95a6);
+  --cn-danger-soft: light-dark(#c3223d14, #f2607a24);
+  --cn-success: light-dark(#17824b, #43c283);
+  --cn-warning: light-dark(#a35f00, #e8a64a);
+  --cn-warning-text: light-dark(#8a5000, #f2c078);
+  --cn-focus: light-dark(#2457d6, #84aaff);
+  --cn-overlay: light-dark(#0b0b0d59, #000000a6);
+
+  --cn-radius-xs: 5px;
+  --cn-radius-sm: 7px;
+  --cn-radius-md: 8px;
+  --cn-radius-lg: 12px;
+  --cn-radius-full: 999px;
+
+  --cn-space-1: 4px;
+  --cn-space-2: 8px;
+  --cn-space-3: 12px;
+  --cn-space-4: 16px;
+  --cn-space-5: 22px;
+  --cn-space-6: 32px;
+
+  --cn-font-sans: ui-sans-serif, system-ui, sans-serif;
+  --cn-font-display: ui-sans-serif, system-ui, sans-serif;
+  --cn-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --cn-text-sm: 13px;
+  --cn-text-md: 14px;
+  --cn-text-lg: 16px;
+  --cn-text-xl: 18px;
+  --cn-control-h: 40px;
+
+  --cn-shadow-edge: 0 1px 2px light-dark(#0b0b0d0d, #00000040);
+  --cn-shadow-float: 0 18px 44px light-dark(#0b0b0d24, #00000099);
+  --cn-dur: 160ms;
+  --cn-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

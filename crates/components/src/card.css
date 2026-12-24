@@ -1,0 +1,22 @@
+.cn-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cn-space-3);
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--cn-line);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-edge);
+  font-family: var(--cn-font-sans);
+}
+.cn-card-active { border-color: var(--cn-action); }
+.cn-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--cn-space-3); }
+.cn-card-title { margin: 0; color: var(--cn-ink-strong); font: 600 var(--cn-text-xl) / 24px var(--cn-font-display); }
+.cn-card-text { margin: var(--cn-space-1) 0 0; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 20px; }
+.cn-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--cn-space-2); padding-top: var(--cn-space-4); border-top: 1px solid var(--cn-line); }
+.cn-card-flush { gap: 0; padding: 0; overflow: hidden; }
+.cn-card-flush > .cn-card-head { padding: 20px 22px var(--cn-space-2); }
+.cn-card-flush > .cn-card-foot { padding: var(--cn-space-4) 22px; }
+@media (forced-colors: active) { .cn-card-active { border-width: 2px; border-color: Highlight; } }

@@ -1,0 +1,98 @@
+.cn-toggle { display: flex; align-items: flex-start; gap: 11px; }
+.cn-toggle-end { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: var(--cn-space-4); min-height: 44px; }
+.cn-toggle-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cn-toggle .cn-label { cursor: pointer; }
+.cn-toggle input:disabled, .cn-toggle input:disabled + .cn-toggle-text, .cn-toggle input:disabled ~ .cn-toggle-text { opacity: 0.5; cursor: not-allowed; }
+.cn-checkbox {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--cn-edge);
+  border-radius: 6px;
+  background: var(--cn-field);
+  cursor: pointer;
+}
+.cn-checkbox::before {
+  content: "";
+  width: 10px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid transparent;
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+}
+.cn-checkbox:checked { border-color: var(--cn-action); background: var(--cn-action); }
+.cn-checkbox:checked::before { border-color: var(--cn-on-action); }
+.cn-checkbox[aria-invalid="true"], .cn-checkbox:user-invalid { border-color: var(--cn-danger); }
+.cn-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--cn-radius-full);
+  background: var(--cn-edge);
+  cursor: pointer;
+  transition: background-color var(--cn-dur) var(--cn-ease);
+}
+.cn-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--cn-bg);
+  transition: translate var(--cn-dur) var(--cn-ease);
+}
+.cn-switch:checked { background: var(--cn-action); }
+.cn-switch:checked::before { translate: 18px 0; }
+.cn-fieldset { min-width: 0; padding: 0; border: 0; }
+.cn-fieldset > legend { padding: 0; margin-bottom: var(--cn-space-2); }
+.cn-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.cn-radio-card {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  column-gap: 12px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-surface);
+  cursor: pointer;
+}
+.cn-radio-card:hover { background: var(--cn-field); }
+.cn-radio-card:has(:checked) { border-color: var(--cn-action); background: var(--cn-action-soft); }
+.cn-radio-card:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-radio-card:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+.cn-radio {
+  appearance: none;
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--cn-edge);
+  border-radius: 50%;
+  background: var(--cn-field);
+  outline: none;
+}
+.cn-radio:checked { border: 6px solid var(--cn-action); background: var(--cn-bg); }
+.cn-radio-title { color: var(--cn-ink-strong); font-size: var(--cn-text-md); font-weight: 600; line-height: 20px; }
+.cn-radio-text { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 20px; }
+.cn-radio-card:has(:checked) .cn-radio-text { color: var(--cn-ink); }
+@media (forced-colors: active) {
+  .cn-checkbox, .cn-switch, .cn-radio { appearance: auto; }
+  .cn-switch { appearance: none; border: 1px solid CanvasText; }
+  .cn-switch::before { top: 2px; left: 2px; background: CanvasText; }
+  .cn-switch:checked { background: Highlight; }
+  .cn-switch:checked::before { background: HighlightText; }
+  .cn-checkbox::before { display: none; }
+  .cn-radio-card:has(:checked) { border: 2px solid Highlight; }
+}

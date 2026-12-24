@@ -1,0 +1,30 @@
+.cn-tabs { display: flex; gap: 26px; overflow-x: auto; border-bottom: 1px solid var(--cn-line); scrollbar-width: none; font-family: var(--cn-font-sans); }
+.cn-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--cn-ink-muted);
+  font: 500 var(--cn-text-md) / 1 var(--cn-font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.cn-tab:hover { color: var(--cn-ink); }
+.cn-tab[aria-selected="true"], .cn-tab[aria-current="page"] { color: var(--cn-ink-strong); font-weight: 600; }
+.cn-tab[aria-selected="true"]::after, .cn-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--cn-action);
+}
+.cn-tabs .cn-tab:focus-visible { outline-offset: -2px; }
+.cn-tab-panel { padding-block: var(--cn-space-4); color: var(--cn-ink); }
+@media (forced-colors: active) {
+  .cn-tab[aria-selected="true"]::after, .cn-tab[aria-current="page"]::after { background: Highlight; height: 3px; }
+}

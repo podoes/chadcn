@@ -1,0 +1,59 @@
+/* "Warm dark" from the podoes design system (tokens.json, version 3), with the warm paper
+   light scheme podkit derives from it. Orange is the one colour for actions. The fonts are
+   named, not shipped: serve Inter, Sora and JetBrains Mono, or the fallbacks are used. */
+:root {
+  --cn-bg: light-dark(#f5f1ea, #141210);
+  --cn-surface: light-dark(#ffffff, #1c1916);
+  --cn-raised: light-dark(#ffffff, #26211d);
+  --cn-field: light-dark(#ffffff, #2a2521);
+  --cn-hover: light-dark(#eee9e0, #322c27);
+  --cn-selected: light-dark(#ebe5db, #3a332c);
+  --cn-ink: light-dark(#141210, #ede8e1);
+  --cn-ink-strong: light-dark(#0b0a09, #ffffff);
+  --cn-ink-muted: light-dark(#665d50, #a39b90);
+  --cn-line: light-dark(#e3dccf, #322d27);
+  --cn-line-strong: light-dark(#cec4b4, #4a4239);
+  --cn-edge: light-dark(#857b6e, #857b6e);
+  --cn-action: light-dark(#e4521b, #e4521b);
+  --cn-on-action: light-dark(#141210, #141210);
+  --cn-action-hover: light-dark(#f07033, #f58b5e);
+  --cn-action-text: light-dark(#a93c0f, #f58b5e);
+  --cn-action-soft: light-dark(#fce9e0, #2c180f);
+  --cn-danger: light-dark(#b4123f, #f2426b);
+  --cn-on-danger: light-dark(#ffffff, #141210);
+  --cn-danger-hover: light-dark(#930e33, #ff8fa6);
+  --cn-danger-text: light-dark(#a80f39, #ff8fa6);
+  --cn-danger-soft: light-dark(#b4123f17, #f2426b24);
+  --cn-success: light-dark(#1f7a4d, #4dbb82);
+  --cn-warning: light-dark(#94620a, #f0b95a);
+  --cn-warning-text: light-dark(#7a5008, #f0b95a);
+  --cn-focus: light-dark(#a93c0f, #f58b5e);
+  --cn-overlay: light-dark(#14121059, #000000a6);
+
+  --cn-radius-xs: 7px;
+  --cn-radius-sm: 10px;
+  --cn-radius-md: 11px;
+  --cn-radius-lg: 16px;
+  --cn-radius-full: 999px;
+
+  --cn-space-1: 4px;
+  --cn-space-2: 8px;
+  --cn-space-3: 12px;
+  --cn-space-4: 16px;
+  --cn-space-5: 22px;
+  --cn-space-6: 32px;
+
+  --cn-font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --cn-font-display: "Sora", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --cn-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --cn-text-sm: 13px;
+  --cn-text-md: 14px;
+  --cn-text-lg: 15px;
+  --cn-text-xl: 18px;
+  --cn-control-h: 40px;
+
+  --cn-shadow-edge: inset 0 1px 0 light-dark(#ffffff00, #fff0e10a);
+  --cn-shadow-float: 0 22px 50px light-dark(#3c322330, #00000099);
+  --cn-dur: 160ms;
+  --cn-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

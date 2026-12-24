@@ -1,0 +1,52 @@
+.cn-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cn-space-2);
+  min-height: var(--cn-control-h);
+  padding: 0 15px;
+  border: 1px solid var(--cn-edge);
+  border-radius: var(--cn-radius-sm);
+  background: transparent;
+  color: var(--cn-ink);
+  font: 500 var(--cn-text-md) / 1.2 var(--cn-font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--cn-dur) var(--cn-ease), border-color var(--cn-dur) var(--cn-ease);
+}
+.cn-button:hover { background: var(--cn-hover); }
+.cn-button:active { translate: 0 1px; }
+.cn-button:disabled,
+.cn-button[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; translate: none; }
+.cn-button-sm { min-height: 34px; padding: 0 12px; font-size: var(--cn-text-sm); }
+.cn-button-lg { min-height: 44px; padding: 0 18px; }
+.cn-button-primary { border-color: var(--cn-action); background: var(--cn-action); color: var(--cn-on-action); font-weight: 600; }
+.cn-button-primary:hover { border-color: var(--cn-action-hover); background: var(--cn-action-hover); }
+.cn-button-ghost { border-color: transparent; }
+.cn-button-danger { border-color: var(--cn-danger); color: var(--cn-danger-text); }
+.cn-button-danger:hover { background: var(--cn-danger-soft); }
+.cn-button-danger-solid { border-color: var(--cn-danger); background: var(--cn-danger); color: var(--cn-on-danger); font-weight: 600; }
+.cn-button-danger-solid:hover { border-color: var(--cn-danger-hover); background: var(--cn-danger-hover); }
+.cn-button-square { width: var(--cn-control-h); padding: 0; font-size: var(--cn-text-lg); }
+.cn-button-square.cn-button-sm { width: 34px; }
+.cn-button-square.cn-button-lg { width: 44px; }
+.cn-button-square.cn-button-secondary { border-color: var(--cn-line-strong); background: var(--cn-field); }
+.cn-button-square.cn-button-secondary:hover { background: var(--cn-hover); }
+.cn-button[aria-busy="true"] { cursor: progress; }
+.cn-button[aria-busy="true"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cn-spin 0.7s linear infinite;
+}
+@keyframes cn-spin { to { rotate: 360deg; } }
+@media (forced-colors: active) {
+  .cn-button { border-color: ButtonText; }
+  .cn-button-ghost { border-color: transparent; }
+  .cn-button:disabled, .cn-button[aria-disabled="true"] { border-color: GrayText; color: GrayText; opacity: 1; }
+}

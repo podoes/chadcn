@@ -1,0 +1,13 @@
+.cn-tooltip-root { display: inline-flex; }
+.cn-tooltip {
+  max-width: min(260px, calc(100vw - 16px));
+  margin: 0;
+  padding: 5px 10px;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-xs);
+  background: var(--cn-raised);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-float);
+  font: 400 var(--cn-text-sm) / 18px var(--cn-font-sans);
+}
+@media (forced-colors: active) { .cn-tooltip { border-color: CanvasText; } }

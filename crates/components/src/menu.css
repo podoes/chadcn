@@ -1,0 +1,47 @@
+.cn-menu-root { display: inline-flex; }
+.cn-menu {
+  inset: auto;
+  position-area: bottom span-right;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  min-width: 200px;
+  max-width: min(340px, calc(100vw - 16px));
+  margin: 7px 0;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-raised);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-float);
+  font-family: var(--cn-font-sans);
+}
+.cn-menu-end { position-area: bottom span-left; }
+.cn-menu:popover-open { display: flex; flex-direction: column; }
+.cn-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--cn-space-3);
+  width: 100%;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--cn-radius-sm);
+  background: transparent;
+  color: var(--cn-ink);
+  font: 400 var(--cn-text-md) / 20px var(--cn-font-sans);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cn-menu-item:hover,
+.cn-menu-item:focus-visible { background: var(--cn-selected); color: var(--cn-ink-strong); }
+.cn-menu-item:focus-visible { outline-offset: -2px; }
+.cn-menu-danger, .cn-menu-danger:hover, .cn-menu-danger:focus-visible { color: var(--cn-danger-text); }
+.cn-menu-item[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.cn-menu-heading { padding: 7px 11px 5px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
+.cn-menu-line { height: 1px; margin: 6px 4px; background: var(--cn-line-strong); }
+@media (forced-colors: active) {
+  .cn-menu { border: 1px solid CanvasText; }
+  .cn-menu-item:hover, .cn-menu-item:focus-visible { outline: 2px solid Highlight; }
+}
