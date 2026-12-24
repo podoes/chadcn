@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::Error;
 use crate::catalog::{self, BASE, Component, hex};
+use crate::description::{self, Description};
 
 pub(crate) const CONFIG: &str = "chadcn.json";
 const STORE: &str = ".chadcn/base";
@@ -488,6 +489,25 @@ impl App {
             .into_iter()
             .map(|file| read(&self.local(file)))
             .collect()
+    }
+
+    /// The app's theme.
+    ///
+    /// # Errors
+    /// If it cannot be read.
+    pub fn theme(&self) -> Result<String, Error> {
+        read(&self.local(THEME))
+    }
+
+    /// The description of the app's copy of the component called `name`.
+    ///
+    /// # Errors
+    /// If there is no such component, or the copy cannot be read or is not Rust.
+    pub fn describe(&self, name: &str) -> Result<Description, Error> {
+        let component = catalog::component(name)?;
+        let copy = |extension| self.local(&format!("{}.{extension}", component.name));
+        let css = component.css.map(|_| read(&copy("css"))).transpose()?;
+        description::from_source(component, &read(&copy("rs"))?, css.as_deref())
     }
 
     /// The installed files with `extension`, the shared one first, without the theme.

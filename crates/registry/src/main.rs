@@ -4,7 +4,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, look};
+use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, docs, look, mcp};
 
 const USAGE: &str = "chadcn: components you own
 
@@ -18,6 +18,8 @@ const USAGE: &str = "chadcn: components you own
   chadcn look <url|file.html|component> [--json]      open it headless: findings and screenshots
       [--width 390,1440] [--theme light|dark] [--compare image.png] [--out dir]
       [--browser path] [--base gallery-url] [--brief]
+  chadcn docs --llm [--json]                          this app's components, for an agent
+  chadcn mcp                                          serve these tools to an agent over stdio
 ";
 
 fn main() -> ExitCode {
@@ -203,6 +205,21 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
                 report.to_text(details)
             };
         }
+        ["docs", "--llm"] => {
+            let app = App::open(here)?;
+            out = if json {
+                to_json(&docs::installed(&app)?)
+            } else {
+                docs::for_llm(&app)?
+            };
+        }
+        // Answers as requests arrive, so it writes stdout itself.
+        ["mcp"] => mcp::serve(here, std::io::stdin().lock(), std::io::stdout().lock()).map_err(
+            |source| Error::Io {
+                path: "stdio".into(),
+                source,
+            },
+        )?,
         [] | ["help" | "--help" | "-h"] => out = USAGE.to_owned(),
         _ => return Ok((USAGE.to_owned(), 2)),
     }

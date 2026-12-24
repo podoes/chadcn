@@ -193,19 +193,6 @@ impl Component {
             .filter(|word| word.starts_with("cn-"))
     }
 
-    /// The `--cn-*` tokens the stylesheet reads.
-    #[must_use]
-    pub fn tokens(&self) -> Vec<&'static str> {
-        let tokens: BTreeSet<&str> = self
-            .css
-            .into_iter()
-            .flat_map(|css| css.split("var(").skip(1))
-            .filter_map(|rest| rest.split([')', ',']).next())
-            .filter(|token| token.starts_with("--cn-"))
-            .collect();
-        tokens.into_iter().collect()
-    }
-
     /// A hash over the files an app gets; it changes when any of them does.
     #[must_use]
     pub fn hash(&self) -> String {
@@ -216,6 +203,17 @@ impl Component {
         }
         hex(&all)
     }
+}
+
+/// The `--cn-*` tokens `css` reads.
+pub(crate) fn tokens(css: &str) -> Vec<String> {
+    let tokens: BTreeSet<&str> = css
+        .split("var(")
+        .skip(1)
+        .filter_map(|rest| rest.split([')', ',']).next())
+        .filter(|token| token.starts_with("--cn-"))
+        .collect();
+    tokens.into_iter().map(str::to_owned).collect()
 }
 
 pub(crate) fn hex(content: &str) -> String {

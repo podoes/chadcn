@@ -6,6 +6,8 @@
 //! - [`App`] installs, compares and updates components in an application.
 //! - [`check`] finds mistakes in an application's sources.
 //! - [`look`] opens a page or a snippet in a headless browser and reports what is wrong.
+//! - [`docs`] is the short text about components, and the search by need.
+//! - [`mcp`] offers all of it to an agent over the Model Context Protocol.
 //!
 //! ```
 //! let button = chadcn_registry::describe("button")?;
@@ -16,9 +18,11 @@
 pub mod catalog;
 pub mod check;
 mod description;
+pub mod docs;
 mod error;
 mod install;
 pub mod look;
+pub mod mcp;
 
 pub use description::{
     Constructor, Description, Parameter, Property, Type, Variant, Variants, describe, describe_all,

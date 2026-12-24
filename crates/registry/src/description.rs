@@ -17,7 +17,7 @@ use serde::Serialize;
 use syn::{Attribute, Expr, FnArg, ImplItem, Item, Pat, Stmt, Type as SynType, Visibility};
 
 use crate::Error;
-use crate::catalog::{COMPONENTS, Component, component};
+use crate::catalog::{self, COMPONENTS, Component, component};
 
 /// Everything known about one component.
 #[derive(Debug, Clone, Serialize)]
@@ -38,7 +38,7 @@ pub struct Description {
     /// The enums its properties take.
     pub variants: Vec<Variants>,
     /// The CSS tokens its stylesheet reads.
-    pub tokens: Vec<&'static str>,
+    pub tokens: Vec<String>,
     /// The components installed with it.
     pub dependencies: Vec<&'static str>,
     /// Compiled examples.
@@ -132,7 +132,7 @@ pub struct Variant {
 /// # Errors
 /// If there is no such component, or its source lacks a part of the description.
 pub fn describe(name: &str) -> Result<Description, Error> {
-    from_source(component(name)?)
+    from_registry(component(name)?)
 }
 
 /// Describes every component.
@@ -140,15 +140,49 @@ pub fn describe(name: &str) -> Result<Description, Error> {
 /// # Errors
 /// If a source lacks a part of the description.
 pub fn describe_all() -> Result<Vec<Description>, Error> {
-    COMPONENTS.iter().map(from_source).collect()
+    COMPONENTS.iter().map(from_registry).collect()
 }
 
-fn from_source(source: &'static Component) -> Result<Description, Error> {
+/// A registry component, which must have every part of a description.
+fn from_registry(source: &'static Component) -> Result<Description, Error> {
+    let description = from_source(source, source.rust, source.css)?;
+    for (missing, empty) in [
+        (
+            "a first paragraph saying what it is",
+            description.purpose.is_empty(),
+        ),
+        ("a `## Use when` list", description.use_when.is_empty()),
+        (
+            "a `## Use instead` list",
+            description.use_instead.is_empty(),
+        ),
+        (
+            "an `## Accessibility` list",
+            description.accessibility.is_empty(),
+        ),
+        ("two examples", description.examples.len() < 2),
+    ] {
+        if empty {
+            return Err(Error::Source {
+                component: source.name,
+                problem: format!("add {missing} to the module docs"),
+            });
+        }
+    }
+    Ok(description)
+}
+
+/// Describes `rust` and `css`, the registry's or an app's copy of `source`.
+pub(crate) fn from_source(
+    source: &'static Component,
+    rust: &str,
+    css: Option<&str>,
+) -> Result<Description, Error> {
     let fail = |problem: String| Error::Source {
         component: source.name,
         problem,
     };
-    let file = syn::parse_file(source.rust).map_err(|e| fail(e.to_string()))?;
+    let file = syn::parse_file(rust).map_err(|e| fail(e.to_string()))?;
     let docs = Docs::read(&doc(&file.attrs));
     let mut types = BTreeMap::new();
     let mut order = Vec::new();
@@ -208,30 +242,10 @@ fn from_source(source: &'static Component) -> Result<Description, Error> {
         accessibility: docs.accessibility,
         types: order.iter().filter_map(|name| types.remove(name)).collect(),
         variants,
-        tokens: source.tokens(),
+        tokens: css.map(catalog::tokens).unwrap_or_default(),
         dependencies: source.dependencies(),
         examples: docs.examples,
     };
-    for (missing, empty) in [
-        (
-            "a first paragraph saying what it is",
-            description.purpose.is_empty(),
-        ),
-        ("a `## Use when` list", description.use_when.is_empty()),
-        (
-            "a `## Use instead` list",
-            description.use_instead.is_empty(),
-        ),
-        (
-            "an `## Accessibility` list",
-            description.accessibility.is_empty(),
-        ),
-        ("two examples", description.examples.len() < 2),
-    ] {
-        if empty {
-            return Err(fail(format!("add {missing} to the module docs")));
-        }
-    }
     Ok(description)
 }
 
