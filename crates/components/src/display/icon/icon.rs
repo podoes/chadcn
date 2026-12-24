@@ -78,5 +78,8 @@ pub const TRASH: Icon = Icon::new(
 pub const TRIANGLE_ALERT: Icon = Icon::new(
     r#"<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>"#,
 );
+/// An arrow up from a line.
+pub const UPLOAD: Icon =
+    Icon::new(r#"<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M5 21h14"/>"#);
 /// A cross.
 pub const X: Icon = Icon::new(r#"<path d="M18 6 6 18"/><path d="m6 6 12 12"/>"#);

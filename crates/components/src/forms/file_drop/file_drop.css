@@ -1,0 +1,36 @@
+.cn-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 20px;
+  border: 2px dashed var(--cn-edge);
+  border-radius: var(--cn-radius-lg);
+  color: var(--cn-ink-muted);
+  font: 400 var(--cn-text-md) / 20px var(--cn-font-sans);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cn-drop > .cn-icon { width: 26px; height: 26px; color: var(--cn-action-text); }
+.cn-drop-title,
+.cn-drop-chosen { color: var(--cn-ink); font-weight: 600; }
+.cn-drop-chosen:empty { position: absolute; }
+.cn-drop-chosen:not(:empty) ~ .cn-drop-title,
+.cn-drop-chosen:not(:empty) ~ .cn-drop-hint,
+.cn-drop-chosen:empty ~ .cn-drop-swap { display: none; }
+.cn-drop-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cn-drop:hover, .cn-drop[data-over] { border-color: var(--cn-action); background: var(--cn-action-soft); }
+.cn-drop:hover > .cn-drop-hint, .cn-drop:hover > .cn-drop-swap,
+.cn-drop[data-over] > .cn-drop-hint, .cn-drop[data-over] > .cn-drop-swap { color: var(--cn-ink); }
+.cn-drop:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-drop:has([aria-invalid="true"]), .cn-drop:has(:user-invalid) { border-color: var(--cn-danger); }
+.cn-drop:has(:disabled) { opacity: 0.5; border-color: var(--cn-edge); background: transparent; cursor: not-allowed; }
+.cn-drop-input:disabled { cursor: not-allowed; }
+/* Without script nothing writes the file's name, so the browser's own control shows it. */
+@media (scripting: none) {
+  .cn-drop-input { position: static; height: auto; min-height: 32px; opacity: 1; color: var(--cn-ink); }
+}

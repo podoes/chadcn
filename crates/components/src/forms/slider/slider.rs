@@ -137,7 +137,11 @@ impl<'a> Slider<'a> {
         let max = self.max.max(self.min);
         let value = self.value.unwrap_or(self.min).clamp(self.min, max);
         let snapped = self.min + (value - self.min + step / 2) / step * step;
-        if snapped > max { snapped - step } else { snapped }
+        if snapped > max {
+            snapped - step
+        } else {
+            snapped
+        }
     }
 }
 
@@ -156,7 +160,10 @@ impl Render for Slider<'_> {
             None => value.to_string(),
         };
         let span = self.max - self.min;
-        #[allow(clippy::cast_precision_loss, reason = "a fill width needs no exactness")]
+        #[allow(
+            clippy::cast_precision_loss,
+            reason = "a fill width needs no exactness"
+        )]
         let at = if span > 0 {
             (value - self.min) as f64 / span as f64
         } else {

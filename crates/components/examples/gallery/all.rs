@@ -16,6 +16,8 @@ mod dialog;
 mod empty_state;
 #[path = "../../src/forms/field/examples.rs"]
 mod field;
+#[path = "../../src/forms/file_drop/examples.rs"]
+mod file_drop;
 #[path = "../../src/display/icon/examples.rs"]
 mod icon;
 #[path = "../../src/overlays/menu/examples.rs"]
@@ -45,6 +47,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("dialog", dialog::STATES),
     ("empty_state", empty_state::STATES),
     ("field", field::STATES),
+    ("file_drop", file_drop::STATES),
     ("icon", icon::STATES),
     ("menu", menu::STATES),
     ("search_field", search_field::STATES),

@@ -18,6 +18,8 @@ pub mod dialog;
 pub mod empty_state;
 #[path = "forms/field/field.rs"]
 pub mod field;
+#[path = "forms/file_drop/file_drop.rs"]
+pub mod file_drop;
 #[path = "display/icon/icon.rs"]
 pub mod icon;
 #[path = "overlays/menu/menu.rs"]
@@ -48,6 +50,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "dialog", css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js") },
     Part { name: "empty_state", css: include_str!("display/empty_state/empty_state.css"), js: "" },
     Part { name: "field", css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js") },
+    Part { name: "file_drop", css: include_str!("forms/file_drop/file_drop.css"), js: include_str!("forms/file_drop/file_drop.js") },
     Part { name: "icon", css: include_str!("display/icon/icon.css"), js: "" },
     Part { name: "menu", css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js") },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
@@ -69,6 +72,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "dialog", dir: "overlays/dialog/", rust: include_str!("overlays/dialog/dialog.rs"), css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js"), examples: include_str!("overlays/dialog/examples.rs") },
     Source { name: "empty_state", dir: "display/empty_state/", rust: include_str!("display/empty_state/empty_state.rs"), css: include_str!("display/empty_state/empty_state.css"), js: "", examples: include_str!("display/empty_state/examples.rs") },
     Source { name: "field", dir: "forms/field/", rust: include_str!("forms/field/field.rs"), css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js"), examples: include_str!("forms/field/examples.rs") },
+    Source { name: "file_drop", dir: "forms/file_drop/", rust: include_str!("forms/file_drop/file_drop.rs"), css: include_str!("forms/file_drop/file_drop.css"), js: include_str!("forms/file_drop/file_drop.js"), examples: include_str!("forms/file_drop/examples.rs") },
     Source { name: "icon", dir: "display/icon/", rust: include_str!("display/icon/icon.rs"), css: include_str!("display/icon/icon.css"), js: "", examples: include_str!("display/icon/examples.rs") },
     Source { name: "menu", dir: "overlays/menu/", rust: include_str!("overlays/menu/menu.rs"), css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js"), examples: include_str!("overlays/menu/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },

@@ -8,6 +8,7 @@ use chadcn_components::choice::{Checkbox, RadioCards, Switch};
 use chadcn_components::dialog::Dialog;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
+use chadcn_components::file_drop::FileDrop;
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::search_field::SearchField;
 use chadcn_components::slider::Slider;
@@ -337,6 +338,23 @@ fn a_search_field_is_named_and_escapes_what_was_searched() {
 }
 
 #[test]
+fn a_file_drop_is_named_by_its_label_and_described_by_the_rest() {
+    let html = text(
+        &FileDrop::new(Label("Drop compose.yml here"), "compose")
+            .accept(".yml")
+            .error("No services."),
+    );
+    for part in [
+        "type=\"file\" accept=\".yml\" aria-labelledby=\"compose-label\"",
+        "aria-describedby=\"compose-hint compose-chosen compose-error\"",
+        "id=\"compose-label\" class=\"cn-drop-title\">Drop compose.yml here</span>",
+        "role=\"status\"",
+    ] {
+        assert!(html.contains(part), "{part} missing in {html}");
+    }
+}
+
+#[test]
 fn a_slider_shows_the_value_the_browser_will_hold() {
     let slider = |value| {
         text(
@@ -367,9 +385,7 @@ fn a_stepper_says_which_button_is_at_its_end() {
             .value(8),
     );
     assert!(
-        html.contains(
-            "aria-label=\"Decrease Copies\" aria-controls=\"copies\" class"
-        ),
+        html.contains("aria-label=\"Decrease Copies\" aria-controls=\"copies\" class"),
         "{html}"
     );
     assert!(
