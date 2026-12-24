@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      # The same version as rust-toolchain.toml: bump them together.
+      - uses: dtolnay/rust-toolchain@1.99.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.151,cargo-deny@0.22.3,typos@1.53.0,shellcheck@0.11.0
+      # Tests of the scripts and of `chadcn look` drive a headless browser.
+      - uses: browser-actions/setup-chrome@v2
+        id: chrome
+        with:
+          chrome-version: "159"
+      # Ubuntu 24.04 denies the browser's sandbox its user namespace; keep the sandbox.
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: scripts/check.sh
+        env:
+          CHADCN_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+
+  msrv:
+    runs-on: ubuntu-24.04
+    env:
+      # `rust-version` in Cargo.toml; overrides rust-toolchain.toml.
+      RUSTUP_TOOLCHAIN: "1.94.1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.94.1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --workspace --all-targets --locked
+      # An application with its own copies of the components compiles and passes its test.
+      - run: cargo test --locked -p chadcn-registry --test api an_app_built_with_the_command_compiles
