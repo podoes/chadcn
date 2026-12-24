@@ -4,7 +4,7 @@
 //! and `.chadcn/base/` (the installed text itself). With the old text at hand, an update
 //! of an edited file is an ordinary three way merge.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -59,6 +59,15 @@ pub enum ChangeKind {
     Conflict,
     /// Updated or merged cleanly (after `update`).
     Updated,
+    /// The component gained this file, or a dependency; `update` installs it.
+    Added,
+    /// The component lost this file and the app did not edit it; `update` deletes it.
+    Dropped,
+    /// The component lost this file but the app edited it: it stays on disk and leaves
+    /// `chadcn.json` and `mod.rs`.
+    Detached,
+    /// The registry no longer has the whole component; the app keeps it.
+    Retired,
 }
 
 /// One file that is not as installed, or what `update` did to it.
@@ -73,6 +82,32 @@ pub struct Change {
     pub kind: ChangeKind,
     /// Unified diffs for `diff`; empty after `update`.
     pub diff: String,
+}
+
+/// A file as `diff` and `update` see it.
+struct Tracked {
+    component: String,
+    file: String,
+    state: State,
+}
+
+enum State {
+    /// Installed, and the registry still has it.
+    Both { installed: String, upstream: String },
+    /// The component gained it.
+    Added { upstream: String },
+    /// The component lost it.
+    Gone { installed: String },
+    /// The registry lost the whole component.
+    Retired,
+}
+
+/// What `update` does with one file.
+enum Step {
+    Keep,
+    Write { content: String, upstream: String },
+    Delete,
+    Forget,
 }
 
 /// An application that owns copies of components.
@@ -170,32 +205,43 @@ impl App {
     /// If a file cannot be read or `git` cannot run.
     pub fn diff(&self) -> Result<Vec<Change>, Error> {
         let mut changes = Vec::new();
-        for (component, file, upstream) in self.files()? {
-            let local = self.root.join(&self.config.dir).join(&file);
-            let base = self.root.join(STORE).join(&file);
-            let text = read(&local)?;
-            let installed = &self.config.components[&component][&file];
-            let edited = hex(&text) != *installed;
-            let outdated = hex(&upstream) != *installed;
-            let kind = match (edited, outdated) {
-                (false, false) => continue,
-                (true, false) => ChangeKind::Edited,
-                (false, true) => ChangeKind::Outdated,
-                (true, true) => ChangeKind::Diverged,
-            };
+        for Tracked {
+            component,
+            file,
+            state,
+        } in self.tracked()?
+        {
+            let local = self.local(&file);
+            let base = self.base(&file);
             let mut diff = String::new();
-            if edited {
-                diff.push_str("# your changes since it was installed\n");
-                diff.push_str(&git_diff(&base, &local)?);
-            }
-            if outdated {
-                let newer = self.root.join(STORE).join(format!("{file}.new"));
-                write(&newer, &upstream)?;
-                diff.push_str("# changes in the registry since it was installed\n");
-                let result = git_diff(&base, &newer);
-                std::fs::remove_file(&newer).map_err(|source| io(&newer, source))?;
-                diff.push_str(&result?);
-            }
+            let kind = match state {
+                State::Added { .. } => ChangeKind::Added,
+                State::Retired => ChangeKind::Retired,
+                State::Gone { installed } => gone(&local, &installed)?,
+                State::Both {
+                    installed,
+                    upstream,
+                } => {
+                    let edited = hex(&read(&local)?) != installed;
+                    let outdated = hex(&upstream) != installed;
+                    if edited {
+                        diff.push_str("# your changes since it was installed\n");
+                        diff.push_str(&git_diff(&base, &local)?);
+                    }
+                    if outdated {
+                        diff.push_str("# changes in the registry since it was installed\n");
+                        diff.push_str(
+                            &self.with_newer(&file, &upstream, |newer| git_diff(&base, newer))?,
+                        );
+                    }
+                    match (edited, outdated) {
+                        (false, false) => continue,
+                        (true, false) => ChangeKind::Edited,
+                        (false, true) => ChangeKind::Outdated,
+                        (true, true) => ChangeKind::Diverged,
+                    }
+                }
+            };
             changes.push(Change {
                 component,
                 file: local,
@@ -206,50 +252,82 @@ impl App {
         Ok(changes)
     }
 
-    /// Brings installed files up to the registry: untouched files are replaced, edited
-    /// ones merged, and a merge that cannot be done leaves conflict markers.
+    /// Brings the app up to the registry: untouched files are replaced, edited ones
+    /// merged (a merge that cannot be done leaves conflict markers), files and
+    /// dependencies a component gained are installed, and files it lost are deleted
+    /// unless the app edited them.
+    ///
+    /// Everything is worked out before the first write, so an error leaves the app as
+    /// it was.
     ///
     /// # Errors
-    /// If a file cannot be read or written, or `git` cannot run.
+    /// If a file cannot be read or written, a new file is in the way of one of the app's
+    /// own, or `git` cannot run or fails to merge.
     pub fn update(&mut self) -> Result<Vec<Change>, Error> {
-        let mut changes = Vec::new();
-        for (component, file, upstream) in self.files()? {
-            let installed = &self.config.components[&component][&file];
-            if hex(&upstream) == *installed {
-                continue;
-            }
-            let local = self.root.join(&self.config.dir).join(&file);
-            let base = self.root.join(STORE).join(&file);
-            let kind = if hex(&read(&local)?) == *installed {
-                write(&local, &upstream)?;
-                ChangeKind::Updated
-            } else {
-                let newer = self.root.join(STORE).join(format!("{file}.new"));
-                write(&newer, &upstream)?;
-                let status = Command::new("git")
-                    .args([
-                        "merge-file",
-                        "-L",
-                        "yours",
-                        "-L",
-                        "installed",
-                        "-L",
-                        "chadcn",
-                    ])
-                    .args([&local, &base, &newer])
-                    .status()
-                    .map_err(Error::Git)?;
-                std::fs::remove_file(&newer).map_err(|source| io(&newer, source))?;
-                // The exit code is the number of conflicts.
-                if status.success() {
-                    ChangeKind::Updated
-                } else {
-                    ChangeKind::Conflict
+        let mut plan = Vec::new();
+        for Tracked {
+            component,
+            file,
+            state,
+        } in self.tracked()?
+        {
+            let local = self.local(&file);
+            let (kind, step) = match state {
+                State::Retired => (ChangeKind::Retired, Step::Keep),
+                State::Gone { installed } => match gone(&local, &installed)? {
+                    ChangeKind::Dropped => (ChangeKind::Dropped, Step::Delete),
+                    kind => (kind, Step::Forget),
+                },
+                State::Added { upstream } => {
+                    if std::fs::read_to_string(&local).is_ok_and(|there| there != upstream) {
+                        return Err(Error::Occupied(local));
+                    }
+                    let content = upstream.clone();
+                    (ChangeKind::Added, Step::Write { content, upstream })
+                }
+                State::Both {
+                    installed,
+                    upstream,
+                } => {
+                    if hex(&upstream) == installed {
+                        continue;
+                    }
+                    let (content, kind) = if hex(&read(&local)?) == installed {
+                        (upstream.clone(), ChangeKind::Updated)
+                    } else {
+                        self.with_newer(&file, &upstream, |newer| {
+                            merge(&local, &self.base(&file), newer)
+                        })?
+                    };
+                    (kind, Step::Write { content, upstream })
                 }
             };
-            write(&base, &upstream)?;
-            if let Some(files) = self.config.components.get_mut(&component) {
-                files.insert(file, hex(&upstream));
+            plan.push((component, file, kind, step));
+        }
+
+        let mut changes = Vec::with_capacity(plan.len());
+        for (component, file, kind, step) in plan {
+            let local = self.local(&file);
+            match step {
+                Step::Keep => {}
+                Step::Write { content, upstream } => {
+                    write(&local, &content)?;
+                    write(&self.base(&file), &upstream)?;
+                    self.config
+                        .components
+                        .entry(component.clone())
+                        .or_default()
+                        .insert(file, hex(&upstream));
+                }
+                Step::Delete | Step::Forget => {
+                    if matches!(step, Step::Delete) {
+                        remove(&local)?;
+                    }
+                    remove(&self.base(&file))?;
+                    if let Some(files) = self.config.components.get_mut(&component) {
+                        files.remove(&file);
+                    }
+                }
             }
             changes.push(Change {
                 component,
@@ -262,22 +340,90 @@ impl App {
         Ok(changes)
     }
 
-    /// Every installed file the registry still has, as `(component, file, new content)`.
-    fn files(&self) -> Result<Vec<(String, String, String)>, Error> {
-        let mut files = Vec::new();
-        for (name, installed) in &self.config.components {
-            let upstream = match name.as_str() {
-                "theme" => vec![(THEME.to_owned(), catalog::theme(&self.config.theme)?.into())],
-                "base" => BASE.files(),
-                name => catalog::component(name)?.files(),
-            };
-            for (file, content) in upstream {
-                if installed.contains_key(&file) {
-                    files.push((name.clone(), file, content.into_owned()));
+    /// Every file that is installed or that the registry would install for what is
+    /// installed, by component.
+    fn tracked(&self) -> Result<Vec<Tracked>, Error> {
+        let mut names: BTreeSet<String> = self.config.components.keys().cloned().collect();
+        let mut pending: Vec<&'static Component> = self
+            .installed()
+            .filter_map(|name| catalog::component(name).ok())
+            .collect();
+        while let Some(component) = pending.pop() {
+            for dependency in component.dependencies() {
+                if names.insert(dependency.to_owned()) {
+                    pending.push(catalog::component(dependency)?);
                 }
             }
         }
-        Ok(files)
+
+        let mut tracked = Vec::new();
+        for component in names {
+            let mut installed = self
+                .config
+                .components
+                .get(&component)
+                .cloned()
+                .unwrap_or_default();
+            let upstream = match component.as_str() {
+                "theme" => Some(vec![(
+                    THEME.to_owned(),
+                    catalog::theme(&self.config.theme)?.into(),
+                )]),
+                "base" => Some(BASE.files()),
+                name => catalog::component(name).ok().map(Component::files),
+            };
+            let Some(upstream) = upstream else {
+                tracked.extend(installed.into_keys().map(|file| Tracked {
+                    component: component.clone(),
+                    file,
+                    state: State::Retired,
+                }));
+                continue;
+            };
+            for (file, content) in upstream {
+                let upstream = content.into_owned();
+                let state = match installed.remove(&file) {
+                    Some(installed) => State::Both {
+                        installed,
+                        upstream,
+                    },
+                    None => State::Added { upstream },
+                };
+                tracked.push(Tracked {
+                    component: component.clone(),
+                    file,
+                    state,
+                });
+            }
+            tracked.extend(installed.into_iter().map(|(file, installed)| Tracked {
+                component: component.clone(),
+                file,
+                state: State::Gone { installed },
+            }));
+        }
+        Ok(tracked)
+    }
+
+    fn local(&self, file: &str) -> PathBuf {
+        self.root.join(&self.config.dir).join(file)
+    }
+
+    fn base(&self, file: &str) -> PathBuf {
+        self.root.join(STORE).join(file)
+    }
+
+    /// Runs `action` with the registry's version of `file` written beside the base.
+    fn with_newer<T>(
+        &self,
+        file: &str,
+        content: &str,
+        action: impl FnOnce(&Path) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        let newer = self.base(&format!("{file}.new"));
+        write(&newer, content)?;
+        let result = action(&newer);
+        remove(&newer)?;
+        result
     }
 
     fn install(
@@ -357,6 +503,62 @@ impl App {
              assert!(lines.is_empty(), \"{}\", lines.join(\"\\n\"));\n    }\n}\n",
         );
         out
+    }
+}
+
+/// [`ChangeKind::Dropped`] if the file can go, [`ChangeKind::Detached`] if it was edited.
+fn gone(local: &Path, installed: &str) -> Result<ChangeKind, Error> {
+    Ok(match std::fs::read_to_string(local) {
+        Ok(text) if hex(&text) != installed => ChangeKind::Detached,
+        Ok(_) => ChangeKind::Dropped,
+        Err(e) if e.kind() == ErrorKind::NotFound => ChangeKind::Dropped,
+        Err(source) => return Err(io(local, source)),
+    })
+}
+
+/// The three way merge of `local` and `newer` over `base`, without writing anything.
+fn merge(local: &Path, base: &Path, newer: &Path) -> Result<(String, ChangeKind), Error> {
+    let output = Command::new("git")
+        .args([
+            "merge-file",
+            "-p",
+            "-L",
+            "yours",
+            "-L",
+            "installed",
+            "-L",
+            "chadcn",
+        ])
+        .args([local, base, newer])
+        .output()
+        .map_err(Error::Git)?;
+    // The exit code is the number of conflicts, at most 127; above that, or a signal,
+    // the merge did not happen.
+    let kind = match output.status.code() {
+        Some(0) => ChangeKind::Updated,
+        Some(1..=127) => ChangeKind::Conflict,
+        _ => {
+            return Err(Error::Merge {
+                path: local.to_path_buf(),
+                reason: format!(
+                    "{}: {}",
+                    output.status,
+                    String::from_utf8_lossy(&output.stderr).trim()
+                ),
+            });
+        }
+    };
+    let content = String::from_utf8(output.stdout).map_err(|_| Error::Merge {
+        path: local.to_path_buf(),
+        reason: "the result is not UTF-8".to_owned(),
+    })?;
+    Ok((content, kind))
+}
+
+fn remove(path: &Path) -> Result<(), Error> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != ErrorKind::NotFound => Err(io(path, e)),
+        _ => Ok(()),
     }
 }
 

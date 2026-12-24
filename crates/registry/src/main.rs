@@ -164,6 +164,12 @@ fn kind(kind: ChangeKind) -> &'static str {
         ChangeKind::Diverged => "edited by you, and newer in the registry",
         ChangeKind::Conflict => "merged with conflicts, fix the markers",
         ChangeKind::Updated => "updated",
+        ChangeKind::Added => "new from the registry",
+        ChangeKind::Dropped => "dropped by the registry and not edited; `update` deletes it",
+        ChangeKind::Detached => {
+            "dropped by the registry but edited by you; the file stays, out of mod.rs"
+        }
+        ChangeKind::Retired => "the registry no longer has this component; yours stays",
         _ => "changed",
     }
 }

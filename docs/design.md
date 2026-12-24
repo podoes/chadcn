@@ -62,6 +62,9 @@ every change an app wants; a copy needs an edit.
 installed and `.chadcn/base/` keeps that text (commit both). `chadcn diff` shows your
 changes and the registry's since then. `chadcn update` replaces untouched files and runs
 `git merge-file` on edited ones; what cannot merge gets conflict markers and exit code 1.
+It also installs files and dependencies a component gained. A file a component lost is
+deleted if you did not edit it; if you did, it stays on disk, leaves `mod.rs`, and the
+output says so. If `git` fails, nothing is changed.
 `git` is the only external tool.
 
 Copied sources differ from the registry in one way: their examples are marked `ignore`

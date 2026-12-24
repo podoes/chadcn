@@ -203,3 +203,132 @@ fn main() {
         );
     }
 }
+
+fn hash(text: &str) -> String {
+    format!("{:016x}", chadcn::fingerprint(text))
+}
+
+fn config(root: &Path) -> serde_json::Value {
+    serde_json::from_str(&std::fs::read_to_string(root.join("chadcn.json")).unwrap()).unwrap()
+}
+
+fn set_config(root: &Path, config: &serde_json::Value) {
+    std::fs::write(root.join("chadcn.json"), config.to_string()).unwrap();
+}
+
+#[test]
+fn update_brings_the_files_and_dependencies_a_component_gained() {
+    let root = scratch("gained");
+    let mut app = App::init(&root, Init::default()).unwrap();
+    app.add(&["menu"]).unwrap();
+    // As installed from a registry where `menu` had no script and did not use `icon`.
+    let mut older = config(&root);
+    let components = older["components"].as_object_mut().unwrap();
+    components.remove("icon");
+    components["menu"]
+        .as_object_mut()
+        .unwrap()
+        .remove("menu.js");
+    set_config(&root, &older);
+    for file in ["menu.js", "icon.rs", "icon.css"] {
+        std::fs::remove_file(root.join("src/ui").join(file)).unwrap();
+        std::fs::remove_file(root.join(".chadcn/base").join(file)).unwrap();
+    }
+
+    let mut app = App::open(&root).unwrap();
+    assert_eq!(app.diff().unwrap().len(), 3);
+    let changes = app.update().unwrap();
+    assert!(changes.iter().all(|c| c.kind == ChangeKind::Added));
+    for file in ["menu.js", "icon.rs", "icon.css"] {
+        assert!(root.join("src/ui").join(file).exists(), "{file}");
+    }
+    let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
+    assert!(module.contains("pub mod icon;"), "{module}");
+    assert!(module.contains("include_str!(\"menu.js\")"), "{module}");
+    assert!(app.diff().unwrap().is_empty());
+}
+
+#[test]
+fn a_file_the_registry_dropped_is_removed_unless_it_was_edited() {
+    let root = scratch("dropped");
+    let mut app = App::init(&root, Init::default()).unwrap();
+    app.add(&["badge", "card"]).unwrap();
+    // Both components "had" a script once; the app edited the one of `card`.
+    let mut older = config(&root);
+    for (component, installed, local) in [("badge", "a()", "a()"), ("card", "b()", "mine()")] {
+        older["components"][component][format!("{component}.js")] = hash(installed).into();
+        std::fs::write(root.join(format!("src/ui/{component}.js")), local).unwrap();
+        std::fs::write(root.join(format!(".chadcn/base/{component}.js")), installed).unwrap();
+    }
+    // A whole component the registry no longer has stays as it is.
+    older["components"]["gizmo"] = serde_json::json!({ "gizmo.rs": hash("g") });
+    std::fs::write(root.join("src/ui/gizmo.rs"), "g").unwrap();
+    set_config(&root, &older);
+
+    let mut app = App::open(&root).unwrap();
+    let kinds: Vec<(String, ChangeKind)> = app
+        .update()
+        .unwrap()
+        .into_iter()
+        .map(|c| {
+            (
+                c.file.file_name().unwrap().to_string_lossy().into_owned(),
+                c.kind,
+            )
+        })
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            ("badge.js".to_owned(), ChangeKind::Dropped),
+            ("card.js".to_owned(), ChangeKind::Detached),
+            ("gizmo.rs".to_owned(), ChangeKind::Retired),
+        ]
+    );
+    assert!(!root.join("src/ui/badge.js").exists());
+    assert_eq!(
+        std::fs::read_to_string(root.join("src/ui/card.js")).unwrap(),
+        "mine()"
+    );
+    let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
+    assert!(
+        !module.contains("badge.js") && !module.contains("card.js"),
+        "{module}"
+    );
+    assert!(module.contains("pub mod gizmo;"), "{module}");
+}
+
+#[test]
+fn a_merge_that_fails_changes_nothing() {
+    let root = scratch("merge-fails");
+    let mut app = App::init(&root, Init::default()).unwrap();
+    app.add(&["badge", "card"]).unwrap();
+    // Both stylesheets are outdated. `badge.css` was not edited, `card.css` was made
+    // into something `git merge-file` refuses.
+    let mut older = config(&root);
+    for (component, local) in [("badge", "old"), ("card", "binary\0")] {
+        let file = format!("{component}.css");
+        older["components"][component][&file] = hash("old").into();
+        std::fs::write(root.join("src/ui").join(&file), local).unwrap();
+        std::fs::write(root.join(".chadcn/base").join(&file), "old").unwrap();
+    }
+    set_config(&root, &older);
+    let before = std::fs::read_to_string(root.join("chadcn.json")).unwrap();
+
+    let error = App::open(&root).unwrap().update().unwrap_err().to_string();
+    assert!(error.contains("card.css"), "{error}");
+    for (file, content) in [
+        ("src/ui/badge.css", "old"),
+        ("src/ui/card.css", "binary\0"),
+        (".chadcn/base/badge.css", "old"),
+        (".chadcn/base/card.css", "old"),
+        ("chadcn.json", before.as_str()),
+    ] {
+        assert_eq!(
+            std::fs::read_to_string(root.join(file)).unwrap(),
+            content,
+            "{file}"
+        );
+    }
+    assert!(!root.join(".chadcn/base/card.css.new").exists());
+}

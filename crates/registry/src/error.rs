@@ -53,4 +53,12 @@ pub enum Error {
     /// `git` is needed to compare and merge and could not be run.
     #[error("cannot run git, which `chadcn diff` and `chadcn update` use")]
     Git(#[source] std::io::Error),
+    /// `git merge-file` failed, so nothing was changed.
+    #[error("cannot merge {}; nothing was changed ({reason})", path.display())]
+    Merge {
+        /// The app's file.
+        path: PathBuf,
+        /// What `git` said.
+        reason: String,
+    },
 }
