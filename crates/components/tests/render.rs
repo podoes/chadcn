@@ -11,6 +11,7 @@ use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, Tex
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::search_field::SearchField;
 use chadcn_components::slider::Slider;
+use chadcn_components::stepper::Stepper;
 use chadcn_components::table::{Column, Table};
 use chadcn_components::tabs::{LinkTabs, TabPanels};
 use chadcn_components::toast::{Toast, ToastRegion, Tone as ToastTone};
@@ -355,4 +356,30 @@ fn a_slider_shows_the_value_the_browser_will_hold() {
             "{html}"
         );
     }
+}
+
+#[test]
+fn a_stepper_says_which_button_is_at_its_end() {
+    let html = text(
+        &Stepper::new(Label("Copies"), "copies")
+            .min(1)
+            .max(8)
+            .value(8),
+    );
+    assert!(
+        html.contains(
+            "aria-label=\"Decrease Copies\" aria-controls=\"copies\" class"
+        ),
+        "{html}"
+    );
+    assert!(
+        html.contains(
+            "aria-label=\"Increase Copies\" aria-controls=\"copies\" aria-disabled=\"true\""
+        ),
+        "{html}"
+    );
+    assert!(
+        html.contains("type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"8\""),
+        "{html}"
+    );
 }
