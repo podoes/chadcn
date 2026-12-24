@@ -4,7 +4,7 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::ExitCode;
 
-use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe};
+use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, look};
 
 const USAGE: &str = "chadcn: components you own
 
@@ -15,6 +15,9 @@ const USAGE: &str = "chadcn: components you own
   chadcn diff                                         your edits and newer registry versions
   chadcn update                                       merge newer versions into your copies
   chadcn check [--json] [--fix] [dir]                 mistakes in the sources; default dir: src
+  chadcn look <url|file.html|component> [--json]      open it headless: findings and screenshots
+      [--width 390,1440] [--theme light|dark] [--compare image.png] [--out dir]
+      [--browser path] [--base gallery-url] [--brief]
 ";
 
 fn main() -> ExitCode {
@@ -162,6 +165,43 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
                     out.push_str(&format!("{finding}\n"));
                 }
             }
+        }
+        ["look", target, options @ ..] => {
+            let mut request = look::Request::new(target);
+            let mut details = true;
+            let mut options = options.iter();
+            while let Some(option) = options.next() {
+                if *option == "--brief" {
+                    details = false;
+                    continue;
+                }
+                let Some(value) = options.next() else {
+                    return Ok((USAGE.to_owned(), 2));
+                };
+                match *option {
+                    "--width" => {
+                        for width in value.split(',') {
+                            match width.parse() {
+                                Ok(width @ 100..=4000) => request.widths.push(width),
+                                _ => return Ok((USAGE.to_owned(), 2)),
+                            }
+                        }
+                    }
+                    "--theme" => request.theme = Some(value),
+                    "--compare" => request.compare = Some(Path::new(value)),
+                    "--out" => request.out = Some(Path::new(value)),
+                    "--browser" => request.browser = Some(Path::new(value)),
+                    "--base" => request.base = Some(value),
+                    _ => return Ok((USAGE.to_owned(), 2)),
+                }
+            }
+            let report = look::look(here, &request)?;
+            code = u8::from(report.has_findings());
+            out = if json {
+                to_json(&report)
+            } else {
+                report.to_text(details)
+            };
         }
         [] | ["help" | "--help" | "-h"] => out = USAGE.to_owned(),
         _ => return Ok((USAGE.to_owned(), 2)),

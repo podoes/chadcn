@@ -240,25 +240,55 @@ async fn asset(Path(name): Path<String>) -> Response {
     ([(header::CONTENT_TYPE, "text/css")], css).into_response()
 }
 
-#[tokio::main]
-async fn main() -> std::io::Result<()> {
-    let app = Router::new()
+fn router() -> Router {
+    Router::new()
         .route("/", get(home))
         .route("/c/{component}", get(component))
         .route("/index.json", get(|| async { axum::Json(index()) }))
-        .route("/assets/{name}", get(asset));
+        .route("/assets/{name}", get(asset))
+}
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
     let port = std::env::var("PORT").unwrap_or_else(|_| "4600".to_owned());
     let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{port}")).await?;
     #[allow(clippy::print_stdout, reason = "the address is the example's output")]
     {
         println!("gallery on http://{}", listener.local_addr()?);
     }
-    axum::serve(listener, app).await
+    axum::serve(listener, router()).await
 }
 
 #[cfg(test)]
 mod test {
-    use super::STATES;
+    use chadcn_look::{Options, Page, find, inspect};
+
+    use super::{STATES, index, router};
+
+    /// Every address of `/index.json` in a real browser, on a phone and on a desktop.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn look_has_no_findings_on_any_state() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let gallery = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, router()).await });
+        let found = tokio::task::spawn_blocking(move || {
+            let mut page = Page::open(&find(None).unwrap()).unwrap();
+            let mut options = Options::default();
+            options.out = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/gallery-shots").into();
+            let mut found = String::new();
+            for state in index()["states"].as_array().unwrap() {
+                let url = format!("{gallery}{}", state["url"].as_str().unwrap());
+                let report = inspect(&mut page, &url, &options).unwrap();
+                if report.has_findings() {
+                    found.push_str(&report.to_text(false));
+                }
+            }
+            found
+        })
+        .await
+        .unwrap();
+        assert!(found.is_empty(), "{found}");
+    }
 
     #[test]
     fn every_component_has_states_and_every_state_is_marked() {

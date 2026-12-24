@@ -1,8 +1,12 @@
 .cn-toggle { display: flex; align-items: flex-start; gap: 11px; }
 .cn-toggle-end { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: var(--cn-space-4); min-height: 44px; }
 .cn-toggle-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cn-toggle .cn-label { cursor: pointer; }
-.cn-toggle input:disabled, .cn-toggle input:disabled + .cn-toggle-text, .cn-toggle input:disabled ~ .cn-toggle-text { opacity: 0.5; cursor: not-allowed; }
+/* The label makes the row 24px tall for a finger without moving anything. */
+.cn-toggle .cn-label { margin-block: -2px; padding-block: 2px; cursor: pointer; }
+/* The help stays readable: it often says why the control is disabled. */
+.cn-toggle input:disabled,
+.cn-toggle input:disabled + .cn-toggle-text > .cn-label,
+.cn-toggle input:disabled ~ .cn-toggle-text > .cn-label { opacity: 0.5; cursor: not-allowed; }
 .cn-checkbox {
   appearance: none;
   display: grid;

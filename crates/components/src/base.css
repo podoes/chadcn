@@ -9,7 +9,8 @@
   font: 400 var(--cn-text-md) / 22px var(--cn-font-sans);
   -webkit-font-smoothing: antialiased;
 }
-[data-ui], [data-ui] *, [data-ui] *::before, [data-ui] *::after { box-sizing: border-box; }
+/* The classes alone too: markup written by hand with them must not grow by its padding. */
+[data-ui], [data-ui] *, [data-ui] *::before, [data-ui] *::after, [class*="cn-"] { box-sizing: border-box; }
 [data-ui][hidden], [data-ui] [hidden] { display: none !important; }
 [data-ui]:focus-visible, [data-ui] :focus-visible { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
 .cn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

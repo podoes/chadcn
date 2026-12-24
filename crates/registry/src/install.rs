@@ -467,38 +467,63 @@ impl App {
         write(&path, &(text + "\n"))
     }
 
+    /// The app's stylesheets as `ui::CSS` serves them: the theme first.
+    ///
+    /// # Errors
+    /// If a file cannot be read.
+    pub fn stylesheet(&self) -> Result<String, Error> {
+        let mut css = read(&self.local(THEME))?;
+        for file in self.installed_files(".css") {
+            css.push_str(&read(&self.local(file))?);
+        }
+        Ok(css)
+    }
+
+    /// The app's scripts as `ui::JS` serves them.
+    ///
+    /// # Errors
+    /// If a file cannot be read.
+    pub fn script(&self) -> Result<String, Error> {
+        self.installed_files(".js")
+            .into_iter()
+            .map(|file| read(&self.local(file)))
+            .collect()
+    }
+
+    /// The installed files with `extension`, the shared one first, without the theme.
+    fn installed_files(&self, extension: &str) -> Vec<&str> {
+        let mut names: Vec<&str> = self
+            .config
+            .components
+            .values()
+            .flat_map(BTreeMap::keys)
+            .map(String::as_str)
+            .filter(|file| file.ends_with(extension) && *file != THEME)
+            .collect();
+        names.sort_by_key(|name| (!name.starts_with("base."), *name));
+        names
+    }
+
     fn module(&self) -> String {
-        let has = |extension: &str| {
-            let mut names: Vec<&String> = self
-                .config
-                .components
-                .values()
-                .flat_map(BTreeMap::keys)
-                .filter(|file| file.ends_with(extension) && *file != THEME)
-                .collect();
-            // The shared file goes first.
-            names.sort_by_key(|name| (!name.starts_with("base."), name.as_str()));
-            names
-        };
         let mut out = String::from(
             "//! chadcn components, copied in and yours to change. `chadcn add` rewrites this \
              file.\n#![allow(\n    dead_code,\n    unused_imports,\n    unreachable_pub,\n    \
              rustdoc::broken_intra_doc_links,\n    reason = \"an app uses the parts it needs\"\n\
              )]\n\n",
         );
-        for file in has(".rs") {
+        for file in self.installed_files(".rs") {
             out.push_str(&format!("pub mod {};\n", file.trim_end_matches(".rs")));
         }
         out.push_str("\n/// Every stylesheet, the theme first. Serve it as one file.\n");
         out.push_str(&format!(
             "pub const CSS: &str = concat!(\n    include_str!(\"{THEME}\"),\n"
         ));
-        for file in has(".css") {
+        for file in self.installed_files(".css") {
             out.push_str(&format!("    include_str!(\"{file}\"),\n"));
         }
         out.push_str(");\n\n/// Every script. Serve it as one file and load it with `defer`.\n");
         out.push_str("pub const JS: &str = concat!(\n");
-        for file in has(".js") {
+        for file in self.installed_files(".js") {
             out.push_str(&format!("    include_str!(\"{file}\"),\n"));
         }
         out.push_str(

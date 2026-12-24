@@ -50,6 +50,12 @@ pub enum Error {
         #[source]
         source: std::io::Error,
     },
+    /// A request that cannot be understood.
+    #[error("{0}")]
+    BadRequest(String),
+    /// Looking at a page failed.
+    #[error(transparent)]
+    Look(#[from] chadcn_look::Error),
     /// `git` is needed to compare and merge and could not be run.
     #[error("cannot run git, which `chadcn diff` and `chadcn update` use")]
     Git(#[source] std::io::Error),

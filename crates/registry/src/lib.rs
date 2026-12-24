@@ -4,7 +4,8 @@
 //! - [`catalog`] is the registry: every component's files, dependencies and content hash.
 //! - [`describe`] turns a component's source into a [`Description`].
 //! - [`App`] installs, compares and updates components in an application.
-//! - [`check`] runs the class and token check and formats it.
+//! - [`check`] finds mistakes in an application's sources.
+//! - [`look`] opens a page or a snippet in a headless browser and reports what is wrong.
 //!
 //! ```
 //! let button = chadcn_registry::describe("button")?;
@@ -17,6 +18,7 @@ pub mod check;
 mod description;
 mod error;
 mod install;
+pub mod look;
 
 pub use description::{
     Constructor, Description, Parameter, Property, Type, Variant, Variants, describe, describe_all,

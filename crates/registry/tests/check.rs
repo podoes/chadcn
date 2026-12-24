@@ -1,6 +1,8 @@
 //! `chadcn check` over an application: each rule fires on a real mistake, with the line,
 //! and stays quiet on the documented way of writing it.
 
+#![allow(clippy::unwrap_used, reason = "helpers of tests fail the test too")]
+
 use std::path::{Path, PathBuf};
 
 use chadcn_registry::{App, Init, check};

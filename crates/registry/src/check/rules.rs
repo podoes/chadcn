@@ -249,10 +249,9 @@ impl File<'_> {
     fn element(&mut self, element: &Element, view: &mut View, in_label: bool) {
         let name = element.name.as_str();
         let line = element.line;
-        let kind = element.attr("type").flatten();
-        let named = element.attr("aria-label").is_some_and(|v| v != Some(""))
-            || element.attr("aria-labelledby").is_some()
-            || element.attr("title").is_some_and(|v| v != Some(""));
+        let kind = element.value("type");
+        let named =
+            element.says("aria-label") || element.has("aria-labelledby") || element.says("title");
         if element.classes.iter().any(|c| c == "cn-button-primary") {
             view.primaries.push(line);
         }
@@ -294,13 +293,13 @@ impl File<'_> {
         }
 
         let unnamed = match name {
-            "img" => element.attr("alt").is_none(),
+            "img" => !element.has("alt"),
             "button" | "summary" => !named && !text,
-            "a" => element.attr("href").is_some() && !named && !text,
+            "a" => element.has("href") && !named && !text,
             "input" if matches!(kind, Some("hidden" | "submit" | "reset")) => false,
-            "input" if matches!(kind, Some("button")) => !named && element.attr("value").is_none(),
+            "input" if matches!(kind, Some("button")) => !named && !element.has("value"),
             // An `id` may be what a `label` elsewhere points at.
-            "input" | "select" | "textarea" => !named && !in_label && element.attr("id").is_none(),
+            "input" | "select" | "textarea" => !named && !in_label && !element.has("id"),
             _ => false,
         };
         if unnamed {
@@ -329,11 +328,7 @@ fn has_text(nodes: &[Node]) -> bool {
         Node::Splice(expression) => !expression.clone().into_iter().any(
             |t| matches!(t, TokenTree::Ident(i) if i == "icon" || i.to_string().ends_with("ICON")),
         ),
-        Node::Element(e) if e.attr("aria-hidden").is_some() => false,
-        Node::Element(e) => {
-            e.attr("aria-label").is_some()
-                || e.attr("alt").is_some_and(|alt| alt != Some(""))
-                || has_text(&e.children)
-        }
+        Node::Element(e) if e.has("aria-hidden") => false,
+        Node::Element(e) => e.has("aria-label") || e.says("alt") || has_text(&e.children),
     })
 }

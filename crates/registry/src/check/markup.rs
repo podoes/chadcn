@@ -22,11 +22,21 @@ pub(super) struct Element {
 }
 
 impl Element {
-    pub(super) fn attr(&self, name: &str) -> Option<Option<&str>> {
+    pub(super) fn has(&self, name: &str) -> bool {
+        self.attrs.iter().any(|(n, _)| n == name)
+    }
+
+    /// The value of `name`, if it is written as a literal.
+    pub(super) fn value(&self, name: &str) -> Option<&str> {
         self.attrs
             .iter()
             .find(|(n, _)| n == name)
-            .map(|(_, v)| v.as_deref())
+            .and_then(|(_, v)| v.as_deref())
+    }
+
+    /// Whether `name` is there and not written as empty.
+    pub(super) fn says(&self, name: &str) -> bool {
+        self.has(name) && self.value(name) != Some("")
     }
 }
 
@@ -204,12 +214,12 @@ impl Parser {
             value = self.tokens.get(self.at + 1).and_then(literal);
             self.at += 2;
         }
-        if name == "class" {
-            if let Some(value) = &value {
-                element
-                    .classes
-                    .extend(value.split_whitespace().map(str::to_owned));
-            }
+        if name == "class"
+            && let Some(value) = &value
+        {
+            element
+                .classes
+                .extend(value.split_whitespace().map(str::to_owned));
         }
         element.attrs.push((name, value));
     }

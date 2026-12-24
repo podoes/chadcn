@@ -128,14 +128,9 @@ pub fn run(dir: &Path) -> Result<Vec<Finding>, Error> {
 /// If a file cannot be read or written.
 pub fn fix(findings: &[Finding]) -> Result<usize, Error> {
     let mut made = 0;
-    let mut files: BTreeMap<&Path, Vec<(usize, &(String, String))>> = BTreeMap::new();
-    for finding in findings {
-        if let Some(edit) = &finding.edit {
-            files
-                .entry(&finding.file)
-                .or_default()
-                .push((finding.line, edit));
-        }
+    let mut files: BTreeMap<&Path, Vec<&Finding>> = BTreeMap::new();
+    for finding in findings.iter().filter(|f| f.fixable()) {
+        files.entry(&finding.file).or_default().push(finding);
     }
     for (file, edits) in files {
         let io = |source| Error::Io {
@@ -144,8 +139,9 @@ pub fn fix(findings: &[Finding]) -> Result<usize, Error> {
         };
         let text = std::fs::read_to_string(file).map_err(io)?;
         let mut lines: Vec<String> = text.split_inclusive('\n').map(str::to_owned).collect();
-        for (number, (from, to)) in edits {
-            let Some(line) = lines.get_mut(number - 1) else {
+        for finding in edits {
+            let (Some((from, to)), Some(line)) = (&finding.edit, lines.get_mut(finding.line - 1))
+            else {
                 continue;
             };
             made += line.matches(from.as_str()).count().min(1);

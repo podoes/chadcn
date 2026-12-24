@@ -1,5 +1,7 @@
 //! The registry and the install path, through the public API.
 
+#![allow(clippy::unwrap_used, reason = "helpers of tests fail the test too")]
+
 use std::path::{Path, PathBuf};
 use std::process::Command;
 

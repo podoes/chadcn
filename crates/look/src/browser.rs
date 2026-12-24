@@ -171,6 +171,11 @@ impl Page {
         for domain in ["Page.enable", "Runtime.enable", "Log.enable"] {
             page.call(domain, &json!({}))?;
         }
+        // Without it, a page loaded after `Tab` has left the last one gets no focus events.
+        page.call(
+            "Emulation.setFocusEmulationEnabled",
+            &json!({ "enabled": true }),
+        )?;
         Ok(page)
     }
 
