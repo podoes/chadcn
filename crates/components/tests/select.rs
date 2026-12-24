@@ -17,15 +17,13 @@ fn a_select_keeps_its_name_and_can_be_chosen_from_with_the_keyboard() {
         .option("ap", "Asia Pacific")
         .render()
         .into_string();
-    let css = [
-        chadcn_registry::catalog::theme("neutral").unwrap(),
-        chadcn_registry::catalog::BASE.css.unwrap(),
-        chadcn_registry::catalog::component("field")
-            .unwrap()
-            .css
-            .unwrap(),
-    ]
-    .concat();
+    let parts = chadcn_components::PARTS
+        .iter()
+        .filter(|part| ["base", "field"].contains(&part.name));
+    let css: String = [chadcn_registry::catalog::theme("neutral").unwrap()]
+        .into_iter()
+        .chain(parts.map(|part| part.css))
+        .collect();
     let file = Path::new(env!("CARGO_TARGET_TMPDIR")).join("select.html");
     std::fs::write(
         &file,

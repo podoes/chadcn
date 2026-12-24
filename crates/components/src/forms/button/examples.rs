@@ -5,9 +5,9 @@ use chadcn_components::button::{Button, IconButton, Size, Variant};
 use chadcn_components::icon;
 use maud::{Markup, html};
 
-use crate::states::row;
+use crate::states::{Example, row};
 
-pub(crate) const STATES: &[(&str, fn() -> Markup)] = &[
+pub(crate) const STATES: &[Example] = &[
     ("default", buttons),
     ("sizes", button_sizes),
     ("icons", button_icons),

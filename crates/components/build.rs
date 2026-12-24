@@ -123,10 +123,10 @@ fn gallery(found: &BTreeMap<String, Found>) -> String {
         let _ = writeln!(table, "    (\"{name}\", {name}::STATES),");
     }
     format!(
-        "{HEADER}use maud::Markup;\n\n{modules}\n\
+        "{HEADER}use crate::states::Example;\n\n{modules}\n\
          /// The states each component folder brings.\n\
-         #[rustfmt::skip]\n#[allow(clippy::type_complexity, reason = \"a table\")]\n\
-         pub(crate) const FOLDERS: &[(&str, &[(&str, fn() -> Markup)])] = &[\n{table}];\n"
+         #[rustfmt::skip]\n\
+         pub(crate) const FOLDERS: &[(&str, &[Example])] = &[\n{table}];\n"
     )
 }
 

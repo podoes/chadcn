@@ -150,8 +150,8 @@ fn a_client_can_initialise_and_use_every_tool() {
 fn the_short_docs_show_the_apps_own_changes() {
     let root = app("llm-docs");
     let mut installed = App::open(&root).unwrap();
-    installed.add(&["badge"]).unwrap();
-    let file = root.join("src/ui/badge.rs");
+    installed.eject(&["badge"], false).unwrap();
+    let file = root.join("src/ui/badge/badge.rs");
     let source = std::fs::read_to_string(&file).unwrap();
     let changed = source.replacen(
         "impl Attributes for",
@@ -161,9 +161,9 @@ fn the_short_docs_show_the_apps_own_changes() {
     assert_ne!(source, changed);
     std::fs::write(&file, changed).unwrap();
 
-    let text = docs::for_llm(&installed).unwrap();
+    let text = docs::for_llm(&root).unwrap();
     assert!(text.contains(".blinking()"), "{text}");
     assert!(text.contains("## badge:"), "{text}");
-    assert!(!text.contains("## table:"), "{text}");
-    assert!(text.contains("The other components"), "{text}");
+    // What stayed in the library is there too.
+    assert!(text.contains("## table:"), "{text}");
 }

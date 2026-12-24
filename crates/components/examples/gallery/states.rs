@@ -15,6 +15,9 @@ use chadcn_components::toast::{Toast, Tone as ToastTone};
 use chadcn_components::tooltip::Tooltip;
 use maud::{Markup, Render, html};
 
+/// What a component folder lists in its `examples.rs`: a state's name and view.
+pub(crate) type Example = (&'static str, fn() -> Markup);
+
 #[derive(Clone, Copy)]
 pub(crate) struct State {
     pub(crate) component: &'static str,

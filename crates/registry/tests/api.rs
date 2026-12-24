@@ -5,7 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, describe_all};
+use chadcn_registry::{
+    App, ChangeKind, Description, Error, Init, catalog, check, describe, describe_all,
+};
 
 /// A fresh directory for one test.
 fn scratch(name: &str) -> PathBuf {
@@ -67,20 +69,15 @@ fn dependencies_follow_from_imports_and_classes() {
 }
 
 #[test]
-fn everything_installs_and_passes_the_check() {
+fn everything_ejects_and_passes_the_check() {
     let root = scratch("all");
     let mut app = App::init(&root, Init::default()).unwrap();
     let names: Vec<&str> = catalog::COMPONENTS.iter().map(|c| c.name).collect();
-    assert_eq!(app.add(&names).unwrap().len(), names.len());
+    assert_eq!(app.eject(&names, false).unwrap().added.len(), names.len());
     let findings = check::run(&root.join("src")).unwrap();
     assert!(findings.is_empty(), "{}", check::to_json(&findings));
     assert!(app.diff().unwrap().is_empty());
-    let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
-    assert!(
-        module.contains("include_str!(\"theme.css\"),\n    include_str!(\"base.css\")"),
-        "{module}"
-    );
-    let button = std::fs::read_to_string(root.join("src/ui/button.rs")).unwrap();
+    let button = std::fs::read_to_string(root.join("src/ui/button/button.rs")).unwrap();
     assert!(
         button.contains("//! ```ignore\n//! use chadcn::Attributes;\n//! use crate::ui::button"),
         "{button}"
@@ -88,11 +85,68 @@ fn everything_installs_and_passes_the_check() {
 }
 
 #[test]
+fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
+    let root = scratch("users");
+    let mut app = App::init(&root, Init::default()).unwrap();
+    let done = app.eject(&["field"], false).unwrap();
+    assert_eq!((done.added, done.users), (vec!["field"], vec!["choice"]));
+    let done = app.eject(&["button"], false).unwrap();
+    assert_eq!(done.users, ["dialog", "toast"]);
+    let done = app.eject(&["button"], true).unwrap();
+    assert_eq!(done.added, ["dialog", "toast"]);
+    assert!(done.users.is_empty());
+    let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
+    for part in [
+        "pub use chadcn_components::*;",
+        "#[path = \"dialog/dialog.rs\"]\npub mod dialog;",
+        "include_str!(\"button/button.css\")",
+    ] {
+        assert!(module.contains(part), "missing {part} in {module}");
+    }
+    assert!(!module.contains("pub mod icon;"), "{module}");
+}
+
+fn defines(d: &Description, name: &str) -> bool {
+    let mut types = d.types.iter().map(|t| &t.name);
+    types.any(|t| t == name) || d.variants.iter().any(|v| v.name == name)
+}
+
+/// What keeps a call site compiling after an eject: a copy reaches its siblings only
+/// through public items, and no public signature names another component's type.
+#[test]
+fn a_copy_of_any_component_fits_the_library_around_it() {
+    let all = describe_all().unwrap();
+    for component in &catalog::COMPONENTS {
+        assert!(!component.rust.contains("pub(crate)"), "{}", component.name);
+    }
+    for d in &all {
+        let params = d.types.iter().flat_map(|t| {
+            let required = t.constructors.iter().flat_map(|c| &c.required);
+            let required = required.map(|p| &p.ty);
+            required.chain(t.properties.iter().flat_map(|p| &p.types))
+        });
+        for ty in params {
+            let ty = ty.replace("Item =", "");
+            for word in ty.split(|c: char| !c.is_alphanumeric()) {
+                for other in all.iter().filter(|_| !defines(d, word)) {
+                    assert!(
+                        !defines(other, word),
+                        "{} takes `{ty}` of {}: move the type to the `chadcn` crate",
+                        d.name,
+                        other.name
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn an_edited_copy_is_reported_and_an_update_merges_into_it() {
     let root = scratch("update");
     let mut app = App::init(&root, Init::default()).unwrap();
-    assert_eq!(app.add(&["badge"]).unwrap(), ["badge"]);
-    let css = root.join("src/ui/badge.css");
+    assert_eq!(app.eject(&["badge"], false).unwrap().added, ["badge"]);
+    let css = root.join("src/ui/badge/badge.css");
     let original = std::fs::read_to_string(&css).unwrap();
 
     // Pretend the app was installed from an older registry: the base and its hash lack
@@ -107,7 +161,7 @@ fn an_edited_copy_is_reported_and_an_update_merges_into_it() {
         config.replace(&hash(&original), &hash(&older)),
     )
     .unwrap();
-    std::fs::write(root.join(".chadcn/base/badge.css"), &older).unwrap();
+    std::fs::write(root.join(".chadcn/base/badge/badge.css"), &older).unwrap();
     std::fs::write(&css, format!("/* mine */\n{older}")).unwrap();
 
     let mut app = App::open(&root).unwrap();
@@ -135,27 +189,33 @@ fn mistakes_are_refused_with_the_way_out() {
     let message = |e: Error| e.to_string();
     assert!(message(App::open(&root).unwrap_err()).contains("chadcn init"));
     let mut app = App::init(&root, Init::default()).unwrap();
-    assert!(message(app.add(&["buttn-typo"]).unwrap_err()).contains("chadcn list"));
-    std::fs::write(root.join("src/ui/badge.rs"), "mine").unwrap();
-    assert!(matches!(app.add(&["badge"]), Err(Error::Occupied(_))));
+    assert!(message(app.eject(&["buttn-typo"], false).unwrap_err()).contains("chadcn list"));
+    std::fs::create_dir_all(root.join("src/ui/badge")).unwrap();
+    std::fs::write(root.join("src/ui/badge/badge.rs"), "mine").unwrap();
+    assert!(matches!(
+        app.eject(&["badge"], false),
+        Err(Error::Occupied(_))
+    ));
     assert!(matches!(
         App::init(&root, Init::default()),
         Err(Error::AlreadyInitialised(_))
     ));
 }
 
-/// The copy-in path: an app outside the workspace, set up with the command, compiles and
-/// passes its own class check without a warning.
+/// An app outside the workspace compiles and passes its class check without a warning,
+/// from the library and, with the same code, after ejecting.
 #[test]
-fn an_app_built_with_the_command_compiles() {
+fn an_app_compiles_before_and_after_ejecting() {
     let root = scratch("example-app");
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     std::fs::write(
         root.join("Cargo.toml"),
         format!(
             "[package]\nname = \"example-app\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n\
-             [dependencies]\nchadcn = {{ path = {:?} }}\nmaud = \"0.27.0\"\n\n[workspace]\n",
-            workspace.join("crates/chadcn")
+             [dependencies]\nchadcn = {{ path = {:?} }}\nchadcn-components = {{ path = {:?} }}\n\
+             maud = \"0.27.0\"\n\n[workspace]\n",
+            workspace.join("crates/chadcn"),
+            workspace.join("crates/components")
         ),
     )
     .unwrap();
@@ -163,47 +223,66 @@ fn an_app_built_with_the_command_compiles() {
     std::fs::copy(workspace.join("Cargo.lock"), root.join("Cargo.lock")).unwrap();
     std::fs::write(
         root.join("src/main.rs"),
-        r#"//! An app that owns its components.
+        r#"//! An app that uses the components.
 mod ui;
 
-use chadcn::{Attributes, Label};
+use chadcn::{Attributes, Id, Label};
 use maud::{Render, html};
+use ui::button::{Button, Variant};
+use ui::choice::Switch;
+use ui::dialog::Dialog;
+use ui::field::Input;
+use ui::icon;
 
 fn main() {
     let page = html! {
-        style { (maud::PreEscaped(ui::CSS)) }
-        (ui::field::Input::new(Label("Email"), "email").flag("data-bind:email"))
-        (ui::button::Button::new("Save").variant(ui::button::Variant::Primary).submit())
-        script { (maud::PreEscaped(ui::JS)) }
+        style { (maud::PreEscaped(&ui::ASSETS.css)) }
+        (Input::new(Label("Email"), "email").flag("data-bind:email"))
+        (Switch::new(Label("News"), "news"))
+        (Button::new("Save").icon(icon::PLUS).variant(Variant::Primary).submit())
+        (Dialog::new(Id::new("d"), "Sure?"))
+        script { (maud::PreEscaped(&ui::ASSETS.js)) }
     };
-    assert!(page.render().into_string().contains("data-ui=\"input\""));
+    let page = page.render().into_string();
+    assert!(page.contains("data-ui=\"input\""));
+    assert_eq!(page.matches("\n.cn-button {").count(), 1, "button styles, once");
+    assert_eq!(page.matches("data-cn-reveal]").count(), 1, "field script, once");
 }
 "#,
     )
     .unwrap();
-    for args in [&["init"][..], &["add", "button", "field"]] {
+    let chadcn = |args: &[&str]| {
         let status = Command::new(env!("CARGO_BIN_EXE_chadcn"))
             .args(args)
             .current_dir(&root)
             .status()
             .unwrap();
         assert!(status.success(), "chadcn {args:?}");
-    }
-    for command in [&["run"][..], &["test"]] {
-        let output = Command::new(env!("CARGO"))
-            .args(command)
-            .args(["--offline", "--quiet"])
-            .env("RUSTFLAGS", "-D warnings")
-            .env("CARGO_TARGET_DIR", workspace.join("target/example-app"))
-            .current_dir(&root)
-            .output()
-            .unwrap();
-        assert!(
-            output.status.success(),
-            "cargo {command:?}:\n{}",
-            String::from_utf8_lossy(&output.stderr)
-        );
-    }
+    };
+    let cargo = || {
+        for command in [&["run"][..], &["test"]] {
+            let output = Command::new(env!("CARGO"))
+                .args(command)
+                .args(["--offline", "--quiet"])
+                .env("RUSTFLAGS", "-D warnings")
+                .env("CARGO_TARGET_DIR", workspace.join("target/example-app"))
+                .current_dir(&root)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "cargo {command:?}:\n{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        }
+    };
+    chadcn(&["init"]);
+    cargo();
+    // `field` and `icon` while `choice` and `button` stay in the library.
+    chadcn(&["eject", "field", "icon"]);
+    cargo();
+    chadcn(&["eject", "button", "choice", "--with-users"]);
+    cargo();
 }
 
 fn hash(text: &str) -> String {
@@ -211,42 +290,39 @@ fn hash(text: &str) -> String {
 }
 
 fn config(root: &Path) -> serde_json::Value {
-    serde_json::from_str(&std::fs::read_to_string(root.join("chadcn.json")).unwrap()).unwrap()
+    let text = std::fs::read_to_string(root.join("chadcn.json")).expect("init wrote it");
+    serde_json::from_str(&text).expect("it is JSON")
 }
 
 fn set_config(root: &Path, config: &serde_json::Value) {
-    std::fs::write(root.join("chadcn.json"), config.to_string()).unwrap();
+    std::fs::write(root.join("chadcn.json"), config.to_string()).expect("writable");
 }
 
 #[test]
-fn update_brings_the_files_and_dependencies_a_component_gained() {
+fn update_brings_the_files_a_component_gained() {
     let root = scratch("gained");
     let mut app = App::init(&root, Init::default()).unwrap();
-    app.add(&["menu"]).unwrap();
-    // As installed from a registry where `menu` had no script and did not use `icon`.
+    app.eject(&["menu"], false).unwrap();
+    // As ejected from a registry where `menu` had no script.
     let mut older = config(&root);
-    let components = older["components"].as_object_mut().unwrap();
-    components.remove("icon");
-    components["menu"]
+    older["components"]["menu"]
         .as_object_mut()
         .unwrap()
-        .remove("menu.js");
+        .remove("menu/menu.js");
     set_config(&root, &older);
-    for file in ["menu.js", "icon.rs", "icon.css"] {
-        std::fs::remove_file(root.join("src/ui").join(file)).unwrap();
-        std::fs::remove_file(root.join(".chadcn/base").join(file)).unwrap();
-    }
+    std::fs::remove_file(root.join("src/ui/menu/menu.js")).unwrap();
+    std::fs::remove_file(root.join(".chadcn/base/menu/menu.js")).unwrap();
 
     let mut app = App::open(&root).unwrap();
-    assert_eq!(app.diff().unwrap().len(), 3);
+    assert_eq!(app.diff().unwrap().len(), 1);
     let changes = app.update().unwrap();
-    assert!(changes.iter().all(|c| c.kind == ChangeKind::Added));
-    for file in ["menu.js", "icon.rs", "icon.css"] {
-        assert!(root.join("src/ui").join(file).exists(), "{file}");
-    }
+    assert_eq!(changes[0].kind, ChangeKind::Added);
+    assert!(root.join("src/ui/menu/menu.js").exists());
     let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
-    assert!(module.contains("pub mod icon;"), "{module}");
-    assert!(module.contains("include_str!(\"menu.js\")"), "{module}");
+    assert!(
+        module.contains("include_str!(\"menu/menu.js\")"),
+        "{module}"
+    );
     assert!(app.diff().unwrap().is_empty());
 }
 
@@ -254,13 +330,22 @@ fn update_brings_the_files_and_dependencies_a_component_gained() {
 fn a_file_the_registry_dropped_is_removed_unless_it_was_edited() {
     let root = scratch("dropped");
     let mut app = App::init(&root, Init::default()).unwrap();
-    app.add(&["badge", "card"]).unwrap();
+    app.eject(&["badge", "card"], false).unwrap();
     // Both components "had" a script once; the app edited the one of `card`.
     let mut older = config(&root);
     for (component, installed, local) in [("badge", "a()", "a()"), ("card", "b()", "mine()")] {
-        older["components"][component][format!("{component}.js")] = hash(installed).into();
-        std::fs::write(root.join(format!("src/ui/{component}.js")), local).unwrap();
-        std::fs::write(root.join(format!(".chadcn/base/{component}.js")), installed).unwrap();
+        older["components"][component][format!("{component}/{component}.js")] =
+            hash(installed).into();
+        std::fs::write(
+            root.join(format!("src/ui/{component}/{component}.js")),
+            local,
+        )
+        .unwrap();
+        std::fs::write(
+            root.join(format!(".chadcn/base/{component}/{component}.js")),
+            installed,
+        )
+        .unwrap();
     }
     // A whole component the registry no longer has stays as it is.
     older["components"]["gizmo"] = serde_json::json!({ "gizmo.rs": hash("g") });
@@ -287,9 +372,9 @@ fn a_file_the_registry_dropped_is_removed_unless_it_was_edited() {
             ("gizmo.rs".to_owned(), ChangeKind::Retired),
         ]
     );
-    assert!(!root.join("src/ui/badge.js").exists());
+    assert!(!root.join("src/ui/badge/badge.js").exists());
     assert_eq!(
-        std::fs::read_to_string(root.join("src/ui/card.js")).unwrap(),
+        std::fs::read_to_string(root.join("src/ui/card/card.js")).unwrap(),
         "mine()"
     );
     let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
@@ -304,12 +389,12 @@ fn a_file_the_registry_dropped_is_removed_unless_it_was_edited() {
 fn a_merge_that_fails_changes_nothing() {
     let root = scratch("merge-fails");
     let mut app = App::init(&root, Init::default()).unwrap();
-    app.add(&["badge", "card"]).unwrap();
+    app.eject(&["badge", "card"], false).unwrap();
     // Both stylesheets are outdated. `badge.css` was not edited, `card.css` was made
     // into something `git merge-file` refuses.
     let mut older = config(&root);
     for (component, local) in [("badge", "old"), ("card", "binary\0")] {
-        let file = format!("{component}.css");
+        let file = format!("{component}/{component}.css");
         older["components"][component][&file] = hash("old").into();
         std::fs::write(root.join("src/ui").join(&file), local).unwrap();
         std::fs::write(root.join(".chadcn/base").join(&file), "old").unwrap();
@@ -320,10 +405,10 @@ fn a_merge_that_fails_changes_nothing() {
     let error = App::open(&root).unwrap().update().unwrap_err().to_string();
     assert!(error.contains("card.css"), "{error}");
     for (file, content) in [
-        ("src/ui/badge.css", "old"),
-        ("src/ui/card.css", "binary\0"),
-        (".chadcn/base/badge.css", "old"),
-        (".chadcn/base/card.css", "old"),
+        ("src/ui/badge/badge.css", "old"),
+        ("src/ui/card/card.css", "binary\0"),
+        (".chadcn/base/badge/badge.css", "old"),
+        (".chadcn/base/card/card.css", "old"),
         ("chadcn.json", before.as_str()),
     ] {
         assert_eq!(
@@ -332,5 +417,5 @@ fn a_merge_that_fails_changes_nothing() {
             "{file}"
         );
     }
-    assert!(!root.join(".chadcn/base/card.css.new").exists());
+    assert!(!root.join(".chadcn/base/card/card.css.new").exists());
 }

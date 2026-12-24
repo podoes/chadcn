@@ -4,9 +4,9 @@ use chadcn::{Attributes, Label};
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use maud::{Markup, html};
 
-use crate::states::column;
+use crate::states::{Example, column};
 
-pub(crate) const STATES: &[(&str, fn() -> Markup)] = &[
+pub(crate) const STATES: &[Example] = &[
     ("default", fields),
     ("filled", fields_filled),
     ("error", fields_error),

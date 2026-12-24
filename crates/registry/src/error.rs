@@ -22,7 +22,7 @@ pub enum Error {
     #[error("{} already exists; this app is initialised", .0.display())]
     AlreadyInitialised(PathBuf),
     /// A file is in the way of an install.
-    #[error("{} exists and was not installed by chadcn; move it away and run again", .0.display())]
+    #[error("{} exists and was not put there by chadcn; move it away and run again", .0.display())]
     Occupied(PathBuf),
     /// `chadcn.json` cannot be read.
     #[error("{} is not a valid chadcn.json", path.display())]

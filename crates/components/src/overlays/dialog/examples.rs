@@ -8,10 +8,9 @@ use chadcn_components::field::Input;
 use chadcn_components::icon;
 use maud::{Markup, html};
 
-use crate::states::row;
+use crate::states::{Example, row};
 
-pub(crate) const STATES: &[(&str, fn() -> Markup)] =
-    &[("closed", dialog_confirm), ("open", dialog_form)];
+pub(crate) const STATES: &[Example] = &[("closed", dialog_confirm), ("open", dialog_form)];
 
 fn dialog_confirm() -> Markup {
     const ID: Id<'static> = Id::new("delete-app");

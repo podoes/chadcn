@@ -15,7 +15,7 @@ fn app(name: &str, snippet: &str) -> PathBuf {
     let _ = std::fs::remove_dir_all(&root);
     std::fs::create_dir_all(root.join("src")).unwrap();
     let mut app = App::init(&root, Init::default()).unwrap();
-    app.add(&["button", "field"]).unwrap();
+    app.eject(&["button", "field"], false).unwrap();
     std::fs::write(root.join("page.html"), snippet).unwrap();
     root
 }

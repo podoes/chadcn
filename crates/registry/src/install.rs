@@ -1,18 +1,20 @@
-//! Components copied into an application, and kept up to date.
+//! An application's `ui` module: the library, and the components it ejected to change.
 //!
 //! An app holds `chadcn.json` (where the files are, and the hash of each as installed)
 //! and `.chadcn/base/` (the installed text itself). With the old text at hand, an update
 //! of an edited file is an ordinary three way merge.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use chadcn::Part;
+use chadcn_components::PARTS;
 use serde::{Deserialize, Serialize};
 
 use crate::Error;
-use crate::catalog::{self, BASE, Component, hex};
+use crate::catalog::{self, Component, hex};
 use crate::description::{self, Description};
 
 pub(crate) const CONFIG: &str = "chadcn.json";
@@ -60,7 +62,7 @@ pub enum ChangeKind {
     Conflict,
     /// Updated or merged cleanly (after `update`).
     Updated,
-    /// The component gained this file, or a dependency; `update` installs it.
+    /// The component gained this file; `update` installs it.
     Added,
     /// The component lost this file and the app did not edit it; `update` deletes it.
     Dropped,
@@ -111,7 +113,17 @@ enum Step {
     Forget,
 }
 
-/// An application that owns copies of components.
+/// What [`App::eject`] did.
+#[derive(Debug, Clone)]
+#[non_exhaustive]
+pub struct Ejected {
+    /// The components copied now.
+    pub added: Vec<&'static str>,
+    /// Library components that use one of them and still use the library's.
+    pub users: Vec<&'static str>,
+}
+
+/// An application that uses the library and may own copies of components.
 #[derive(Debug)]
 pub struct App {
     root: PathBuf,
@@ -119,7 +131,7 @@ pub struct App {
 }
 
 impl App {
-    /// Sets `root` up: the theme, the shared files and `ui/mod.rs`.
+    /// Sets `root` up: the theme and `ui/mod.rs`, which re-exports the library.
     ///
     /// # Errors
     /// If it is already set up, the theme is unknown, or a file cannot be written.
@@ -138,7 +150,6 @@ impl App {
             },
         };
         app.install("theme", vec![(THEME.to_owned(), theme.into())])?;
-        app.install(BASE.name, BASE.files())?;
         app.finish()?;
         Ok(app)
     }
@@ -163,35 +174,49 @@ impl App {
         })
     }
 
-    /// Copies components and what they depend on. Installed ones are left alone.
-    /// Returns the names that were added.
+    /// Copies components into the app, whose `ui` module then uses the copies instead of
+    /// the library's, under the same paths. Ejected ones are left alone.
+    ///
+    /// A library component that uses an ejected one still uses the library's;
+    /// `with_users` ejects those too.
     ///
     /// # Errors
     /// If a name is unknown, a file is in the way, or a file cannot be written.
-    pub fn add(&mut self, names: &[&str]) -> Result<Vec<&'static str>, Error> {
-        let mut pending: Vec<&'static Component> = names
+    pub fn eject(&mut self, names: &[&str], with_users: bool) -> Result<Ejected, Error> {
+        let mut all: Vec<&'static Component> = names
             .iter()
             .map(|n| catalog::component(n))
             .collect::<Result<_, _>>()?;
+        let asked = all.len();
+        let mut i = 0;
+        while i < all.len() {
+            for user in all[i].users() {
+                if !all.iter().any(|c| c.name == user.name) {
+                    all.push(user);
+                }
+            }
+            i += 1;
+        }
+        let (targets, users) = all.split_at(if with_users { all.len() } else { asked });
         let mut added = Vec::new();
-        while let Some(component) = pending.pop() {
-            if self.config.components.contains_key(component.name)
-                || added.contains(&component.name)
-            {
-                continue;
+        for component in targets {
+            if !self.config.components.contains_key(component.name) {
+                self.install(component.name, component.files())?;
+                added.push(component.name);
             }
-            for dependency in component.dependencies() {
-                pending.push(catalog::component(dependency)?);
-            }
-            self.install(component.name, component.files())?;
-            added.push(component.name);
         }
         self.finish()?;
         added.sort_unstable();
-        Ok(added)
+        let mut users: Vec<&'static str> = users
+            .iter()
+            .map(|c| c.name)
+            .filter(|name| !self.config.components.contains_key(*name))
+            .collect();
+        users.sort_unstable();
+        Ok(Ejected { added, users })
     }
 
-    /// The directory the components are copied into.
+    /// The directory of the `ui` module.
     #[must_use]
     pub fn components_dir(&self) -> PathBuf {
         let dir = self.root.join(&self.config.dir);
@@ -199,13 +224,13 @@ impl App {
         dir.canonicalize().unwrap_or(dir)
     }
 
-    /// The installed components, without `theme` and `base`.
-    pub fn installed(&self) -> impl Iterator<Item = &str> {
+    /// The ejected components.
+    pub fn ejected(&self) -> impl Iterator<Item = &str> {
         self.config
             .components
             .keys()
             .map(String::as_str)
-            .filter(|name| !matches!(*name, "theme" | "base"))
+            .filter(|name| *name != "theme")
     }
 
     /// Where the app's own files and the registry differ.
@@ -261,10 +286,10 @@ impl App {
         Ok(changes)
     }
 
-    /// Brings the app up to the registry: untouched files are replaced, edited ones
-    /// merged (a merge that cannot be done leaves conflict markers), files and
-    /// dependencies a component gained are installed, and files it lost are deleted
-    /// unless the app edited them.
+    /// Brings the ejected files up to the registry: untouched files are replaced, edited
+    /// ones merged (a merge that cannot be done leaves conflict markers), files a
+    /// component gained are installed, and files it lost are deleted unless the app edited
+    /// them.
     ///
     /// Everything is worked out before the first write, so an error leaves the app as
     /// it was.
@@ -349,36 +374,16 @@ impl App {
         Ok(changes)
     }
 
-    /// Every file that is installed or that the registry would install for what is
-    /// installed, by component.
+    /// Every file that is installed or that the registry has for an installed component.
     fn tracked(&self) -> Result<Vec<Tracked>, Error> {
-        let mut names: BTreeSet<String> = self.config.components.keys().cloned().collect();
-        let mut pending: Vec<&'static Component> = self
-            .installed()
-            .filter_map(|name| catalog::component(name).ok())
-            .collect();
-        while let Some(component) = pending.pop() {
-            for dependency in component.dependencies() {
-                if names.insert(dependency.to_owned()) {
-                    pending.push(catalog::component(dependency)?);
-                }
-            }
-        }
-
         let mut tracked = Vec::new();
-        for component in names {
-            let mut installed = self
-                .config
-                .components
-                .get(&component)
-                .cloned()
-                .unwrap_or_default();
+        for (component, installed) in &self.config.components {
+            let mut installed = installed.clone();
             let upstream = match component.as_str() {
                 "theme" => Some(vec![(
                     THEME.to_owned(),
                     catalog::theme(&self.config.theme)?.into(),
                 )]),
-                "base" => Some(BASE.files()),
                 name => catalog::component(name).ok().map(Component::files),
             };
             let Some(upstream) = upstream else {
@@ -458,8 +463,10 @@ impl App {
 
     /// Writes `mod.rs` and `chadcn.json` for what is installed.
     fn finish(&self) -> Result<(), Error> {
-        let dir = self.root.join(&self.config.dir);
-        write(&dir.join("mod.rs"), &self.module())?;
+        write(
+            &self.root.join(&self.config.dir).join("mod.rs"),
+            &self.module(),
+        )?;
         let path = self.root.join(CONFIG);
         let text = serde_json::to_string_pretty(&self.config).map_err(|source| Error::Config {
             path: path.clone(),
@@ -468,27 +475,23 @@ impl App {
         write(&path, &(text + "\n"))
     }
 
-    /// The app's stylesheets as `ui::CSS` serves them: the theme first.
+    /// The app's stylesheet as `ui::ASSETS` serves it: the theme, then each component's,
+    /// the app's copy where it ejected one.
     ///
     /// # Errors
     /// If a file cannot be read.
     pub fn stylesheet(&self) -> Result<String, Error> {
-        let mut css = read(&self.local(THEME))?;
-        for file in self.installed_files(".css") {
-            css.push_str(&read(&self.local(file))?);
-        }
+        let mut css = self.theme()?;
+        css.push_str(&self.assets(".css", |part| part.css)?);
         Ok(css)
     }
 
-    /// The app's scripts as `ui::JS` serves them.
+    /// The app's script as `ui::ASSETS` serves it.
     ///
     /// # Errors
     /// If a file cannot be read.
     pub fn script(&self) -> Result<String, Error> {
-        self.installed_files(".js")
-            .into_iter()
-            .map(|file| read(&self.local(file)))
-            .collect()
+        self.assets(".js", |part| part.js)
     }
 
     /// The app's theme.
@@ -499,12 +502,15 @@ impl App {
         read(&self.local(THEME))
     }
 
-    /// The description of the app's copy of the component called `name`.
+    /// The component called `name` as this app has it: its copy if it ejected one.
     ///
     /// # Errors
     /// If there is no such component, or the copy cannot be read or is not Rust.
     pub fn describe(&self, name: &str) -> Result<Description, Error> {
         let component = catalog::component(name)?;
+        if !self.config.components.contains_key(component.name) {
+            return description::describe(component.name);
+        }
         let mut rust = String::new();
         let mut css = None;
         for (file, _) in component.files() {
@@ -517,52 +523,93 @@ impl App {
         description::from_source(component, &rust, css.as_deref())
     }
 
-    /// The installed files with `extension`, the shared one first, without the theme.
-    fn installed_files(&self, extension: &str) -> Vec<&str> {
-        let mut names: Vec<&str> = self
-            .config
-            .components
-            .values()
-            .flat_map(BTreeMap::keys)
-            .map(String::as_str)
-            .filter(|file| file.ends_with(extension) && *file != THEME)
-            .collect();
-        names.sort_by_key(|name| (!name.starts_with("base."), *name));
-        names
+    /// The files of one kind, in the order of `chadcn::Bundle`: the library's parts, each
+    /// replaced by the app's copy where it ejected the component.
+    fn assets(&self, extension: &str, part: fn(&Part) -> &'static str) -> Result<String, Error> {
+        let own = |files: &BTreeMap<String, String>| {
+            let file = files.keys().find(|file| file.ends_with(extension));
+            file.map_or(Ok(String::new()), |file| read(&self.local(file)))
+        };
+        let mut out = String::new();
+        for library in PARTS {
+            match self.config.components.get(library.name) {
+                Some(files) => out.push_str(&own(files)?),
+                None => out.push_str(part(library)),
+            }
+        }
+        // Copies of components the library no longer has.
+        for (name, files) in &self.config.components {
+            if name != "theme" && !PARTS.iter().any(|library| library.name == name) {
+                out.push_str(&own(files)?);
+            }
+        }
+        Ok(out)
     }
 
     fn module(&self) -> String {
-        let mut out = String::from(
-            "//! chadcn components, copied in and yours to change. `chadcn add` rewrites this \
-             file.\n#![allow(\n    dead_code,\n    unused_imports,\n    unreachable_pub,\n    \
-             rustdoc::broken_intra_doc_links,\n    reason = \"an app uses the parts it needs\"\n\
-             )]\n\n",
-        );
-        for file in self.installed_files(".rs") {
-            out.push_str(&format!("pub mod {};\n", file.trim_end_matches(".rs")));
+        let mut modules = String::new();
+        let mut parts = String::new();
+        for (component, files) in &self.config.components {
+            if component == "theme" {
+                continue;
+            }
+            let file = |extension: &str| files.keys().find(|f| f.ends_with(extension));
+            if let Some(rust) = file(".rs") {
+                modules.push_str(&format!("\n#[path = \"{rust}\"]\npub mod {component};\n"));
+            }
+            let include = |extension: &str| {
+                file(extension).map_or_else(
+                    || "\"\"".to_owned(),
+                    |file| format!("include_str!(\"{file}\")"),
+                )
+            };
+            parts.push_str(&format!(
+                "            chadcn::Part {{\n                name: \"{component}\",\n                \
+                 css: {},\n                js: {},\n            }},\n",
+                include(".css"),
+                include(".js")
+            ));
         }
-        out.push_str("\n/// Every stylesheet, the theme first. Serve it as one file.\n");
-        out.push_str(&format!(
-            "pub const CSS: &str = concat!(\n    include_str!(\"{THEME}\"),\n"
-        ));
-        for file in self.installed_files(".css") {
-            out.push_str(&format!("    include_str!(\"{file}\"),\n"));
-        }
-        out.push_str(");\n\n/// Every script. Serve it as one file and load it with `defer`.\n");
-        out.push_str("pub const JS: &str = concat!(\n");
-        for file in self.installed_files(".js") {
-            out.push_str(&format!("    include_str!(\"{file}\"),\n"));
-        }
-        out.push_str(
-            ");\n\n/// Changes when a style or script does: put it in their URLs.\n\
-             pub const VERSION: u64 = chadcn::fingerprint(CSS) ^ chadcn::fingerprint(JS);\n\n\
-             #[cfg(test)]\nmod test {\n    #[test]\n    fn classes_and_tokens_are_defined() {\n        \
-             let src = concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/src\");\n        \
-             let found = chadcn::check::app(src.as_ref(), &[]).expect(\"src is readable\");\n        \
-             let lines: Vec<String> = found.iter().map(ToString::to_string).collect();\n        \
-             assert!(lines.is_empty(), \"{}\", lines.join(\"\\n\"));\n    }\n}\n",
-        );
-        out
+        let own = if parts.is_empty() {
+            "&[]".to_owned()
+        } else {
+            format!("&[\n{parts}        ]")
+        };
+        format!(
+            r#"//! This app's components: the chadcn library, and the ones it ejected, which are in
+//! the folders beside this file and yours to change. `chadcn` rewrites this file.
+#![allow(
+    dead_code,
+    unused_imports,
+    unreachable_pub,
+    rustdoc::broken_intra_doc_links,
+    reason = "an app uses the parts it needs"
+)]
+
+pub use chadcn_components::*;
+{modules}
+/// The stylesheet and the script, each component once: serve them as two files.
+pub static ASSETS: std::sync::LazyLock<chadcn::Bundle> = std::sync::LazyLock::new(|| {{
+    chadcn::Bundle::new(
+        include_str!("{THEME}"),
+        chadcn_components::PARTS,
+        {own},
+    )
+}});
+
+#[cfg(test)]
+mod test {{
+    #[test]
+    fn classes_and_tokens_are_defined() {{
+        let src = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        let found =
+            chadcn::check::app(src.as_ref(), &[&super::ASSETS.css]).expect("src is readable");
+        let lines: Vec<String> = found.iter().map(ToString::to_string).collect();
+        assert!(lines.is_empty(), "{{}}", lines.join("\\n"));
+    }}
+}}
+"#
+        )
     }
 }
 

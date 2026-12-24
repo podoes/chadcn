@@ -47,16 +47,6 @@ impl Component {
     }
 }
 
-/// Shared styles and script every app gets from `init`.
-pub const BASE: Component = Component {
-    name: "base",
-    dir: "",
-    rust: "",
-    css: Some(include_str!("../../components/src/base.css")),
-    js: Some(include_str!("../../components/src/base.js")),
-    examples: "",
-};
-
 /// Every component, by name.
 pub static COMPONENTS: [Component; SOURCES.len()] = {
     let mut all = [Component::new(&SOURCES[0]); SOURCES.len()];
@@ -138,25 +128,39 @@ pub fn theme(name: &str) -> Result<&'static str, Error> {
 }
 
 impl Component {
-    /// The files an app gets, as `(file name, content)`.
+    /// The files an app gets when it ejects the component, as `(path under ui, content)`.
     ///
     /// Rust sources are adapted for the app: their examples name `crate::ui` and are not
     /// run there, where this workspace already runs them.
     #[must_use]
     pub fn files(&self) -> Vec<(String, Cow<'static, str>)> {
+        let name = self.name;
         let mut files = Vec::with_capacity(3);
-        if !self.rust.is_empty() {
-            files.push((
-                format!("{}.rs", self.name),
-                Cow::Owned(installed(self.rust)),
-            ));
-        }
+        files.push((
+            format!("{name}/{name}.rs"),
+            Cow::Owned(installed(self.rust)),
+        ));
         for (ext, content) in [("css", self.css), ("js", self.js)] {
             if let Some(content) = content {
-                files.push((format!("{}.{ext}", self.name), Cow::Borrowed(content)));
+                files.push((format!("{name}/{name}.{ext}"), Cow::Borrowed(content)));
             }
         }
         files
+    }
+
+    /// Whether the Rust source imports `other`.
+    fn imports(&self, other: &str) -> bool {
+        self.rust.lines().any(|line| {
+            line.strip_prefix("use super::")
+                .and_then(|rest| rest.strip_prefix(other))
+                .is_some_and(|rest| rest.starts_with([':', ';']))
+        })
+    }
+
+    /// The components whose Rust code uses this one's. Compiled in the library, they keep
+    /// using the library's after an app ejects it.
+    pub fn users(&self) -> impl Iterator<Item = &'static Component> {
+        COMPONENTS.iter().filter(|c| c.imports(self.name))
     }
 
     /// The components this one needs: the modules it imports and the owners of the
@@ -168,17 +172,12 @@ impl Component {
             if other.name == self.name {
                 continue;
             }
-            let imported = self.rust.lines().any(|line| {
-                line.strip_prefix("use super::")
-                    .and_then(|rest| rest.strip_prefix(other.name))
-                    .is_some_and(|rest| rest.starts_with([':', ';']))
-            });
             let styled = other.css.is_some_and(|css| {
                 self.classes().any(|class| {
                     defines(css, class) && !self.css.is_some_and(|own| defines(own, class))
                 })
             });
-            if imported || styled {
+            if self.imports(other.name) || styled {
                 needed.insert(other.name);
             }
         }
@@ -260,7 +259,7 @@ pub struct Entry {
     pub name: &'static str,
     /// The file names.
     pub files: Vec<String>,
-    /// Components installed with it.
+    /// The other components it uses.
     pub dependencies: Vec<&'static str>,
     /// Hash of the files.
     pub hash: String,

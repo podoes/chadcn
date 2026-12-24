@@ -39,7 +39,7 @@ pub struct Description {
     pub variants: Vec<Variants>,
     /// The CSS tokens its stylesheet reads.
     pub tokens: Vec<String>,
-    /// The components installed with it.
+    /// The other components it uses.
     pub dependencies: Vec<&'static str>,
     /// Compiled examples.
     pub examples: Vec<String>,

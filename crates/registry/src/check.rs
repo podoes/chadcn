@@ -13,6 +13,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
+use chadcn_components::PARTS;
 use serde_json::json;
 
 use crate::{App, Error};
@@ -58,7 +59,7 @@ impl Finding {
     }
 }
 
-/// Checks the sources under `dir`. If `dir` is in an application with a `chadcn.json`,
+/// Checks the sources under `dir`; the library's classes count as defined. If `dir` is in an application with a `chadcn.json`,
 /// its components directory is recognised and its theme is used for [`fix`].
 ///
 /// # Errors
@@ -80,7 +81,8 @@ pub fn run(dir: &Path) -> Result<Vec<Finding>, Error> {
         None => BTreeMap::new(),
     };
 
-    let mut findings: Vec<Finding> = chadcn::check::app(dir, &[])
+    let library: String = PARTS.iter().map(|part| part.css).collect();
+    let mut findings: Vec<Finding> = chadcn::check::app(dir, &[&library])
         .map_err(io)?
         .into_iter()
         .map(|found| {

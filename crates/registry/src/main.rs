@@ -6,10 +6,10 @@ use std::process::ExitCode;
 
 use chadcn_registry::{App, ChangeKind, Error, Init, catalog, check, describe, docs, look, mcp};
 
-const USAGE: &str = "chadcn: components you own
+const USAGE: &str = "chadcn: a component library, and components you own
 
   chadcn init [--dir src/ui] [--theme neutral|warm]   set up the app in this directory
-  chadcn add <component>...                           copy components and what they need
+  chadcn eject <component>... [--with-users]          copy components here to change them
   chadcn list [--json]                                the components
   chadcn describe <component> [--json]                what one is for and how to use it
   chadcn diff                                         your edits and newer registry versions
@@ -65,16 +65,12 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             }
             App::init(here, init)?;
             out = format!(
-                "Components go in {}. Add to Cargo.toml the crates `chadcn` and `maud`, \
-                 declare `mod ui;`, serve `ui::CSS` and `ui::JS`, then `chadcn add button`.\n",
+                "Wrote {}. Add to Cargo.toml the crates `chadcn`, `chadcn-components` and `maud`, \
+                 declare `mod ui;`, use `ui::button::Button`, and serve `ui::ASSETS`.\n",
                 init.dir.display()
             );
         }
-        ["add", names @ ..] if !names.is_empty() => {
-            for name in App::open(here)?.add(names)? {
-                out.push_str(&format!("added {name}\n"));
-            }
-        }
+        ["eject", names @ ..] if !names.is_empty() => out = eject(here, names)?,
         ["list"] if json => out = to_json(&catalog::manifest()),
         ["list"] => {
             for entry in catalog::manifest() {
@@ -83,7 +79,7 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             }
         }
         ["describe", name] => {
-            let d = describe(name)?;
+            let d = docs::find_one(here, name)?;
             if json {
                 out = to_json(&d);
             } else {
@@ -206,11 +202,10 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             };
         }
         ["docs", "--llm"] => {
-            let app = App::open(here)?;
             out = if json {
-                to_json(&docs::installed(&app)?)
+                to_json(&docs::all(here)?)
             } else {
-                docs::for_llm(&app)?
+                docs::for_llm(here)?
             };
         }
         // Answers as requests arrive, so it writes stdout itself.
@@ -224,6 +219,31 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
         _ => return Ok((USAGE.to_owned(), 2)),
     }
     Ok((out, code))
+}
+
+fn eject(here: &Path, names: &[&str]) -> Result<String, Error> {
+    let with_users = names.contains(&"--with-users");
+    let names: Vec<&str> = names
+        .iter()
+        .copied()
+        .filter(|n| *n != "--with-users")
+        .collect();
+    let mut app = App::open(here)?;
+    let done = app.eject(&names, with_users)?;
+    let mut out = String::new();
+    for name in done.added {
+        out.push_str(&format!("ejected {name}\n"));
+    }
+    if !done.users.is_empty() {
+        out.push_str(&format!(
+            "{} use the Rust code of what you ejected, and in the library they keep the library's: \
+             a change to its markup or behaviour does not show in them (a style change does).\n\
+             To take them too: chadcn eject {} --with-users\n",
+            done.users.join(", "),
+            names.join(" "),
+        ));
+    }
+    Ok(out)
 }
 
 fn kind(kind: ChangeKind) -> &'static str {

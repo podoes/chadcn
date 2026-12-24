@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::docs::{self, Length};
-use crate::{App, Error, catalog, check, describe, describe_all, look, search};
+use crate::{App, Error, catalog, check, look, search};
 
 /// Protocol versions whose `initialize` and tools are as implemented here.
 const VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -170,7 +170,7 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
     let mut out = String::new();
     match name {
         "search" => {
-            let all = describe_all()?;
+            let all = docs::all(root)?;
             for d in search::search(string(arguments, "need")?, &all)
                 .into_iter()
                 .take(4)
@@ -189,13 +189,7 @@ fn call(root: &Path, name: &str, arguments: &Value) -> Result<String, Error> {
             }
         }
         "describe" => {
-            let name = catalog::component(string(arguments, "name")?)?.name;
-            let app = App::open(root).ok();
-            let own = app.filter(|app| app.installed().any(|n| n == name));
-            let description = match &own {
-                Some(app) => app.describe(name)?,
-                None => describe(name)?,
-            };
+            let description = docs::find_one(root, string(arguments, "name")?)?;
             docs::component(&mut out, &description, Length::Full);
         }
         "tokens" => {

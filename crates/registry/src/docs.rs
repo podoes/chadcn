@@ -2,22 +2,51 @@
 
 use std::fmt::Write as _;
 
+use std::path::Path;
+
 use crate::{App, Description, Error, catalog};
 
-/// Everything an agent needs to use the components installed in `app`, read from the
-/// app's own copies, so its changes are in it.
+/// Every component as the app in `root` has it: its copy where it ejected one, so its
+/// changes are in it. The library's where there is no app.
 ///
 /// # Errors
 /// If a copy cannot be read or is not Rust any more.
-pub fn installed(app: &App) -> Result<Vec<Description>, Error> {
-    app.installed().map(|name| app.describe(name)).collect()
+pub fn all(root: &Path) -> Result<Vec<Description>, Error> {
+    let app = app(root)?;
+    catalog::COMPONENTS
+        .iter()
+        .map(|c| one(app.as_ref(), c.name))
+        .collect()
 }
 
-/// The descriptions of [`installed`] as one compact text.
+/// The component called `name`, as [`all`] has it.
 ///
 /// # Errors
-/// As [`installed`].
-pub fn for_llm(app: &App) -> Result<String, Error> {
+/// As [`all`], and if there is no such component.
+pub fn find_one(root: &Path, name: &str) -> Result<Description, Error> {
+    one(app(root)?.as_ref(), name)
+}
+
+fn app(root: &Path) -> Result<Option<App>, Error> {
+    match App::open(root) {
+        Ok(app) => Ok(Some(app)),
+        Err(Error::NotInitialised(_)) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+fn one(app: Option<&App>, name: &str) -> Result<Description, Error> {
+    match app {
+        Some(app) => app.describe(name),
+        None => crate::describe(name),
+    }
+}
+
+/// The descriptions of [`all`] as one compact text.
+///
+/// # Errors
+/// As [`all`].
+pub fn for_llm(root: &Path) -> Result<String, Error> {
     let mut out = String::from(
         "# chadcn components of this app\n\
          Paths are `ui::<module>::<Type>`. Components are maud values: `(Button::new(\"Save\"))` \
@@ -25,23 +54,9 @@ pub fn for_llm(app: &App) -> Result<String, Error> {
          `Label(\"..\")` is `chadcn::Label`, an accessible name. Run `chadcn check` after \
          writing and `chadcn look <url>` to see the page.\n",
     );
-    let installed = installed(app)?;
-    for description in &installed {
+    for description in all(root)? {
         out.push('\n');
-        component(&mut out, description, Length::Short);
-    }
-    let missing: Vec<&str> = catalog::COMPONENTS
-        .iter()
-        .map(|c| c.name)
-        .filter(|name| !installed.iter().any(|d| d.name == *name))
-        .collect();
-    if !missing.is_empty() {
-        // Writing to a `String` cannot fail.
-        let _ = writeln!(
-            out,
-            "\nThe other components, see `chadcn describe <name>`: {}",
-            missing.join(", ")
-        );
+        component(&mut out, &description, Length::Short);
     }
     Ok(out)
 }
