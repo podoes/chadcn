@@ -1,7 +1,7 @@
 .cn-table { display: block; max-width: 100%; overflow-x: auto; color: var(--cn-ink); font-family: var(--cn-font-sans); }
 .cn-table table { width: 100%; border-collapse: collapse; }
 .cn-table th { padding: 12px 22px 10px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-weight: 400; text-align: left; white-space: nowrap; }
-.cn-table td { padding: 14px 22px; border-top: 1px solid var(--cn-line); font-size: var(--cn-text-md); text-align: left; }
+.cn-table td { padding: 14px 22px; border-top: 1px solid var(--cn-line); font-size: var(--cn-text-md); text-align: left; white-space: nowrap; }
 .cn-table tbody tr:hover { background: var(--cn-raised); }
 .cn-table th.cn-numeric, .cn-table td.cn-numeric { text-align: right; font-variant-numeric: tabular-nums; }
 .cn-table td.cn-numeric, .cn-mono { font-family: var(--cn-font-mono); font-size: var(--cn-text-sm); }

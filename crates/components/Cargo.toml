@@ -13,3 +13,13 @@ workspace = true
 [dependencies]
 chadcn.workspace = true
 maud.workspace = true
+
+[dev-dependencies]
+axum = "=0.8.9"
+chadcn-registry.workspace = true
+serde_json.workspace = true
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
+
+[[example]]
+name = "gallery"
+test = true

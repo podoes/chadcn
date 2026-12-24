@@ -14,7 +14,7 @@
 [data-ui]:focus-visible, [data-ui] :focus-visible { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
 .cn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
-  [data-ui], [data-ui] *, [data-ui] *::before, [data-ui]::backdrop, .cn-dialog::backdrop {
+  [data-ui], [data-ui]::before, [data-ui]::after, [data-ui] *, [data-ui] *::before, [data-ui] *::after, [data-ui]::backdrop {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
