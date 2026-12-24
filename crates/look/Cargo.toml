@@ -1,0 +1,16 @@
+[package]
+name = "chadcn-look"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Opens a page in a headless Chromium and says what is wrong with it, in numbers."
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

@@ -79,10 +79,20 @@ version = "0.1.0"
 dependencies = [
  "axum",
  "chadcn",
+ "chadcn-look",
  "chadcn-registry",
  "maud",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "chadcn-look"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]

@@ -5,13 +5,20 @@
     const ms = Number(toast.dataset.cnTimeout);
     if (!ms) return;
     let timer;
-    const start = () => (timer = setTimeout(() => leave(toast), ms));
-    const stop = () => clearTimeout(timer);
-    toast.addEventListener("pointerenter", stop);
-    toast.addEventListener("focusin", stop);
-    toast.addEventListener("pointerleave", start);
-    toast.addEventListener("focusout", start);
-    start();
+    let pointed = false;
+    let focused = false;
+    const wait = () => {
+      clearTimeout(timer);
+      if (!pointed && !focused) timer = setTimeout(() => leave(toast), ms);
+    };
+    toast.addEventListener("pointerenter", () => { pointed = true; wait(); });
+    toast.addEventListener("pointerleave", () => { pointed = false; wait(); });
+    toast.addEventListener("focusin", () => { focused = true; wait(); });
+    toast.addEventListener("focusout", (event) => {
+      focused = toast.contains(event.relatedTarget);
+      wait();
+    });
+    wait();
   };
   const armed = new WeakSet();
   const scan = () => {
