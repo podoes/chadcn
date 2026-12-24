@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 41] = [
+const NEEDS: [(&str, &str); 43] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -44,6 +44,8 @@ const NEEDS: [(&str, &str); 41] = [
     ("increase or decrease a count", "stepper"),
     ("upload a file", "file_drop"),
     ("drag and drop a compose file", "file_drop"),
+    ("segmented control", "choice"),
+    ("toggle between a list view and a canvas view", "choice"),
 ];
 
 #[test]

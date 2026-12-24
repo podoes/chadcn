@@ -4,7 +4,7 @@ use chadcn::{Attributes, Id, Label};
 use chadcn_components::badge::{Badge, Tone};
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
-use chadcn_components::choice::{Checkbox, RadioCards, Switch};
+use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
 use chadcn_components::dialog::Dialog;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
@@ -352,6 +352,23 @@ fn a_file_drop_is_named_by_its_label_and_described_by_the_rest() {
     ] {
         assert!(html.contains(part), "{part} missing in {html}");
     }
+}
+
+#[test]
+fn a_segmented_control_always_has_one_option_picked() {
+    let control = |selected| {
+        text(
+            &Segmented::new(Label("Range"), "range")
+                .option("1h", "1 h")
+                .option("7d", "7 d")
+                .selected(selected),
+        )
+    };
+    let html = control("7d");
+    assert!(html.contains("value=\"7d\" checked"), "{html}");
+    assert_eq!(html.matches(" checked").count(), 1, "{html}");
+    let html = control("never");
+    assert!(html.contains("value=\"1h\" checked"), "{html}");
 }
 
 #[test]
