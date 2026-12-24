@@ -396,9 +396,14 @@ fn a_day_picker_offers_only_its_days_in_a_monday_first_month() {
 }
 
 #[test]
-#[should_panic(expected = "`2026-02-29` is not a date")]
-fn a_day_picker_rejects_a_day_that_does_not_exist() {
-    text(&DayPicker::new(Label("Day"), "day").day("2026-02-29"));
+fn a_day_picker_leaves_out_what_is_not_a_date() {
+    let html = text(
+        &DayPicker::new(Label("Day"), "day")
+            .day("2026-02-29")
+            .day("2026-02-28"),
+    );
+    assert!(html.contains("value=\"2026-02-28\""), "{html}");
+    assert!(!html.contains("2026-02-29"), "{html}");
 }
 
 #[test]

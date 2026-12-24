@@ -256,20 +256,14 @@ impl Attributes for DayPicker<'_> {
 }
 
 impl Render for DayPicker<'_> {
-    /// # Panics
-    /// If a day is not a date in the form `YYYY-MM-DD`.
+    /// Leaves out a day that is not a date in the form `YYYY-MM-DD`.
     fn render_to(&self, out: &mut String) {
         let mut days: Vec<(Month, u8, &str)> = self
             .days
             .iter()
-            .map(|iso| {
-                let (month, day) = parse(iso).unwrap_or_else(|| {
-                    panic!(
-                        "DayPicker `{}`: `{iso}` is not a date; pass days as YYYY-MM-DD",
-                        self.frame.name
-                    )
-                });
-                (month, day, *iso)
+            .filter_map(|iso| {
+                let (month, day) = parse(iso)?;
+                Some((month, day, *iso))
             })
             .collect();
         days.sort_unstable();
