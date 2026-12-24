@@ -10,6 +10,7 @@ use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::search_field::SearchField;
+use chadcn_components::slider::Slider;
 use chadcn_components::table::{Column, Table};
 use chadcn_components::tabs::{LinkTabs, TabPanels};
 use chadcn_components::toast::{Toast, ToastRegion, Tone as ToastTone};
@@ -332,4 +333,26 @@ fn a_search_field_is_named_and_escapes_what_was_searched() {
     assert!(html.contains("name=\"q\" type=\"search\""), "{html}");
     assert!(!html.contains("<script>"), "{html}");
     assert!(html.contains("data-bind=\"q\">"), "{html}");
+}
+
+#[test]
+fn a_slider_shows_the_value_the_browser_will_hold() {
+    let slider = |value| {
+        text(
+            &Slider::new(Label("Memory"), "memory")
+                .min(64)
+                .max(1000)
+                .step(64)
+                .value(value)
+                .unit("MB"),
+        )
+    };
+    for (given, held) in [(500, "512"), (0, "64"), (5000, "960")] {
+        let html = slider(given);
+        assert!(html.contains(&format!("value=\"{held}\"")), "{html}");
+        assert!(
+            html.contains(&format!("aria-valuetext=\"{held} MB\"")),
+            "{html}"
+        );
+    }
 }

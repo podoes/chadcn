@@ -22,6 +22,8 @@ mod icon;
 mod menu;
 #[path = "../../src/forms/search_field/examples.rs"]
 mod search_field;
+#[path = "../../src/forms/slider/examples.rs"]
+mod slider;
 #[path = "../../src/display/table/examples.rs"]
 mod table;
 #[path = "../../src/navigation/tabs/examples.rs"]
@@ -44,6 +46,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("icon", icon::STATES),
     ("menu", menu::STATES),
     ("search_field", search_field::STATES),
+    ("slider", slider::STATES),
     ("table", table::STATES),
     ("tabs", tabs::STATES),
     ("toast", toast::STATES),
