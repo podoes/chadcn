@@ -8,7 +8,7 @@
 //! - No rows yet: give the table an [`EmptyState`](super::empty_state::EmptyState).
 //!
 //! ## Accessibility
-//! - A table cannot be built without a [`Label`](chadcn::Label): it is the caption.
+//! - A table cannot be built without a [`Label`]: it is the caption.
 //! - Column headers are `<th scope="col">`.
 //! - The scrolling region is focusable, so the keyboard can scroll it.
 //!

@@ -12,7 +12,7 @@
 //!
 //! ## Accessibility
 //! - A button is a `<button>`, a link is an `<a href>`; neither is faked with the other.
-//! - An icon button cannot be built without a [`Label`](chadcn::Label), its accessible name.
+//! - An icon button cannot be built without a [`Label`], its accessible name.
 //! - A loading button is disabled and `aria-busy`.
 //!
 //! ## Examples

@@ -10,7 +10,7 @@
 //!   [`RadioCards`](super::choice::RadioCards).
 //!
 //! ## Accessibility
-//! - A field cannot be built without a [`Label`](chadcn::Label).
+//! - A field cannot be built without a [`Label`].
 //! - Help and error text are tied to the control with `aria-describedby`; an error also
 //!   sets `aria-invalid` and is announced.
 //! - Browser validation turns a field red only after it was used (`:user-invalid`).

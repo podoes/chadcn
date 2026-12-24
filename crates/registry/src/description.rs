@@ -434,5 +434,6 @@ fn plain(text: &str) -> String {
         rest = &rest[open + close + 1..];
     }
     out.push_str(rest);
-    out
+    // A link whose label is the path has no target.
+    out.replace("[`", "`").replace("`]", "`")
 }

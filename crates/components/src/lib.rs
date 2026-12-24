@@ -21,3 +21,8 @@ pub mod table;
 pub mod tabs;
 pub mod toast;
 pub mod tooltip;
+
+/// Compiles and runs the Rust examples of the guide.
+#[cfg(doctest)]
+#[doc = include_str!("../../../docs/architecture.md")]
+struct Guide;

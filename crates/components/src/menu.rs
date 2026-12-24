@@ -12,7 +12,7 @@
 //! - `role="menu"` named by its trigger; the trigger keeps `aria-expanded`.
 //! - Enter, Space or Down opens and focuses the first item; arrows, Home, End and the
 //!   first letter move; Escape closes and returns focus; Tab closes.
-//! - A menu cannot be built without a [`Label`](chadcn::Label), also when icon only.
+//! - A menu cannot be built without a [`Label`], also when icon only.
 //!
 //! ## Examples
 //! ```
