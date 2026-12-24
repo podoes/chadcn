@@ -100,6 +100,53 @@ impl<'a> Toggle<'a> {
     }
 }
 
+/// The setters `Checkbox` and `Switch` share.
+macro_rules! toggle_setters {
+    () => {
+        /// Whether it starts on.
+        pub fn checked(mut self, checked: bool) -> Self {
+            self.0.checked = checked;
+            self
+        }
+
+        /// What is submitted when on; the browser sends `on` without it.
+        pub fn value(mut self, value: &'a str) -> Self {
+            self.0.value = Some(value);
+            self
+        }
+
+        /// The id, when the name is not unique on the page.
+        pub fn id(mut self, id: &'a str) -> Self {
+            self.0.frame.id = Some(id);
+            self
+        }
+
+        /// Muted text under the label.
+        pub fn help(mut self, help: &'a str) -> Self {
+            self.0.frame.help = Some(help);
+            self
+        }
+
+        /// The error the server found; `None` when fine.
+        pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
+            self.0.frame.error = error.into();
+            self
+        }
+
+        /// The form cannot be sent unless it is on.
+        pub fn required(mut self) -> Self {
+            self.0.frame.required = true;
+            self
+        }
+
+        /// Cannot be changed and is not sent.
+        pub fn disabled(mut self, disabled: bool) -> Self {
+            self.0.frame.disabled = disabled;
+            self
+        }
+    };
+}
+
 /// A yes or no that is saved with the form.
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
@@ -111,47 +158,7 @@ impl<'a> Checkbox<'a> {
         Self(Toggle::new(label, name))
     }
 
-    /// Whether it starts on.
-    pub fn checked(mut self, checked: bool) -> Self {
-        self.0.checked = checked;
-        self
-    }
-
-    /// What is submitted when on; the browser sends `on` without it.
-    pub fn value(mut self, value: &'a str) -> Self {
-        self.0.value = Some(value);
-        self
-    }
-
-    /// The id, when the name is not unique on the page.
-    pub fn id(mut self, id: &'a str) -> Self {
-        self.0.frame.id = Some(id);
-        self
-    }
-
-    /// Muted text under the label.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.0.frame.help = Some(help);
-        self
-    }
-
-    /// The error the server found; `None` when fine.
-    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-        self.0.frame.error = error.into();
-        self
-    }
-
-    /// The form cannot be sent unless it is on.
-    pub fn required(mut self) -> Self {
-        self.0.frame.required = true;
-        self
-    }
-
-    /// Cannot be changed and is not sent.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.0.frame.disabled = disabled;
-        self
-    }
+    toggle_setters!();
 }
 
 impl Attributes for Checkbox<'_> {
@@ -177,47 +184,7 @@ impl<'a> Switch<'a> {
         Self(Toggle::new(label, name))
     }
 
-    /// Whether it starts on.
-    pub fn checked(mut self, checked: bool) -> Self {
-        self.0.checked = checked;
-        self
-    }
-
-    /// What is submitted when on; the browser sends `on` without it.
-    pub fn value(mut self, value: &'a str) -> Self {
-        self.0.value = Some(value);
-        self
-    }
-
-    /// The id, when the name is not unique on the page.
-    pub fn id(mut self, id: &'a str) -> Self {
-        self.0.frame.id = Some(id);
-        self
-    }
-
-    /// Muted text under the label.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.0.frame.help = Some(help);
-        self
-    }
-
-    /// The error the server found; `None` when fine.
-    pub fn error(mut self, error: impl Into<Option<&'a str>>) -> Self {
-        self.0.frame.error = error.into();
-        self
-    }
-
-    /// The form cannot be sent unless it is on.
-    pub fn required(mut self) -> Self {
-        self.0.frame.required = true;
-        self
-    }
-
-    /// Cannot be changed and is not sent.
-    pub fn disabled(mut self, disabled: bool) -> Self {
-        self.0.frame.disabled = disabled;
-        self
-    }
+    toggle_setters!();
 }
 
 impl Attributes for Switch<'_> {

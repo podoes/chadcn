@@ -14,7 +14,7 @@ use crate::Error;
 pub struct Component {
     /// The name used on the command line, also the module name.
     pub name: &'static str,
-    /// Its folder under the components' `src`, with a trailing `/`; empty if it has none.
+    /// Its folder under the components' `src`, with a trailing `/`.
     pub dir: &'static str,
     /// The Rust source.
     pub rust: &'static str,

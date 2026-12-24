@@ -1,8 +1,7 @@
 //! Finds the components, so that adding one means adding its folder and nothing else.
 //!
 //! A component is `src/<group>/<name>/` holding `<name>.rs` and, if it has them,
-//! `<name>.css`, `<name>.js` and `examples.rs` (its states in the gallery). Components not
-//! moved to a folder yet are `src/<name>.rs`.
+//! `<name>.css`, `<name>.js` and `examples.rs` (its states in the gallery).
 //!
 //! The result is written into the source tree, not `OUT_DIR`, so that rustfmt and editors
 //! follow the modules like hand written ones. It is checked in and only written on change.
@@ -13,7 +12,7 @@ use std::io;
 use std::path::Path;
 
 struct Found {
-    /// `group/name/`, or empty for a flat component.
+    /// `group/name/`.
     dir: String,
     css: bool,
     js: bool,
@@ -30,39 +29,33 @@ fn main() -> io::Result<()> {
 
 fn scan(src: &Path) -> io::Result<BTreeMap<String, Found>> {
     let mut found = BTreeMap::new();
-    let mut add = |name: String, dir: String| {
-        let base = src.join(&dir);
-        let component = Found {
-            css: base.join(format!("{name}.css")).exists(),
-            js: base.join(format!("{name}.js")).exists(),
-            examples: !dir.is_empty() && base.join("examples.rs").exists(),
-            dir,
-        };
-        assert!(
-            base.join(format!("{name}.rs")).exists(),
-            "{} needs {name}.rs",
-            base.display()
-        );
-        assert!(
-            found.insert(name.clone(), component).is_none(),
-            "there are two components called `{name}`"
-        );
-    };
-    for entry in std::fs::read_dir(src)? {
-        let path = entry?.path();
-        let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else {
+    for group in std::fs::read_dir(src)? {
+        let group = group?;
+        if !group.path().is_dir() {
             continue;
-        };
-        if path.is_dir() {
-            for component in std::fs::read_dir(&path)? {
-                let component = component?;
-                if component.path().is_dir() {
-                    let name = component.file_name().to_string_lossy().into_owned();
-                    add(name.clone(), format!("{stem}/{name}/"));
-                }
+        }
+        for folder in std::fs::read_dir(group.path())? {
+            let base = folder?.path();
+            if !base.is_dir() {
+                continue;
             }
-        } else if path.extension().is_some_and(|e| e == "rs") && !["lib", "all"].contains(&stem) {
-            add(stem.to_owned(), String::new());
+            let name = base.file_name().unwrap_or_default().to_string_lossy();
+            assert!(
+                base.join(format!("{name}.rs")).exists(),
+                "{} needs {name}.rs",
+                base.display()
+            );
+            let component = Found {
+                dir: format!("{}/{name}/", group.file_name().to_string_lossy()),
+                css: base.join(format!("{name}.css")).exists(),
+                js: base.join(format!("{name}.js")).exists(),
+                examples: base.join("examples.rs").exists(),
+            };
+            assert!(
+                found.insert(name.into_owned(), component).is_none(),
+                "there are two components called the same under {}",
+                src.display()
+            );
         }
     }
     Ok(found)

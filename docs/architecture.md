@@ -11,7 +11,6 @@ as shadcn/ui does, and call sites stay as they are. Why it is built like this:
 |---|---|
 | `crates/chadcn` | Runtime an app never copies: `Attrs`, `Attributes`, `Tag`, `Label`, `Id`, `Icon`, `Bundle`, `check`. |
 | `crates/components/src/<group>/<name>/` | One component: `<name>.rs`, `.css`, `.js` and `examples.rs`. |
-| `crates/components/src/<name>.rs` | Components not moved to a folder yet. |
 | `crates/components/build.rs` | Finds the components and writes `src/all.rs` and `examples/gallery/all.rs`. |
 | `crates/components/themes` | Themes: tokens only. |
 | `crates/components/tests` | Rendered HTML and contrast. |

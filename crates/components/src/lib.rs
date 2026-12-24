@@ -18,7 +18,7 @@ pub use all::*;
 pub struct Source {
     /// The module name.
     pub name: &'static str,
-    /// Its folder under `src`, with a trailing `/`; empty if it has none yet.
+    /// Its folder under `src`, with a trailing `/`.
     pub dir: &'static str,
     /// The Rust source.
     pub rust: &'static str,

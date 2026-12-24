@@ -36,7 +36,7 @@ const THEMES: [(&str, &str, &str); 4] = [
 /// The components' styles and scripts; a theme goes in front of the styles.
 static COMPONENTS: LazyLock<Bundle> = LazyLock::new(|| Bundle::new("", PARTS, &[]));
 
-/// Those of the component folders, then the ones still listed in `states.rs`.
+/// The states of every component folder.
 static STATES: LazyLock<Vec<State>> = LazyLock::new(|| {
     let folders = all::FOLDERS.iter().flat_map(|(component, states)| {
         states.iter().map(move |&(name, view)| State {
@@ -45,7 +45,7 @@ static STATES: LazyLock<Vec<State>> = LazyLock::new(|| {
             view,
         })
     });
-    folders.chain(states::STATES.iter().copied()).collect()
+    folders.collect()
 });
 
 const GALLERY_JS: &str = include_str!("gallery.js");
@@ -339,7 +339,7 @@ mod test {
         let href = concat!(
             "href=\"ed://open",
             env!("CARGO_MANIFEST_DIR"),
-            "/src/badge.rs\""
+            "/src/display/badge/badge.rs\""
         );
         assert!(open.contains(href), "{open}");
     }

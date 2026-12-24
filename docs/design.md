@@ -115,7 +115,8 @@ Both were written for `button` and `field` (history: "prototype #[component]").
 
 Compiler messages, completion and rustdoc were the same, and so were build times (2.1 s
 clean, 0.15 s incremental). A trait with default methods was not used: an app would have
-to import it, and after ejecting `field` it would have two traits of the same name.
+to import it, and after ejecting `field` it would have two traits of the same name. The
+other components were moved to folders afterwards; only `choice` had setters to share.
 
 ## Tokens and themes
 
@@ -216,6 +217,4 @@ loop with no SDK.
 - A combobox, a searchable select, and the other components of the design system.
 - Minified assets and a `chadcn remove` (to un-eject: delete the folder and its entry in
   `chadcn.json`, then run `chadcn update`).
-- The other components' folders and shared setters; `find` does not see their gallery
-  texts until they have folders.
 - Testing in Firefox and Safari, and with a screen reader.
