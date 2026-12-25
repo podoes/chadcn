@@ -2,6 +2,7 @@
 (() => {
   const side = (node) => node instanceof Element && node.matches(".cn-shell-side");
   const main = (drawer) => drawer.nextElementSibling;
+  // The menu button may be anywhere in the top bar.
   // The menu button is only shown when the sidebar is a drawer.
   const narrow = (drawer) => main(drawer).querySelector(".cn-shell-open").getClientRects().length > 0;
 

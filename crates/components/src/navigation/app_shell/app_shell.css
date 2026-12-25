@@ -26,7 +26,15 @@
 .cn-shell-top > [data-ui="top-bar"] { flex: 1; min-width: 0; }
 .cn-shell-content { min-width: 0; padding: var(--cn-space-5); overflow-wrap: anywhere; }
 .cn-shell-content:focus { outline: none; }
-@container (max-width: 575px) {
+/* A rail of icons: the names give way but are still read out. */
+@container (min-width: 761px) {
+  .cn-shell-rail .cn-shell-grid { grid-template-columns: 84px minmax(0, 1fr); }
+  .cn-shell-rail .cn-shell-side :is(.cn-nav-text, .cn-nav-title, .cn-nav-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cn-shell-rail .cn-shell-side .cn-nav-link { justify-content: center; gap: 0; padding-inline: 0; }
+  .cn-shell-rail .cn-shell-side .cn-nav-sub { margin-left: 0; padding-left: 0; border: 0; }
+  .cn-shell-rail .cn-shell-side :is(.cn-nav-folder > summary > .cn-icon, .cn-nav-actions:not(:has(> [popover="hint"]))) { display: none; }
+}
+@container (max-width: 760px) {
   .cn-shell-grid { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .cn-shell-side:not(:popover-open) { display: none; }
   .cn-shell-side:popover-open {

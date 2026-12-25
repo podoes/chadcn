@@ -1014,3 +1014,42 @@ fn a_button_keeps_trailing_markup_after_its_label() {
         "{html}"
     );
 }
+
+#[test]
+fn a_shell_keeps_the_apps_ids_and_its_own_drawings_in_the_sidebar() {
+    let mut row = chadcn::Attrs::default();
+    row.set("data-drop", "f1");
+    let nav = Sidebar::new(Label("Main"))
+        .lead(html! { p { "lead" } })
+        .group(
+            NavGroup::new().folder(
+                NavFolder::new(Id::new("f"), "Apps")
+                    .actions(html! { button {} })
+                    .row(row)
+                    .item(NavItem::new("web", "/web").mark(html! { i {} })),
+            ),
+        );
+    let html = AppShell::new(Id::new("s"), nav.render())
+        .ids("side", "main")
+        .menu_at_end()
+        .top(html! { "TOP" })
+        .below(html! { footer {} })
+        .render()
+        .into_string();
+    assert!(
+        html.contains(r##"href="#main""##) && html.contains(r#"id="side" popover="auto""#),
+        "{html}"
+    );
+    assert!(
+        html.find("TOP") < html.find(r#"aria-label="Open menu""#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"class="cn-nav-acted" data-drop="f1""#),
+        "{html}"
+    );
+    assert!(
+        html.contains("<i></i>") && html.ends_with("<footer></footer></div>"),
+        "{html}"
+    );
+}
