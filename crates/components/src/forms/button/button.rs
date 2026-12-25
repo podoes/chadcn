@@ -36,7 +36,7 @@
 //! ```
 
 use chadcn::{Attributes, Attrs, Id, Label, Tag};
-use maud::Render;
+use maud::{Markup, Render};
 
 use super::icon::Icon;
 
@@ -146,6 +146,7 @@ pub struct Button<'a> {
     href: Option<&'a str>,
     variant: Variant,
     size: Size,
+    trailing: Option<Markup>,
     icon: Option<Icon>,
     command: Option<Command<'a>>,
     submit: bool,
@@ -162,6 +163,7 @@ impl<'a> Button<'a> {
             href: None,
             variant: Variant::default(),
             size: Size::default(),
+            trailing: None,
             icon: None,
             command: None,
             submit: false,
@@ -182,6 +184,12 @@ impl<'a> Button<'a> {
     /// An icon before the label.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    /// Markup after the label: a tag, or words only a screen reader hears.
+    pub fn trailing(mut self, trailing: Markup) -> Self {
+        self.trailing = Some(trailing);
         self
     }
 
@@ -241,6 +249,9 @@ impl Render for Button<'_> {
         out.push_str("<span>");
         self.label.render_to(out);
         out.push_str("</span>");
+        if let Some(trailing) = &self.trailing {
+            trailing.render_to(out);
+        }
         out.push_str(element);
     }
 }

@@ -1,5 +1,7 @@
 .cn-dialog {
   width: min(480px, calc(100vw - 24px));
+  /* A reset that zeroes margins would otherwise pin it to a corner. */
+  margin: auto;
   max-height: min(720px, calc(100dvh - 24px));
   padding: 0;
   overflow: auto;

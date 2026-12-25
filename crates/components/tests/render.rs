@@ -1002,3 +1002,15 @@ fn a_command_result_shows_what_matched_and_takes_the_apps_mark() {
     assert!(html.contains("<i></i>"), "{html}");
     assert!(html.contains("&lt;a<b>pi</b>&gt;"), "{html}");
 }
+
+#[test]
+fn a_button_keeps_trailing_markup_after_its_label() {
+    let html = Button::new("Manage")
+        .trailing(html! { span { " keys" } })
+        .render()
+        .into_string();
+    assert!(
+        html.ends_with("<span>Manage</span><span> keys</span></button>"),
+        "{html}"
+    );
+}
