@@ -6,11 +6,23 @@ use maud::{Markup, html};
 
 use crate::states::{Example, column};
 
-pub(crate) const STATES: &[Example] = &[("default", combo), ("error", combo_error)];
+pub(crate) const STATES: &[Example] = &[
+    ("default", combo),
+    ("open", combo_open),
+    ("error", combo_error),
+];
 
 fn combo() -> Markup {
+    regions("combo-region")
+}
+
+fn combo_open() -> Markup {
+    regions("combo-region-open")
+}
+
+fn regions(name: &str) -> Markup {
     column(&html! {
-        (Combobox::new(Label("Region"), "combo-region").placeholder("Choose a region")
+        (Combobox::new(Label("Region"), name).placeholder("Choose a region")
             .group("Europe")
             .detailed("fra", "Frankfurt", "Germany, 3 zones")
             .detailed("hki", "Helsinki", "Finland")

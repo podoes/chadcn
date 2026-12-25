@@ -7,7 +7,7 @@ use maud::{Markup, html};
 
 use crate::states::{Example, row};
 
-pub(crate) const STATES: &[Example] = &[("closed", confirm_plain), ("typed", confirm_typed)];
+pub(crate) const STATES: &[Example] = &[("closed", confirm_plain), ("open", confirm_typed)];
 
 fn confirm_plain() -> Markup {
     const ID: Id<'static> = Id::new("revoke-key");

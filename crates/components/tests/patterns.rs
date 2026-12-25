@@ -379,6 +379,20 @@ fn a_combobox_is_searched_and_picked_from_with_the_keyboard() {
         ),
         json!(["7", "acme/api"])
     );
+    // In a dialog, Escape closes the list and then the dialog.
+    browser.eval(
+        "(d => { document.body.append(d); d.append(document.querySelector('#region').closest('form') \
+         ?? document.querySelector('#region').closest('[data-ui]')); d.showModal(); \
+         document.querySelector('#region-input').focus() })(document.createElement('dialog'))",
+    );
+    let shown = "[document.querySelector('dialog').open, \
+                 document.querySelector('#region-input').getAttribute('aria-expanded')]";
+    browser.press(Key::ArrowDown);
+    assert_eq!(browser.eval(shown), json!([true, "true"]));
+    browser.press(Key::Escape);
+    assert_eq!(browser.eval(shown), json!([true, "false"]));
+    browser.press(Key::Escape);
+    assert_eq!(browser.eval(shown), json!([false, "false"]));
     assert_eq!(browser.0.console_errors(), Vec::<String>::new());
 }
 
