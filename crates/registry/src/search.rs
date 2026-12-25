@@ -245,7 +245,7 @@ pub fn search<'a>(need: &str, all: &'a [Description]) -> Vec<&'a Description> {
         let holders = found.iter().filter(|i| i.0.contains_key(word)).count() as u32;
         (1.0 + f64::from(components) / f64::from(holders.max(1))).ln()
     };
-    let mut scored: Vec<(f64, &Description)> = all
+    let mut scored: Vec<(f64, f64, &Description)> = all
         .iter()
         .zip(&found)
         .filter_map(|(d, index)| {
@@ -260,9 +260,20 @@ pub fn search<'a>(need: &str, all: &'a [Description]) -> Vec<&'a Description> {
                         .fold(0.0, f64::max)
                 })
                 .sum();
-            (score > 0.0).then_some((score, d))
+            // Between equals, the one that has the words as they were said.
+            let said: f64 = words(need)
+                .filter_map(|word| {
+                    let word = stem(word);
+                    Some(index.0.get(&word)? * rarity(&word))
+                })
+                .sum();
+            (score > 0.0).then_some((score, said, d))
         })
         .collect();
-    scored.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.name.cmp(b.1.name)));
-    scored.into_iter().map(|(_, d)| d).collect()
+    scored.sort_by(|a, b| {
+        b.0.total_cmp(&a.0)
+            .then(b.1.total_cmp(&a.1))
+            .then(a.2.name.cmp(b.2.name))
+    });
+    scored.into_iter().map(|(_, _, d)| d).collect()
 }
