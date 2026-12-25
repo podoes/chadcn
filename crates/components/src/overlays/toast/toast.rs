@@ -132,6 +132,7 @@ impl Render for Toast<'_> {
 #[must_use = "a component does nothing until it is rendered"]
 pub struct ToastRegion<'a> {
     toasts: Vec<Toast<'a>>,
+    id: Option<&'a str>,
     attrs: Attrs,
 }
 
@@ -146,6 +147,12 @@ impl<'a> ToastRegion<'a> {
         self.toasts.push(toast);
         self
     }
+
+    /// Another id than `cn-toasts`, for an app whose server already patches into one.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.id = Some(id);
+        self
+    }
 }
 
 impl Attributes for ToastRegion<'_> {
@@ -158,7 +165,7 @@ impl Render for ToastRegion<'_> {
     fn render_to(&self, out: &mut String) {
         Tag::open(out, "div")
             .attr("data-ui", "toast-region")
-            .attr("id", "cn-toasts")
+            .attr("id", self.id.unwrap_or("cn-toasts"))
             .attr("aria-live", "polite")
             .finish(&["cn-toasts"], &self.attrs);
         for toast in &self.toasts {

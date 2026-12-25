@@ -50,6 +50,7 @@ pub struct Steps<'a> {
     now: usize,
     failed: bool,
     compact: bool,
+    signal: Option<&'a str>,
     attrs: Attrs,
 }
 
@@ -62,6 +63,7 @@ impl<'a> Steps<'a> {
             now: 1,
             failed: false,
             compact: false,
+            signal: None,
             attrs: Attrs::default(),
         }
     }
@@ -90,6 +92,23 @@ impl<'a> Steps<'a> {
         self.compact = true;
         self
     }
+
+    /// The running step is what the Datastar signal holds, without the `$`, so it moves
+    /// without the server drawing the list again.
+    ///
+    /// # Panics
+    /// If the name holds something else than letters, digits, `_` and `.`.
+    pub fn now_signal(mut self, signal: &'a str) -> Self {
+        assert!(
+            !signal.is_empty()
+                && signal
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.'),
+            "Steps takes a signal name: {signal:?}"
+        );
+        self.signal = Some(signal);
+        self
+    }
 }
 
 impl Attributes for Steps<'_> {
@@ -112,6 +131,18 @@ impl Render for Steps<'_> {
             );
         for (at, name) in self.names.iter().enumerate() {
             let number = at + 1;
+            if let Some(signal) = self.signal {
+                Tag::open(out, "li")
+                    .attr(
+                        "data-attr:aria-current",
+                        format_args!("${signal} == {number} ? 'step' : null"),
+                    )
+                    .finish(&["cn-step", "cn-step-live"], &Attrs::default());
+                out.push_str("<span class=\"cn-step-name\">");
+                name.render_to(out);
+                out.push_str("</span></li>");
+                continue;
+            }
             let (class, state) = match number.cmp(&self.now) {
                 std::cmp::Ordering::Less => ("cn-step-done", ", done"),
                 std::cmp::Ordering::Equal if self.failed => ("cn-step-failed", ", failed"),

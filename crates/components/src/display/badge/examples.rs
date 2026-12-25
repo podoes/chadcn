@@ -15,5 +15,9 @@ fn badges() -> Markup {
         (Badge::new("Stopped"))
         (Badge::new("New").tone(Tone::Action))
         (Badge::new("v1.4.2").plain())
+        (Badge::new("Building").tone(Tone::Warning).busy())
+        (Badge::new("Pending").tone(Tone::Waiting))
+        (Badge::new("Unreachable").tone(Tone::Unreachable))
+        (Badge::new("Healthy").tone(Tone::Success).plain())
     })
 }

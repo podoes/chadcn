@@ -3,6 +3,8 @@
 .cn-page-name { flex: 1 1 240px; min-width: 0; }
 .cn-page-title { margin: 0; overflow-wrap: anywhere; color: var(--cn-ink-strong); font: 600 34px / 40px var(--cn-font-display); letter-spacing: -0.02em; }
 .cn-page-text { margin: var(--cn-space-1) 0 0; overflow-wrap: anywhere; color: var(--cn-ink-muted); font-size: var(--cn-text-md); line-height: 22px; }
+.cn-page-eyebrow { margin: 0 0 var(--cn-space-1); color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
+.cn-page-text a { color: var(--cn-action-text); }
 .cn-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-2); }
 .cn-page-tabs { min-width: 0; }
 @media (max-width: 575px) {

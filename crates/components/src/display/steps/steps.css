@@ -9,6 +9,11 @@
 .cn-step-now::before { background: repeating-linear-gradient(90deg, var(--cn-action) 0 8px, transparent 8px 12px); }
 .cn-step-failed { color: var(--cn-danger-text); font-weight: 600; }
 .cn-step-failed::before { height: 9px; margin-block: -2px; background: var(--cn-danger); }
+/* A list the browser moves: what is before the current step is done. */
+.cn-step-live:has(~ [aria-current="step"]) { color: var(--cn-ink); }
+.cn-step-live:has(~ [aria-current="step"])::before { background: var(--cn-action); }
+.cn-step-live[aria-current="step"] { color: var(--cn-ink-strong); font-weight: 600; }
+.cn-step-live[aria-current="step"]::before { background: repeating-linear-gradient(90deg, var(--cn-action) 0 8px, transparent 8px 12px); }
 .cn-steps-compact { flex-wrap: nowrap; gap: var(--cn-space-1); }
 .cn-steps-compact > .cn-step { flex-basis: 0; gap: 0; }
 .cn-steps-compact .cn-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

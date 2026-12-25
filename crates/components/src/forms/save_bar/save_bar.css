@@ -20,6 +20,6 @@
 .cn-save-actions { display: flex; flex-wrap: wrap; gap: var(--cn-space-2); margin-left: auto; }
 /* Without script the bar stays: it is the form's only way to be sent. */
 @media (scripting: enabled) {
-  .cn-save-bar:not([data-dirty]):not(:has([role="alert"]:not([hidden]))) .cn-save-panel { display: none; }
+  .cn-save-bar:not([data-dirty]):not(:has([role="alert"]:not([hidden], [data-show]))) .cn-save-panel { display: none; }
 }
 @media (forced-colors: active) { .cn-save-panel { border: 2px solid CanvasText; } }

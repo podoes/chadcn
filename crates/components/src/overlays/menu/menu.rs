@@ -39,7 +39,7 @@
 //! ```
 
 use chadcn::{Attributes, Attrs, Id, Label, Tag};
-use maud::Render;
+use maud::{Markup, Render};
 
 use super::icon::{self, Icon};
 
@@ -147,6 +147,7 @@ enum Entry<'a> {
     Item(Box<Item<'a>>),
     Heading(&'a str),
     Separator,
+    Content(Markup),
 }
 
 /// A button and the menu it opens. Attributes go on the button.
@@ -157,6 +158,7 @@ pub struct Menu<'a> {
     label: Label<'a>,
     icon: Option<Icon>,
     align_end: bool,
+    trigger: Option<(&'a str, Markup)>,
     entries: Vec<Entry<'a>>,
     attrs: Attrs,
 }
@@ -169,6 +171,7 @@ impl<'a> Menu<'a> {
             label,
             icon: None,
             align_end: false,
+            trigger: None,
             entries: Vec::new(),
             attrs: Attrs::default(),
         }
@@ -177,6 +180,20 @@ impl<'a> Menu<'a> {
     /// Draws the button as this icon; the label stays its accessible name.
     pub fn icon_only(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    /// A button the app draws: its classes and what is in it, such as an avatar. The
+    /// menu's label stays its accessible name.
+    pub fn trigger(mut self, class: &'a str, content: Markup) -> Self {
+        self.trigger = Some((class, content));
+        self
+    }
+
+    /// Items the app draws, for what [`Item`] cannot hold: a mark before the text, a form.
+    /// Give each the class `cn-menu-item`; the script gives it its role.
+    pub fn content(mut self, content: Markup) -> Self {
+        self.entries.push(Entry::Content(content));
         self
     }
 
@@ -215,26 +232,33 @@ impl Render for Menu<'_> {
     fn render_to(&self, out: &mut String) {
         let id = self.id.as_str();
         out.push_str("<div data-ui=\"menu\" class=\"cn-menu-root\">");
+        let drawn = self.trigger.as_ref();
+        let classes = match drawn {
+            Some((class, _)) => [class, "", ""],
+            None => [
+                "cn-button",
+                "cn-button-secondary",
+                if self.icon.is_some() {
+                    "cn-button-square"
+                } else {
+                    ""
+                },
+            ],
+        };
         Tag::open(out, "button")
             .attr("type", "button")
             .attr("id", format_args!("{id}-trigger"))
             .attr("popovertarget", id)
             .attr("aria-haspopup", "menu")
             .attr("aria-expanded", "false")
-            .maybe("aria-label", self.icon.map(|_| self.label.0))
-            .finish(
-                &[
-                    "cn-button",
-                    "cn-button-secondary",
-                    if self.icon.is_some() {
-                        "cn-button-square"
-                    } else {
-                        ""
-                    },
-                ],
-                &self.attrs,
-            );
-        if let Some(icon) = self.icon {
+            .maybe(
+                "aria-label",
+                (self.icon.is_some() || drawn.is_some()).then_some(self.label.0),
+            )
+            .finish(&classes, &self.attrs);
+        if let Some((_, content)) = drawn {
+            content.render_to(out);
+        } else if let Some(icon) = self.icon {
             icon.render_to(out);
         } else {
             out.push_str("<span>");
@@ -255,6 +279,7 @@ impl Render for Menu<'_> {
         for entry in &self.entries {
             match entry {
                 Entry::Item(item) => item.render_to(out),
+                Entry::Content(content) => content.render_to(out),
                 Entry::Heading(text) => {
                     out.push_str("<div class=\"cn-menu-heading\" role=\"presentation\">");
                     text.render_to(out);

@@ -13,6 +13,12 @@ mod all;
 
 pub use all::*;
 
+/// The `warm` theme: tokens only, to serve before [`PARTS`].
+pub const WARM: &str = include_str!("../themes/warm.css");
+
+/// The `neutral` theme, the default.
+pub const NEUTRAL: &str = include_str!("../themes/neutral.css");
+
 /// The files of one component, for tools: the registry and the gallery.
 #[derive(Debug, Clone, Copy)]
 pub struct Source {

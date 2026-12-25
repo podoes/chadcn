@@ -40,7 +40,8 @@ use super::icon::Icon;
 pub struct EmptyState<'a> {
     title: &'a str,
     description: Option<&'a str>,
-    icon: Option<Icon>,
+    icon: Markup,
+    top: bool,
     action: Markup,
     attrs: Attrs,
 }
@@ -51,7 +52,8 @@ impl<'a> EmptyState<'a> {
         Self {
             title,
             description: None,
-            icon: None,
+            icon: Markup::default(),
+            top: false,
             action: Markup::default(),
             attrs: Attrs::default(),
         }
@@ -65,7 +67,19 @@ impl<'a> EmptyState<'a> {
 
     /// An icon above the title.
     pub fn icon(mut self, icon: Icon) -> Self {
-        self.icon = Some(icon);
+        self.icon = icon.render();
+        self
+    }
+
+    /// The app's own drawing in place of an [`Icon`](super::icon).
+    pub fn mark(mut self, mark: Markup) -> Self {
+        self.icon = mark;
+        self
+    }
+
+    /// The title is an `<h2>`: it is directly under the page's `<h1>`.
+    pub fn page_level(mut self) -> Self {
+        self.top = true;
         self
     }
 
@@ -88,8 +102,8 @@ impl Render for EmptyState<'_> {
             .attr("data-ui", "empty-state")
             .finish(&["cn-empty"], &self.attrs);
         html! {
-            @if let Some(icon) = self.icon { span class="cn-empty-icon" { (icon) } }
-            h3 { (self.title) }
+            @if !self.icon.0.is_empty() { span class="cn-empty-icon" { (self.icon) } }
+            @if self.top { h2 { (self.title) } } @else { h3 { (self.title) } }
             @if let Some(description) = self.description { p { (description) } }
             (self.action)
         }

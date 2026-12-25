@@ -49,6 +49,8 @@ pub enum Tone {
     Warning,
     /// Something failed; it is announced as an alert.
     Danger,
+    /// Worth knowing, and nothing to do about it: quiet grey.
+    Info,
 }
 
 impl Tone {
@@ -58,6 +60,7 @@ impl Tone {
             Self::Success => ("cn-notice-success", icon::CIRCLE_CHECK, "Success: "),
             Self::Warning => ("cn-notice-warning", icon::TRIANGLE_ALERT, "Warning: "),
             Self::Danger => ("cn-notice-danger", icon::CIRCLE_ALERT, "Error: "),
+            Self::Info => ("cn-notice-info", icon::INFO, ""),
         }
     }
 }
@@ -70,6 +73,7 @@ pub struct Notice<'a> {
     tone: Tone,
     floating: bool,
     action: Markup,
+    body: Markup,
     attrs: Attrs,
 }
 
@@ -81,7 +85,16 @@ impl<'a> Notice<'a> {
             tone: Tone::default(),
             floating: false,
             action: Markup::default(),
+            body: Markup::default(),
             attrs: Attrs::default(),
+        }
+    }
+
+    /// A message with markup in it, such as a link in the sentence or a title line.
+    pub fn markup(body: Markup) -> Self {
+        Self {
+            body,
+            ..Self::new("")
         }
     }
 
@@ -141,6 +154,7 @@ impl Render for Notice<'_> {
             out.push_str("</span>");
         }
         self.text.render_to(out);
+        self.body.render_to(out);
         out.push_str("</div>");
         self.action.render_to(out);
         out.push_str("</div>");

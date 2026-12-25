@@ -13,6 +13,9 @@
   font: 700 var(--cn-text-sm) / 1 var(--cn-font-sans);
   white-space: nowrap;
 }
+.cn-avatar:has(> .cn-avatar-pic) { position: relative; }
+.cn-avatar-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cn-avatar-lg { width: 64px; height: 64px; font-size: var(--cn-text-xl); }
 button.cn-avatar { cursor: pointer; }
 button.cn-avatar:hover { box-shadow: inset 0 0 0 1px var(--cn-action-text); }
 @media (forced-colors: active) { .cn-avatar { border: 1px solid CanvasText; } }

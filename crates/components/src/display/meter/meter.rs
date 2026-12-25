@@ -95,6 +95,8 @@ pub struct Meter<'a> {
     danger_at: Option<f64>,
     tone: Tone,
     ring: bool,
+    text: Option<&'a str>,
+    words: Option<(&'a str, &'a str)>,
     attrs: Attrs,
 }
 
@@ -110,6 +112,8 @@ impl<'a> Meter<'a> {
             danger_at: None,
             tone: Tone::default(),
             ring: false,
+            text: None,
+            words: None,
             attrs: Attrs::default(),
         }
     }
@@ -145,6 +149,20 @@ impl<'a> Meter<'a> {
         self
     }
 
+    /// The figure in the app's own words, such as "1.5 GB of 4 GB", when the numbers do not
+    /// read well as they are.
+    pub fn text(mut self, text: &'a str) -> Self {
+        self.text = Some(text);
+        self
+    }
+
+    /// What the warning and the danger level are called instead of "Warning" and
+    /// "Critical" or "Over limit".
+    pub fn words(mut self, warning: &'a str, danger: &'a str) -> Self {
+        self.words = Some((warning, danger));
+        self
+    }
+
     /// The class, and the word for a level that needs attention.
     fn level(&self, value: f64) -> (&'static str, &'static str) {
         let over = self.limit.is_some_and(|(limit, _)| value > limit);
@@ -176,13 +194,20 @@ impl Render for Meter<'_> {
     fn render_to(&self, out: &mut String) {
         let value = tidy(self.value);
         let filled = percent(value, self.limit.map_or(100.0, |(limit, _)| limit));
-        let (class, word) = self.level(value);
+        let (class, mut word) = self.level(value);
+        let warning = class == "cn-meter-warning";
+        if let Some((warn, danger)) = self.words
+            && !word.is_empty()
+        {
+            word = if warning { warn } else { danger };
+        }
         let mut text = String::new();
         // Writing into a String cannot fail.
-        let _ = match self.limit {
-            None => write!(text, "{value}%"),
-            Some((limit, "")) => write!(text, "{value} of {}", tidy(limit)),
-            Some((limit, unit)) => write!(text, "{value} of {} {unit}", tidy(limit)),
+        let _ = match (self.text, self.limit) {
+            (Some(own), _) => write!(text, "{own}"),
+            (None, None) => write!(text, "{value}%"),
+            (None, Some((limit, ""))) => write!(text, "{value} of {}", tidy(limit)),
+            (None, Some((limit, unit))) => write!(text, "{value} of {} {unit}", tidy(limit)),
         };
         Tag::open(out, "div").attr("data-ui", "meter").finish(
             &[
@@ -200,7 +225,7 @@ impl Render for Meter<'_> {
         let state = html! {
             @if !word.is_empty() {
                 span class="cn-meter-level" {
-                    (if word == "Warning" { icon::TRIANGLE_ALERT } else { icon::CIRCLE_ALERT })
+                    (if warning { icon::TRIANGLE_ALERT } else { icon::CIRCLE_ALERT })
                     (word)
                 }
             }
