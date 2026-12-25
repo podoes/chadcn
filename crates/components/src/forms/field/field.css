@@ -82,3 +82,13 @@
   .cn-select .cn-input { appearance: auto; }
   .cn-select > .cn-icon { display: none; }
 }
+.cn-help a, .cn-error a { color: var(--cn-action-text); text-underline-offset: 2px; }
+.cn-help, .cn-error { overflow-wrap: anywhere; }
+.cn-copy { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--cn-space-2); }
+.cn-copy .cn-input { flex: 1 1 14rem; width: auto; min-width: 0; }
+.cn-value { min-height: 42px; max-height: 240px; resize: none; font-family: var(--cn-font-mono); word-break: break-all; }
+.cn-secret .cn-value { padding-right: 48px; }
+.cn-secret .cn-value::placeholder { color: var(--cn-ink-muted); }
+.cn-reveal[aria-busy="true"] { cursor: progress; opacity: 0.5; }
+/* Both buttons only work with script; the copied value can still be selected. */
+@media (scripting: none) { .cn-copy .cn-button, .cn-secret .cn-reveal { display: none; } }

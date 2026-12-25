@@ -1,7 +1,9 @@
 //! The states of `field` in the gallery, by name.
 
 use chadcn::{Attributes, Label};
-use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
+use chadcn_components::field::{
+    CopyField, Input, InputKind, PasswordField, SecretField, SelectField, TextArea,
+};
 use maud::{Markup, html};
 
 use crate::states::{Example, column};
@@ -12,6 +14,7 @@ pub(crate) const STATES: &[Example] = &[
     ("error", fields_error),
     ("disabled", fields_disabled),
     ("focus", field_focus),
+    ("values", field_values),
 ];
 
 fn fields() -> Markup {
@@ -56,5 +59,14 @@ fn fields_disabled() -> Markup {
 fn field_focus() -> Markup {
     column(&html! {
         (Input::new(Label("Project name"), "project").value("podkit").flag("data-gallery-focus"))
+    })
+}
+
+fn field_values() -> Markup {
+    column(&html! {
+        (CopyField::new(Label("Connection string"), "dsn",
+            "postgres://api:x8Kq2@db.internal.example.com:5432/api_production?sslmode=require"))
+        (SecretField::new(Label("API key"), "api-key", "/secrets/api-key")
+            .help(html! { "Shown on request. " a href="#keys" { "Manage keys" } "." }))
     })
 }

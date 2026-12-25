@@ -1,8 +1,11 @@
-//! Labelled form fields: text input, password, textarea and select, with help and error text.
+//! Labelled form fields: text input, password, textarea, select, a value to copy and a
+//! secret to reveal, with help and error text.
 //!
 //! ## Use when
-//! - Someone types a value in a form, or picks one from a long dropdown. Every field has a
-//!   visible label.
+//! - Someone types a value in a form, or picks one from a short dropdown. Every field has
+//!   a visible label.
+//! - A value to copy, such as a connection string or a webhook URL: [`CopyField`].
+//! - A stored secret such as an API key, shown only when asked for: [`SecretField`].
 //!
 //! ## Use instead
 //! - Yes or no in a form that is saved: use [`Checkbox`](super::choice::Checkbox).
@@ -21,6 +24,10 @@
 //!   sets `aria-invalid` and is announced.
 //! - Browser validation turns a field red only after it was used (`:user-invalid`).
 //! - A password field has no way to set a value: a secret is never written into a page.
+//! - A secret field starts empty: the value is fetched when asked for and removed from the
+//!   page when hidden. Its button says which it will do, and `aria-pressed` says which it
+//!   did.
+//! - A copy is announced; where copying is refused the value is selected for Ctrl C.
 //!
 //! ## Examples
 //! ```
@@ -46,6 +53,10 @@
 //!     .selected("us");
 //! assert!(region.render().into_string().contains("value=\"us\" selected"));
 //! ```
+//!
+//! ## Secrets
+//! [`SecretField::new`] takes the address that answers a `POST` with the secret as
+//! `text/plain`. Refuse the request unless the person may see it, and send no cached copy.
 
 use chadcn::{Attributes, Attrs, Label, Tag};
 use maud::{Markup, Render};
@@ -489,6 +500,147 @@ impl Render for SelectField<'_> {
             out.push_str("</select>");
             icon::CHEVRON_DOWN.render_to(out);
             out.push_str("</div>");
+        });
+    }
+}
+
+/// A read-only value with a button that copies it, also over plain HTTP. Attributes go on
+/// the `<textarea>`.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct CopyField<'a> {
+    frame: Frame<'a>,
+    value: &'a str,
+    attrs: Attrs,
+}
+
+impl<'a> CopyField<'a> {
+    /// Shows `value`; `name` is its id, and it is not submitted.
+    pub fn new(label: Label<'a>, name: &'a str, value: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            value,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// The control's id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the control. Takes text, or inline markup such as a link.
+    pub fn help(mut self, help: impl Render) -> Self {
+        self.frame.help = Some(help.render());
+        self
+    }
+}
+
+impl Attributes for CopyField<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
+    }
+}
+
+impl Render for CopyField<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        frame.render(out, "copy", |out| {
+            out.push_str("<div class=\"cn-copy\">");
+            value_box(out, frame, None, &self.attrs);
+            // The parser drops one newline after `<textarea>`; keep the value's own.
+            out.push('\n');
+            self.value.render_to(out);
+            out.push_str("</textarea>");
+            Tag::open(out, "button")
+                .attr("type", "button")
+                .attr("aria-label", format_args!("Copy {}", frame.label.0))
+                .flag("data-cn-copy-value", true)
+                .finish(&["cn-button", "cn-button-secondary"], &Attrs::default());
+            icon::COPY.render_to(out);
+            out.push_str("<span>Copy</span></button>");
+            out.push_str("<span class=\"cn-sr\" role=\"status\"></span></div>");
+        });
+    }
+}
+
+/// Opens the read-only box a value is shown in. A textarea, so that a long value wraps and
+/// one with line breaks, such as a key, keeps them.
+fn value_box(out: &mut String, frame: &Frame<'_>, placeholder: Option<&str>, attrs: &Attrs) {
+    Tag::open(out, "textarea")
+        .attr("id", frame.id())
+        .attr("rows", 1)
+        .flag("readonly", true)
+        .attr("spellcheck", "false")
+        .attr("autocomplete", "off")
+        .maybe("placeholder", placeholder)
+        .maybe("aria-describedby", frame.described_by())
+        .finish(&["cn-input", "cn-textarea", "cn-value"], attrs);
+}
+
+/// A stored secret: hidden until its button asks the server for it, and removed from the
+/// page when hidden again. Attributes go on the `<textarea>`.
+#[derive(Debug, Clone)]
+#[must_use = "a component does nothing until it is rendered"]
+pub struct SecretField<'a> {
+    frame: Frame<'a>,
+    url: &'a str,
+    attrs: Attrs,
+}
+
+impl<'a> SecretField<'a> {
+    /// `name` is its id, and it is not submitted. A `POST` to `url` answers with the secret
+    /// as `text/plain`.
+    pub fn new(label: Label<'a>, name: &'a str, url: &'a str) -> Self {
+        Self {
+            frame: Frame::new(label, name),
+            url,
+            attrs: Attrs::default(),
+        }
+    }
+
+    /// The control's id, when the name is not unique on the page.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.frame.id = Some(id);
+        self
+    }
+
+    /// Muted text under the control. Takes text, or inline markup such as a link.
+    pub fn help(mut self, help: impl Render) -> Self {
+        self.frame.help = Some(help.render());
+        self
+    }
+}
+
+impl Attributes for SecretField<'_> {
+    fn attrs_mut(&mut self) -> &mut Attrs {
+        &mut self.attrs
+    }
+}
+
+impl Render for SecretField<'_> {
+    fn render_to(&self, out: &mut String) {
+        let frame = &self.frame;
+        frame.render(out, "secret", |out| {
+            out.push_str("<div class=\"cn-password cn-secret\">");
+            value_box(out, frame, Some("••••••••"), &self.attrs);
+            out.push_str("</textarea>");
+            Tag::open(out, "button")
+                .attr("type", "button")
+                .attr("aria-label", format_args!("Show {}", frame.label.0))
+                .attr("aria-pressed", "false")
+                .attr("data-cn-secret", self.url)
+                .finish(&["cn-reveal"], &Attrs::default());
+            icon::EYE.render_to(out);
+            icon::EYE_OFF.render_to(out);
+            out.push_str("</button></div>");
+            Tag::open(out, "p")
+                .attr("role", "alert")
+                .flag("hidden", true)
+                .finish(&["cn-error"], &Attrs::default());
+            icon::CIRCLE_ALERT.render_to(out);
+            out.push_str("<span></span></p>");
         });
     }
 }
