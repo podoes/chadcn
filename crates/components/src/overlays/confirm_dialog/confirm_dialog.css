@@ -1,0 +1,6 @@
+.cn-confirm { display: flex; flex-direction: column; gap: var(--cn-space-3); margin: 0; }
+.cn-confirm:not(:has(.cn-field, .cn-confirm-line, [role="alert"]:not([hidden]))) { display: none; }
+.cn-confirm-line { margin: 0; }
+.cn-confirm-name { overflow-wrap: anywhere; color: var(--cn-ink-strong); }
+.cn-confirm-line, .cn-confirm .cn-label { overflow-wrap: anywhere; }
+.cn-confirm-typed { font-family: var(--cn-font-mono); }

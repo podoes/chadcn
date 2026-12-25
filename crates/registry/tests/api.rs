@@ -95,12 +95,26 @@ fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
     let done = app.eject(&["button"], false).unwrap();
     assert_eq!(
         done.users,
-        ["app_shell", "code_block", "command_menu", "dialog", "toast"]
+        [
+            "app_shell",
+            "code_block",
+            "command_menu",
+            "confirm_dialog",
+            "dialog",
+            "toast"
+        ]
     );
     let done = app.eject(&["button"], true).unwrap();
     assert_eq!(
         done.added,
-        ["app_shell", "code_block", "command_menu", "dialog", "toast"]
+        [
+            "app_shell",
+            "code_block",
+            "command_menu",
+            "confirm_dialog",
+            "dialog",
+            "toast"
+        ]
     );
     assert!(done.users.is_empty());
     let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();

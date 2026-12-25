@@ -24,6 +24,8 @@ pub mod choice;
 pub mod code_block;
 #[path = "overlays/command_menu/command_menu.rs"]
 pub mod command_menu;
+#[path = "overlays/confirm_dialog/confirm_dialog.rs"]
+pub mod confirm_dialog;
 #[path = "forms/date_picker/date_picker.rs"]
 pub mod date_picker;
 #[path = "overlays/dialog/dialog.rs"]
@@ -97,6 +99,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "choice", css: include_str!("forms/choice/choice.css"), js: "" },
     Part { name: "code_block", css: include_str!("display/code_block/code_block.css"), js: include_str!("display/code_block/code_block.js") },
     Part { name: "command_menu", css: include_str!("overlays/command_menu/command_menu.css"), js: include_str!("overlays/command_menu/command_menu.js") },
+    Part { name: "confirm_dialog", css: include_str!("overlays/confirm_dialog/confirm_dialog.css"), js: include_str!("overlays/confirm_dialog/confirm_dialog.js") },
     Part { name: "date_picker", css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js") },
     Part { name: "dialog", css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js") },
     Part { name: "disclosure", css: include_str!("display/disclosure/disclosure.css"), js: "" },
@@ -141,6 +144,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "choice", dir: "forms/choice/", rust: include_str!("forms/choice/choice.rs"), css: include_str!("forms/choice/choice.css"), js: "", examples: include_str!("forms/choice/examples.rs") },
     Source { name: "code_block", dir: "display/code_block/", rust: include_str!("display/code_block/code_block.rs"), css: include_str!("display/code_block/code_block.css"), js: include_str!("display/code_block/code_block.js"), examples: include_str!("display/code_block/examples.rs") },
     Source { name: "command_menu", dir: "overlays/command_menu/", rust: include_str!("overlays/command_menu/command_menu.rs"), css: include_str!("overlays/command_menu/command_menu.css"), js: include_str!("overlays/command_menu/command_menu.js"), examples: include_str!("overlays/command_menu/examples.rs") },
+    Source { name: "confirm_dialog", dir: "overlays/confirm_dialog/", rust: include_str!("overlays/confirm_dialog/confirm_dialog.rs"), css: include_str!("overlays/confirm_dialog/confirm_dialog.css"), js: include_str!("overlays/confirm_dialog/confirm_dialog.js"), examples: include_str!("overlays/confirm_dialog/examples.rs") },
     Source { name: "date_picker", dir: "forms/date_picker/", rust: include_str!("forms/date_picker/date_picker.rs"), css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js"), examples: include_str!("forms/date_picker/examples.rs") },
     Source { name: "dialog", dir: "overlays/dialog/", rust: include_str!("overlays/dialog/dialog.rs"), css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js"), examples: include_str!("overlays/dialog/examples.rs") },
     Source { name: "disclosure", dir: "display/disclosure/", rust: include_str!("display/disclosure/disclosure.rs"), css: include_str!("display/disclosure/disclosure.css"), js: "", examples: include_str!("display/disclosure/examples.rs") },
