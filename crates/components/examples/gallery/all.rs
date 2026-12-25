@@ -28,6 +28,8 @@ mod kbd;
 mod key_value;
 #[path = "../../src/overlays/menu/examples.rs"]
 mod menu;
+#[path = "../../src/display/notice/examples.rs"]
+mod notice;
 #[path = "../../src/forms/search_field/examples.rs"]
 mod search_field;
 #[path = "../../src/forms/slider/examples.rs"]
@@ -63,6 +65,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("kbd", kbd::STATES),
     ("key_value", key_value::STATES),
     ("menu", menu::STATES),
+    ("notice", notice::STATES),
     ("search_field", search_field::STATES),
     ("slider", slider::STATES),
     ("stat", stat::STATES),

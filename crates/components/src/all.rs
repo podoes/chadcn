@@ -30,6 +30,8 @@ pub mod kbd;
 pub mod key_value;
 #[path = "overlays/menu/menu.rs"]
 pub mod menu;
+#[path = "display/notice/notice.rs"]
+pub mod notice;
 #[path = "forms/search_field/search_field.rs"]
 pub mod search_field;
 #[path = "forms/slider/slider.rs"]
@@ -66,6 +68,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "kbd", css: include_str!("display/kbd/kbd.css"), js: "" },
     Part { name: "key_value", css: include_str!("display/key_value/key_value.css"), js: "" },
     Part { name: "menu", css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js") },
+    Part { name: "notice", css: include_str!("display/notice/notice.css"), js: "" },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
     Part { name: "slider", css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js") },
     Part { name: "stat", css: include_str!("display/stat/stat.css"), js: "" },
@@ -93,6 +96,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "kbd", dir: "display/kbd/", rust: include_str!("display/kbd/kbd.rs"), css: include_str!("display/kbd/kbd.css"), js: "", examples: include_str!("display/kbd/examples.rs") },
     Source { name: "key_value", dir: "display/key_value/", rust: include_str!("display/key_value/key_value.rs"), css: include_str!("display/key_value/key_value.css"), js: "", examples: include_str!("display/key_value/examples.rs") },
     Source { name: "menu", dir: "overlays/menu/", rust: include_str!("overlays/menu/menu.rs"), css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js"), examples: include_str!("overlays/menu/examples.rs") },
+    Source { name: "notice", dir: "display/notice/", rust: include_str!("display/notice/notice.rs"), css: include_str!("display/notice/notice.css"), js: "", examples: include_str!("display/notice/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },
     Source { name: "slider", dir: "forms/slider/", rust: include_str!("forms/slider/slider.rs"), css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js"), examples: include_str!("forms/slider/examples.rs") },
     Source { name: "stat", dir: "display/stat/", rust: include_str!("display/stat/stat.rs"), css: include_str!("display/stat/stat.css"), js: "", examples: include_str!("display/stat/examples.rs") },
