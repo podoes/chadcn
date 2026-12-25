@@ -10,6 +10,8 @@ mod badge;
 mod button;
 #[path = "../../src/display/card/examples.rs"]
 mod card;
+#[path = "../../src/display/chart/examples.rs"]
+mod chart;
 #[path = "../../src/forms/choice/examples.rs"]
 mod choice;
 #[path = "../../src/display/code_block/examples.rs"]
@@ -70,6 +72,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("badge", badge::STATES),
     ("button", button::STATES),
     ("card", card::STATES),
+    ("chart", chart::STATES),
     ("choice", choice::STATES),
     ("code_block", code_block::STATES),
     ("date_picker", date_picker::STATES),

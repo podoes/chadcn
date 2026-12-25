@@ -12,6 +12,8 @@ pub mod badge;
 pub mod button;
 #[path = "display/card/card.rs"]
 pub mod card;
+#[path = "display/chart/chart.rs"]
+pub mod chart;
 #[path = "forms/choice/choice.rs"]
 pub mod choice;
 #[path = "display/code_block/code_block.rs"]
@@ -73,6 +75,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "badge", css: include_str!("display/badge/badge.css"), js: "" },
     Part { name: "button", css: include_str!("forms/button/button.css"), js: "" },
     Part { name: "card", css: include_str!("display/card/card.css"), js: "" },
+    Part { name: "chart", css: include_str!("display/chart/chart.css"), js: "" },
     Part { name: "choice", css: include_str!("forms/choice/choice.css"), js: "" },
     Part { name: "code_block", css: include_str!("display/code_block/code_block.css"), js: include_str!("display/code_block/code_block.js") },
     Part { name: "date_picker", css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js") },
@@ -108,6 +111,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "badge", dir: "display/badge/", rust: include_str!("display/badge/badge.rs"), css: include_str!("display/badge/badge.css"), js: "", examples: include_str!("display/badge/examples.rs") },
     Source { name: "button", dir: "forms/button/", rust: include_str!("forms/button/button.rs"), css: include_str!("forms/button/button.css"), js: "", examples: include_str!("forms/button/examples.rs") },
     Source { name: "card", dir: "display/card/", rust: include_str!("display/card/card.rs"), css: include_str!("display/card/card.css"), js: "", examples: include_str!("display/card/examples.rs") },
+    Source { name: "chart", dir: "display/chart/", rust: include_str!("display/chart/chart.rs"), css: include_str!("display/chart/chart.css"), js: "", examples: include_str!("display/chart/examples.rs") },
     Source { name: "choice", dir: "forms/choice/", rust: include_str!("forms/choice/choice.rs"), css: include_str!("forms/choice/choice.css"), js: "", examples: include_str!("forms/choice/examples.rs") },
     Source { name: "code_block", dir: "display/code_block/", rust: include_str!("display/code_block/code_block.rs"), css: include_str!("display/code_block/code_block.css"), js: include_str!("display/code_block/code_block.js"), examples: include_str!("display/code_block/examples.rs") },
     Source { name: "date_picker", dir: "forms/date_picker/", rust: include_str!("forms/date_picker/date_picker.rs"), css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js"), examples: include_str!("forms/date_picker/examples.rs") },
