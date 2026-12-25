@@ -60,6 +60,7 @@ const ALIASES: &[(&str, &str)] = &[
     ("warn", "dialog"),
     ("notification", "toast"),
     ("banner", "notice"),
+    ("status", "badge"),
 ];
 
 const STOPWORDS: &[&str] = &[

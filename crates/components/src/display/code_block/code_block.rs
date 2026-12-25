@@ -1,7 +1,7 @@
 //! Preformatted text in a sunken well, with an optional copy button.
 //!
 //! ## Use when
-//! - Showing a command to copy, a config file, a generated unit or a token.
+//! - Showing text to copy: an install command, a config file, a generated unit or a token.
 //!
 //! ## Use instead
 //! - Output that keeps arriving: use [`LogView`](super::log_view::LogView).
