@@ -62,6 +62,7 @@ pub struct AppShell<'a> {
     above: Markup,
     below: Markup,
     menu_at_end: bool,
+    menu_label: Label<'a>,
     attrs: Attrs,
 }
 
@@ -79,6 +80,7 @@ impl<'a> AppShell<'a> {
             above: Markup::default(),
             below: Markup::default(),
             menu_at_end: false,
+            menu_label: Label("Open menu"),
             attrs: Attrs::default(),
         }
     }
@@ -109,6 +111,12 @@ impl<'a> AppShell<'a> {
     }
 
     /// On a phone, the button that opens the sidebar ends the top bar instead of starting it.
+    /// Names the button that opens the drawer.
+    pub fn menu_label(mut self, label: Label<'a>) -> Self {
+        self.menu_label = label;
+        self
+    }
+
     pub fn menu_at_end(mut self) -> Self {
         self.menu_at_end = true;
         self
@@ -144,7 +152,7 @@ impl Render for AppShell<'_> {
             .map_or_else(|| Cow::Owned(format!("{id}-content")), Cow::Borrowed);
         let drawer: &str = &drawer;
         let open = || {
-            IconButton::new(Label("Open menu"), MENU)
+            IconButton::new(self.menu_label, MENU)
                 .class("cn-shell-open")
                 .attr("popovertarget", drawer)
         };
