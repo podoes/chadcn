@@ -21,7 +21,7 @@ const USAGE: &str = "chadcn: a component library, and components you own
   chadcn check [--json] [--fix] [dir]                 mistakes in the sources; default dir: src
   chadcn look <url|file.html|component> [--json]      open it headless: findings and screenshots
       [--width 390,1440] [--theme light|dark] [--compare image.png] [--out dir]
-      [--browser path] [--base gallery-url] [--brief]
+      [--browser path] [--base gallery-url] [--cookie name=value]... [--brief]
   chadcn docs --llm [--json]                          this app's components, for an agent
   chadcn mcp                                          serve these tools to an agent over stdio
 ";
@@ -219,6 +219,7 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
                     "--out" => request.out = Some(Path::new(value)),
                     "--browser" => request.browser = Some(Path::new(value)),
                     "--base" => request.base = Some(value),
+                    "--cookie" => request.cookies.push(value.parse()?),
                     _ => return Ok((USAGE.to_owned(), 2)),
                 }
             }

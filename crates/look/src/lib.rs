@@ -12,11 +12,13 @@
 
 mod base64;
 mod browser;
+mod cookie;
 mod error;
 mod inspect;
 mod report;
 
 pub use browser::{Key, Page, find};
+pub use cookie::Cookie;
 pub use error::Error;
 pub use inspect::{Options, Scheme, inspect, png_width};
 pub use report::{Difference, Finding, Region, Report, View};

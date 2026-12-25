@@ -13,7 +13,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 
-use crate::{Error, base64};
+use crate::{Cookie, Error, base64};
 
 /// How long one protocol call or page load may take.
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -263,6 +263,40 @@ impl Page {
             "Emulation.setEmulatedMedia",
             &json!({ "features": features }),
         )?;
+        Ok(())
+    }
+
+    /// Sets a cookie for the host of `url` and no other, hidden from the page's scripts so
+    /// that nothing a report quotes can hold it.
+    ///
+    /// # Errors
+    /// If `url` is not http or https, or the browser will not keep the cookie. Neither
+    /// message has the value.
+    pub fn set_cookie(&mut self, url: &str, cookie: &Cookie) -> Result<(), Error> {
+        let secure = url.starts_with("https://");
+        if !secure && !url.starts_with("http://") {
+            return Err(Error::Cookie(
+                "only a page at an http or https address can have one".to_owned(),
+            ));
+        }
+        // No `domain`: that is what keeps it from subdomains.
+        let answer = self.call(
+            "Network.setCookie",
+            &json!({
+                "name": cookie.name,
+                "value": cookie.value,
+                "url": url,
+                "path": "/",
+                "secure": secure,
+                "httpOnly": true,
+            }),
+        )?;
+        if answer["success"] == false {
+            return Err(Error::Cookie(format!(
+                "the browser will not keep `{}`",
+                cookie.name
+            )));
+        }
         Ok(())
     }
 

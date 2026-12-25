@@ -148,6 +148,7 @@ fn tools() -> Value {
                 "width": { "type": "integer", "description": "one width; default 390 and 1440" },
                 "theme": text("light or dark"),
                 "details": { "type": "boolean", "description": "also focus order and tree" },
+                "cookie": { "type": "array", "items": { "type": "string" }, "description": "name=value, to sign in" },
             }),
             &[],
         ),
@@ -305,6 +306,15 @@ fn look_tool(root: &Path, arguments: &Value) -> Result<String, Error> {
     let mut request = look::Request::new(target);
     request.theme = arguments["theme"].as_str();
     request.out = Some(&shots);
+    if let Some(cookies) = arguments.get("cookie") {
+        // The messages must not quote what was sent: it is a secret.
+        let list = || Error::BadRequest("`cookie` must be a list of name=value".to_owned());
+        for cookie in cookies.as_array().ok_or_else(list)? {
+            request
+                .cookies
+                .push(cookie.as_str().ok_or_else(list)?.parse()?);
+        }
+    }
     if let Some(width) = arguments["width"].as_u64() {
         let width = u32::try_from(width)
             .ok()

@@ -3,9 +3,12 @@
 
 #![allow(clippy::unwrap_used, reason = "helpers of tests fail the test too")]
 
+use std::io::{BufRead as _, BufReader, Write as _};
+use std::net::TcpListener;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
-use chadcn_look::{Report, View};
+use chadcn_look::{Cookie, Report, View};
 use chadcn_registry::{App, Init, look};
 
 /// An app with a few components and one HTML fragment to look at.
@@ -110,6 +113,92 @@ fn what_is_done_on_purpose_is_not_a_finding() {
     let root = app("look-clean", CLEAN);
     let report = run(&root, &[390, 1440], None);
     assert!(!report.has_findings(), "{}", report.to_text(false));
+}
+
+type Requests = Vec<(String, String)>;
+
+/// A server that shows its page only with the cookie, and keeps the `Host` and `Cookie`
+/// of every request. The page also asks another host, by the same server's other name.
+fn signed_in_only() -> (u16, Arc<Mutex<Requests>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&seen);
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let log = Arc::clone(&log);
+            std::thread::spawn(move || {
+                let mut lines = BufReader::new(stream.try_clone().unwrap()).lines();
+                let (mut host, mut cookie) = (String::new(), String::new());
+                while let Some(Ok(line)) = lines.next() {
+                    if line.is_empty() {
+                        break;
+                    }
+                    if let Some(value) = line.strip_prefix("Host: ") {
+                        value.clone_into(&mut host);
+                    } else if let Some(value) = line.strip_prefix("Cookie: ") {
+                        value.clone_into(&mut cookie);
+                    }
+                }
+                if host.is_empty() {
+                    return;
+                }
+                let said = if cookie.contains("session=s3cret") {
+                    "Signed in"
+                } else {
+                    "Sign in"
+                };
+                log.lock().unwrap().push((host, cookie));
+                let body = format!(
+                    "<!doctype html><html lang=\"en\"><title>t</title><main><h1>{said}</h1>\
+                     <img alt=\"\" src=\"http://localhost:{port}/pixel\"></main>\
+                     <script>if (document.cookie) console.error(document.cookie)</script>"
+                );
+                let _ = write!(
+                    stream,
+                    "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\n\
+                     Connection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            });
+        }
+    });
+    (port, seen)
+}
+
+#[test]
+fn a_cookie_reaches_its_host_only_and_is_never_told() {
+    let (port, seen) = signed_in_only();
+    let url = format!("http://127.0.0.1:{port}/");
+    let root = app("look-cookie", "");
+    let mut request = look::Request::new(&url);
+    request.widths = vec![390];
+    let out = root.join("shots");
+    request.out = Some(&out);
+    request.cookies = vec!["session=s3cret".parse::<Cookie>().unwrap()];
+    let report = look::look(&root, &request).unwrap();
+
+    let seen = seen.lock().unwrap();
+    let cookies_of = |name: &str| -> Vec<&str> {
+        seen.iter()
+            .filter(|(host, _)| host.starts_with(name))
+            .map(|(_, cookie)| cookie.as_str())
+            .collect()
+    };
+    assert_eq!(cookies_of("127.0.0.1").first(), Some(&"session=s3cret"));
+    let elsewhere = cookies_of("localhost");
+    assert!(!elsewhere.is_empty() && elsewhere.iter().all(|c| c.is_empty()));
+
+    let told = format!(
+        "{}{}{request:?}",
+        report.to_text(true),
+        serde_json::to_string(&report).unwrap()
+    );
+    assert!(told.contains("Signed in"), "{told}");
+    assert!(!told.contains("s3cret"), "{told}");
+    let refused = "s3cret".parse::<Cookie>().unwrap_err().to_string();
+    assert!(!refused.contains("s3cret"), "{refused}");
 }
 
 #[test]

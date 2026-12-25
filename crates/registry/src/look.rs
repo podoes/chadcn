@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use chadcn_look::{Options, Page, Report, Scheme};
+use chadcn_look::{Cookie, Options, Page, Report, Scheme};
 
 use crate::{App, Error, catalog};
 
@@ -28,6 +28,8 @@ pub struct Request<'a> {
     pub base: Option<&'a str>,
     /// The browser to drive.
     pub browser: Option<&'a Path>,
+    /// Sent to the host that is looked at.
+    pub cookies: Vec<Cookie>,
 }
 
 impl<'a> Request<'a> {
@@ -134,6 +136,7 @@ fn address(root: &Path, request: &Request<'_>, out: &Path) -> Result<String, Err
 pub fn look(root: &Path, request: &Request<'_>) -> Result<Report, Error> {
     let mut options = Options::default();
     options.scheme = scheme(request.theme)?;
+    options.cookies.clone_from(&request.cookies);
     if let Some(out) = request.out {
         options.out = out.to_path_buf();
     }

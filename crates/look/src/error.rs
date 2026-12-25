@@ -24,6 +24,9 @@ pub enum Error {
     /// A script in the page threw.
     #[error("a script failed in the page: {0}")]
     Script(String),
+    /// A cookie cannot be used. The text never has its value.
+    #[error("cannot use the cookie: {0}")]
+    Cookie(String),
     /// The page could not be loaded.
     #[error("cannot load {url}: {reason}")]
     Load {
