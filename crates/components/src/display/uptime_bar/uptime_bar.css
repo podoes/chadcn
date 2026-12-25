@@ -1,0 +1,8 @@
+.cn-uptime { min-width: 0; }
+.cn-uptime-days { display: block; width: 100%; height: 32px; }
+.cn-uptime-up { fill: var(--cn-success); }
+.cn-uptime-degraded { fill: var(--cn-warning); }
+.cn-uptime-down { fill: var(--cn-danger); }
+.cn-uptime-none { fill: var(--cn-line-strong); }
+.cn-uptime-range { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--cn-space-2); margin-top: var(--cn-space-2); color: var(--cn-ink-muted); font: 400 var(--cn-text-sm) / 18px var(--cn-font-sans); overflow-wrap: anywhere; }
+@media (forced-colors: active) { .cn-uptime-days rect { fill: CanvasText; } }

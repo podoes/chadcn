@@ -60,6 +60,8 @@ mod tag;
 mod toast;
 #[path = "../../src/overlays/tooltip/examples.rs"]
 mod tooltip;
+#[path = "../../src/display/uptime_bar/examples.rs"]
+mod uptime_bar;
 
 /// The states each component folder brings.
 #[rustfmt::skip]
@@ -93,4 +95,5 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("tag", tag::STATES),
     ("toast", toast::STATES),
     ("tooltip", tooltip::STATES),
+    ("uptime_bar", uptime_bar::STATES),
 ];

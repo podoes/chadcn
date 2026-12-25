@@ -62,6 +62,8 @@ pub mod tag;
 pub mod toast;
 #[path = "overlays/tooltip/tooltip.rs"]
 pub mod tooltip;
+#[path = "display/uptime_bar/uptime_bar.rs"]
+pub mod uptime_bar;
 
 /// Every stylesheet and script, in the order they apply.
 #[rustfmt::skip]
@@ -96,6 +98,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "tag", css: include_str!("display/tag/tag.css"), js: "" },
     Part { name: "toast", css: include_str!("overlays/toast/toast.css"), js: include_str!("overlays/toast/toast.js") },
     Part { name: "tooltip", css: include_str!("overlays/tooltip/tooltip.css"), js: include_str!("overlays/tooltip/tooltip.js") },
+    Part { name: "uptime_bar", css: include_str!("display/uptime_bar/uptime_bar.css"), js: "" },
 ];
 
 /// Every component's files, for tools. An app that does not name it does not link it.
@@ -130,4 +133,5 @@ pub const SOURCES: &[Source] = &[
     Source { name: "tag", dir: "display/tag/", rust: include_str!("display/tag/tag.rs"), css: include_str!("display/tag/tag.css"), js: "", examples: include_str!("display/tag/examples.rs") },
     Source { name: "toast", dir: "overlays/toast/", rust: include_str!("overlays/toast/toast.rs"), css: include_str!("overlays/toast/toast.css"), js: include_str!("overlays/toast/toast.js"), examples: include_str!("overlays/toast/examples.rs") },
     Source { name: "tooltip", dir: "overlays/tooltip/", rust: include_str!("overlays/tooltip/tooltip.rs"), css: include_str!("overlays/tooltip/tooltip.css"), js: include_str!("overlays/tooltip/tooltip.js"), examples: include_str!("overlays/tooltip/examples.rs") },
+    Source { name: "uptime_bar", dir: "display/uptime_bar/", rust: include_str!("display/uptime_bar/uptime_bar.rs"), css: include_str!("display/uptime_bar/uptime_bar.css"), js: "", examples: include_str!("display/uptime_bar/examples.rs") },
 ];
