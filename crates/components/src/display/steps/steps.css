@@ -1,0 +1,20 @@
+.cn-steps { display: flex; flex-wrap: wrap; gap: var(--cn-space-3) var(--cn-space-2); min-width: 0; margin: 0; padding: 0; list-style: none; color: var(--cn-ink-muted); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-step { display: flex; flex: 1 1 84px; flex-direction: column; gap: 9px; min-width: 0; }
+.cn-step::before { content: ""; height: 5px; border-radius: 3px; background: var(--cn-line-strong); }
+.cn-step-name { overflow-wrap: anywhere; }
+.cn-step-name > .cn-icon { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; }
+.cn-step-done { color: var(--cn-ink); }
+.cn-step-done::before { background: var(--cn-action); }
+.cn-step-now { color: var(--cn-ink-strong); font-weight: 600; }
+.cn-step-now::before { background: repeating-linear-gradient(90deg, var(--cn-action) 0 8px, transparent 8px 12px); }
+.cn-step-failed { color: var(--cn-danger-text); font-weight: 600; }
+.cn-step-failed::before { height: 9px; margin-block: -2px; background: var(--cn-danger); }
+.cn-steps-compact { flex-wrap: nowrap; gap: var(--cn-space-1); }
+.cn-steps-compact > .cn-step { flex-basis: 0; gap: 0; }
+.cn-steps-compact .cn-step-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (forced-colors: active) {
+  .cn-step::before { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
+  .cn-step-done::before { background: CanvasText; }
+  .cn-step-now::before { background: repeating-linear-gradient(90deg, CanvasText 0 8px, Canvas 8px 12px); }
+  .cn-step-failed::before { background: CanvasText; }
+}

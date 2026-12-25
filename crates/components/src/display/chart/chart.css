@@ -1,0 +1,18 @@
+.cn-chart { position: relative; min-width: 0; color: var(--cn-ink-muted); font: 400 var(--cn-text-sm) / 18px var(--cn-font-sans); }
+.cn-chart-plot { display: block; width: 100%; overflow: visible; }
+.cn-chart-empty { display: grid; place-items: center; min-height: 96px; border: 1px dashed var(--cn-line-strong); border-radius: var(--cn-radius-md); }
+.cn-chart-grid, .cn-chart-line, .cn-chart-dot, .cn-chart-mark { fill: none; vector-effect: non-scaling-stroke; }
+.cn-chart-grid { stroke: var(--cn-line); stroke-width: 1; }
+.cn-chart-area { fill: var(--cn-data-1); fill-opacity: 0.13; }
+.cn-chart-line { stroke: var(--cn-data-1); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.cn-chart-dot { stroke: var(--cn-data-1); stroke-width: 7; stroke-linecap: round; }
+.cn-chart-mark { stroke: var(--cn-action); stroke-width: 2; }
+.cn-chart-bar { fill: var(--cn-data-2); }
+.cn-chart-hot { fill: var(--cn-danger); }
+.cn-chart-labels { display: flex; justify-content: space-between; gap: var(--cn-space-2); margin-top: 9px; }
+.cn-chart-labels span { min-width: 0; overflow-wrap: anywhere; }
+@media (forced-colors: active) {
+  .cn-chart-line, .cn-chart-dot, .cn-chart-mark { stroke: CanvasText; }
+  .cn-chart-grid { stroke: GrayText; }
+  .cn-chart-bar, .cn-chart-hot { fill: CanvasText; }
+}

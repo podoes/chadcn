@@ -1,0 +1,11 @@
+.cn-kbd {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 7px;
+  border-radius: var(--cn-radius-xs);
+  background: var(--cn-selected);
+  color: var(--cn-ink);
+  font: 500 var(--cn-text-sm) / 22px var(--cn-font-mono);
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) { .cn-kbd { border: 1px solid CanvasText; } }

@@ -35,7 +35,6 @@ const SYNONYMS: &[&[&str]] = &[
         "saved",
         "transient",
         "happened",
-        "notice",
         "success",
         "alert",
     ],
@@ -60,6 +59,8 @@ const ALIASES: &[(&str, &str)] = &[
     ("sure", "dialog"),
     ("warn", "dialog"),
     ("notification", "toast"),
+    ("banner", "notice"),
+    ("status", "badge"),
 ];
 
 const STOPWORDS: &[&str] = &[

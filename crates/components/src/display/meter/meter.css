@@ -1,0 +1,51 @@
+.cn-meter { min-width: 0; color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); --cn-meter-color: var(--cn-data-1); }
+.cn-meter-action { --cn-meter-color: var(--cn-action); }
+.cn-meter-warning { --cn-meter-color: var(--cn-warning); }
+.cn-meter-danger { --cn-meter-color: var(--cn-danger); }
+.cn-meter-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--cn-space-1) var(--cn-space-2); margin-bottom: var(--cn-space-2); }
+.cn-meter-name { min-width: 0; overflow-wrap: anywhere; }
+.cn-meter-value { display: flex; flex-wrap: wrap; gap: var(--cn-space-2); margin-left: auto; color: var(--cn-ink-muted); overflow-wrap: anywhere; }
+.cn-meter-level { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+.cn-meter-level > .cn-icon { width: 14px; height: 14px; }
+.cn-meter-warning .cn-meter-level { color: var(--cn-warning-text); }
+.cn-meter-danger .cn-meter-level { color: var(--cn-danger-text); }
+.cn-meter-bar { display: block; width: 100%; height: 7px; overflow: hidden; border-radius: 4px; background: var(--cn-line-strong); }
+.cn-meter-bar .cn-meter-fill { fill: var(--cn-meter-color); }
+.cn-meter-ring { display: inline-flex; align-items: center; gap: var(--cn-space-3); }
+.cn-meter-circle { flex: none; width: 44px; height: 44px; fill: none; stroke-width: 5; }
+.cn-meter-circle .cn-meter-track { stroke: var(--cn-line-strong); }
+.cn-meter-circle .cn-meter-fill { stroke: var(--cn-meter-color); }
+.cn-meter-text { display: flex; flex-direction: column; min-width: 0; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 18px; overflow-wrap: anywhere; }
+.cn-meter-text b { color: var(--cn-ink-strong); font-size: var(--cn-text-lg); line-height: 22px; }
+.cn-share { min-width: 0; color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-share-bar {
+  display: block;
+  width: 100%;
+  height: 38px;
+  overflow: hidden;
+  border-radius: var(--cn-radius-sm);
+  background: repeating-linear-gradient(135deg, var(--cn-field) 0 6px, var(--cn-line-strong) 6px 12px);
+}
+/* The stroke is the gap between two parts. */
+.cn-share-bar rect { stroke: var(--cn-surface); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.cn-share-bar .cn-share-free { fill: none; stroke: none; }
+.cn-share-1 { fill: var(--cn-data-1); background: var(--cn-data-1); }
+.cn-share-2 { fill: var(--cn-data-2); background: var(--cn-data-2); }
+.cn-share-3 { fill: var(--cn-data-3); background: var(--cn-data-3); }
+.cn-share-4 { fill: var(--cn-data-4); background: var(--cn-data-4); }
+.cn-share-5 { fill: var(--cn-data-5); background: var(--cn-data-5); }
+.cn-share-key { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: var(--cn-space-1) var(--cn-space-5); margin: var(--cn-space-3) 0 0; padding: 0; list-style: none; }
+.cn-share-key li { display: flex; align-items: center; gap: var(--cn-space-2); min-width: 0; }
+.cn-share-swatch { flex: none; width: 11px; height: 11px; border-radius: 3px; }
+.cn-share-swatch.cn-share-free { background: repeating-linear-gradient(135deg, var(--cn-field) 0 3px, var(--cn-edge) 3px 5px); }
+.cn-share-name { min-width: 0; overflow-wrap: anywhere; }
+.cn-share-amount { margin-left: auto; color: var(--cn-ink-muted); white-space: nowrap; }
+@media (forced-colors: active) {
+  .cn-meter-bar, .cn-share-bar { border: 1px solid CanvasText; }
+  .cn-meter-bar .cn-meter-fill { fill: CanvasText; }
+  .cn-meter-circle .cn-meter-track { stroke: GrayText; stroke-width: 1; }
+  .cn-meter-circle .cn-meter-fill { stroke: CanvasText; }
+  .cn-share-bar rect { fill: CanvasText; stroke: Canvas; }
+  .cn-share-bar .cn-share-free { fill: none; stroke: none; }
+  .cn-share-swatch { display: none; }
+}

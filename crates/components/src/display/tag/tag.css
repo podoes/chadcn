@@ -1,0 +1,11 @@
+.cn-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 9px;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-xs);
+  color: var(--cn-ink);
+  font: 400 var(--cn-text-sm) / 20px var(--cn-font-sans);
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) { .cn-tag { border-color: CanvasText; } }

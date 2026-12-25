@@ -94,6 +94,9 @@ pub fn covering(
         "textarea" => ("field", "TextArea"),
         "dialog" => ("dialog", "Dialog"),
         "table" => ("table", "Table"),
+        "details" => ("disclosure", "Disclosure"),
+        "meter" | "progress" => ("meter", "Meter"),
+        "kbd" => ("kbd", "Kbd"),
         _ => return None,
     })
 }

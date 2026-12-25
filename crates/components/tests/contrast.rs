@@ -86,7 +86,9 @@ fn every_theme_meets_aa() {
                 ] {
                     check(text, ground, None, 4.5);
                 }
-                for mark in ["edge", "focus", "success", "warning", "danger"] {
+                for mark in [
+                    "edge", "focus", "success", "warning", "danger", "data-1", "data-2",
+                ] {
                     check(mark, ground, None, 3.0);
                 }
                 check("ink", ground, Some("hover"), 4.5);
