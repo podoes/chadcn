@@ -118,6 +118,7 @@ chadcn find delete confirm   # the component, its file and line, and whether you
 chadcn eject button          # src/ui/button/; `ui::button` is now your copy
 chadcn diff                  # your changes, and newer ones in the registry
 chadcn update                # merge the newer ones into your copies
+chadcn remove button         # back to the library's; `--force` drops your changes
 ```
 
 A library component that uses an ejected one (`dialog` draws its buttons with `button`)

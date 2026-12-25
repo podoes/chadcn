@@ -471,3 +471,36 @@ fn find_points_at_the_line_that_says_it_in_the_apps_copy() {
         .to_owned();
     assert!(line.contains("square button"), "{line}");
 }
+
+#[test]
+fn remove_goes_back_to_the_library_but_keeps_changes_unless_forced() {
+    let root = scratch("remove");
+    let mut app = App::init(&root, Init::default()).unwrap();
+    app.eject(&["badge", "card"], false).unwrap();
+    let css = root.join("src/ui/card/card.css");
+    std::fs::write(&css, "/* mine */").unwrap();
+
+    // One changed copy refuses the whole call.
+    let error = app.remove(&["badge", "card"], false).unwrap_err();
+    assert!(matches!(error, Error::Changed(_)), "{error}");
+    assert!(root.join("src/ui/badge/badge.rs").exists());
+    assert!(matches!(
+        app.remove(&["button"], false).unwrap_err(),
+        Error::NotEjected(_)
+    ));
+    assert!(matches!(
+        app.remove(&["theme"], true).unwrap_err(),
+        Error::NotEjected(_)
+    ));
+
+    assert_eq!(app.remove(&["badge"], false).unwrap(), ["badge"]);
+    assert!(!root.join("src/ui/badge").exists());
+    assert!(!root.join(".chadcn/base/badge").exists());
+    let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
+    assert!(!module.contains("mod badge;"), "{module}");
+    assert!(module.contains("mod card;"), "{module}");
+
+    assert_eq!(app.remove(&["card"], true).unwrap(), ["card"]);
+    assert!(!css.exists());
+    assert_eq!(App::open(&root).unwrap().ejected().count(), 0);
+}

@@ -12,6 +12,7 @@ const USAGE: &str = "chadcn: a component library, and components you own
 
   chadcn init [--dir src/ui] [--theme neutral|warm]   set up the app in this directory
   chadcn eject <component>... [--with-users]          copy components here to change them
+  chadcn remove <component>... [--force]              back to the library's; --force drops edits
   chadcn find <word>...                               which component, in which file
   chadcn list [--json]                                the components
   chadcn describe <component> [--json]                what one is for and how to use it
@@ -74,6 +75,15 @@ fn run(args: &[&str]) -> Result<(String, u8), Error> {
             );
         }
         ["eject", names @ ..] if !names.is_empty() => out = eject(here, names)?,
+        ["remove", names @ ..] if names.iter().any(|a| *a != "--force") => {
+            let force = names.contains(&"--force");
+            let names: Vec<&str> = names.iter().copied().filter(|a| *a != "--force").collect();
+            for name in App::open(here)?.remove(&names, force)? {
+                out.push_str(&format!(
+                    "removed {name}: the app uses the library's again\n"
+                ));
+            }
+        }
         ["find", words @ ..] if !words.is_empty() => {
             for hit in find(here, &words.join(" "))?.into_iter().take(5) {
                 let ejected = if hit.ejected { " (ejected)" } else { "" };
