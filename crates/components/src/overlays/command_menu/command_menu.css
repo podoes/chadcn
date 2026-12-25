@@ -17,7 +17,7 @@
 }
 .cn-command-trigger:hover { color: var(--cn-ink-strong); }
 .cn-command-trigger > .cn-icon { flex: none; }
-.cn-command-trigger-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cn-command-trigger-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cn-command-key { flex: none; padding: 0 6px; border: 1px solid var(--cn-line-strong); border-radius: var(--cn-radius-xs); color: var(--cn-ink-muted); font: 400 var(--cn-text-sm) / 20px var(--cn-font-mono); }
 .cn-command {
   width: min(640px, calc(100vw - 24px));
@@ -36,7 +36,7 @@
 .cn-command::backdrop { background: var(--cn-overlay); }
 .cn-command-bar { display: flex; flex: none; align-items: center; gap: var(--cn-space-3); margin: 0; padding: var(--cn-space-2) var(--cn-space-2) var(--cn-space-2) var(--cn-space-4); border-bottom: 1px solid var(--cn-line); }
 .cn-command-bar > .cn-icon { flex: none; color: var(--cn-ink-muted); }
-.cn-command-input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--cn-ink-strong); font: 400 var(--cn-text-lg) / 24px var(--cn-font-sans); }
+.cn-command-input { flex: 1; min-width: 0; height: 40px; border: 0; border-radius: var(--cn-radius-sm); background: transparent; color: var(--cn-ink-strong); font: 400 var(--cn-text-lg) / 24px var(--cn-font-sans); }
 .cn-command-input::placeholder { color: var(--cn-ink-muted); }
 .cn-command-list { min-width: 0; }
 .cn-command-results { flex: 1; min-height: 0; padding: var(--cn-space-2); overflow-y: auto; }

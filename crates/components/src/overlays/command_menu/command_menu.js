@@ -22,6 +22,8 @@
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open", "id", "aria-selected"] });
 
   document.addEventListener("keydown", (event) => {
+    // Autofill sends a keydown without a key.
+    if (!event.key) return;
     if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
       const dialog = document.querySelector("dialog.cn-command");
       if (!dialog) return;
