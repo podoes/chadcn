@@ -75,3 +75,5 @@ html:has(dialog:modal) { overflow: hidden; }
   .cn-command { border: 2px solid CanvasText; }
   .cn-command-item[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
+/* The window has one field and it has the focus from the start: the caret says so. */
+.cn-command-input:focus-visible { outline: none; }

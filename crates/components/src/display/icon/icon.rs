@@ -87,3 +87,7 @@ pub const UPLOAD: Icon =
     Icon::new(r#"<path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M5 21h14"/>"#);
 /// A cross.
 pub const X: Icon = Icon::new(r#"<path d="M18 6 6 18"/><path d="m6 6 12 12"/>"#);
+/// A lightning bolt: try it now.
+pub const ZAP: Icon = Icon::new(
+    r#"<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>"#,
+);

@@ -27,7 +27,7 @@
 .cn-nav-link[aria-current="page"] { background: var(--cn-action); color: var(--cn-on-action); font-weight: 600; }
 /* A badge keeps its own colours, so it needs its own ground on the filled row. */
 .cn-nav-link[aria-current="page"] > .cn-badge { background: var(--cn-surface); }
-.cn-nav-link > .cn-icon { flex: none; width: 18px; height: 18px; }
+.cn-nav-link > svg { flex: none; width: 18px; height: 18px; }
 .cn-nav-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cn-nav-link > .cn-badge { flex: none; max-width: 50%; }
 .cn-nav-folder > summary { list-style: none; }
@@ -42,6 +42,9 @@
 .cn-nav-count { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); white-space: nowrap; }
 .cn-nav-folder[open] > summary .cn-nav-count { display: none; }
 .cn-nav-folder[open] + .cn-nav-kept { display: none; }
+.cn-nav-acted { position: relative; }
+.cn-nav-acted > .cn-nav-folder > summary { padding-right: 44px; }
+.cn-nav-folder-actions { position: absolute; top: 0; right: 0; height: 36px; }
 .cn-nav-sub { margin: 2px 0 0 20px; padding-left: var(--cn-space-2); border-left: 1px solid var(--cn-line-strong); }
 @media (forced-colors: active) {
   .cn-nav-link[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; }

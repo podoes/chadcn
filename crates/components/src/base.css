@@ -21,3 +21,10 @@
     transition-duration: 1ms !important;
   }
 }
+/* An app's own "reduce motion" setting, on the root element. */
+:root[data-motion="reduce"] :is([data-ui], [data-ui] *, [data-ui]::before, [data-ui]::after, [data-ui] *::before, [data-ui] *::after),
+:root[data-motion="reduce"] [data-ui]::backdrop {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}

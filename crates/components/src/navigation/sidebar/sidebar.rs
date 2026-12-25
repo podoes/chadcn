@@ -69,6 +69,8 @@ pub struct NavItem<'a> {
     actions: Markup,
     current: bool,
     stays: bool,
+    mark: Markup,
+    row: Attrs,
     attrs: Attrs,
 }
 
@@ -83,8 +85,22 @@ impl<'a> NavItem<'a> {
             actions: Markup::default(),
             current: false,
             stays: false,
+            mark: Markup::default(),
+            row: Attrs::default(),
             attrs: Attrs::default(),
         }
+    }
+
+    /// The app's own drawing in place of an [`Icon`].
+    pub fn mark(mut self, mark: Markup) -> Self {
+        self.mark = mark;
+        self
+    }
+
+    /// Attributes of the row around the link and its actions, such as a drag target.
+    pub fn row(mut self, attrs: Attrs) -> Self {
+        self.row = attrs;
+        self
     }
 
     /// An icon before the text.
@@ -126,12 +142,16 @@ impl Attributes for NavItem<'_> {
 
 impl Render for NavItem<'_> {
     fn render_to(&self, out: &mut String) {
-        out.push_str("<div data-ui=\"nav-item\" class=\"cn-nav-row\">");
+        Tag::open(out, "div")
+            .attr("data-ui", "nav-item")
+            .finish(&["cn-nav-row"], &self.row);
         Tag::open(out, "a")
             .attr("href", self.href)
             .maybe("aria-current", self.current.then_some("page"))
             .finish(&["cn-nav-link"], &self.attrs);
-        if let Some(icon) = self.icon {
+        if !self.mark.0.is_empty() {
+            self.mark.render_to(out);
+        } else if let Some(icon) = self.icon {
             icon.render_to(out);
         }
         out.push_str("<span class=\"cn-nav-text\">");
@@ -207,6 +227,12 @@ pub struct NavFolder<'a> {
     name: &'a str,
     open: bool,
     entries: Vec<Entry<'a>>,
+    mark: Markup,
+    badge: Markup,
+    actions: Markup,
+    row: Attrs,
+    uncounted: bool,
+    once: bool,
     attrs: Attrs,
 }
 
@@ -218,8 +244,51 @@ impl<'a> NavFolder<'a> {
             name,
             open: false,
             entries: Vec::new(),
+            mark: Markup::default(),
+            badge: Markup::default(),
+            actions: Markup::default(),
+            row: Attrs::default(),
+            uncounted: false,
+            once: false,
             attrs: Attrs::default(),
         }
+    }
+
+    /// Never draws a link twice, for links that carry ids: what stays in sight is left out of
+    /// the list inside a closed folder. The app draws the folder again when it opens or closes.
+    pub fn listed_once(mut self) -> Self {
+        self.once = true;
+        self
+    }
+
+    /// Closed, it does not say how much it holds: for pages that are always the same.
+    pub fn uncounted(mut self) -> Self {
+        self.uncounted = true;
+        self
+    }
+
+    /// The app's own drawing in place of the folder.
+    pub fn mark(mut self, mark: Markup) -> Self {
+        self.mark = mark;
+        self
+    }
+
+    /// Something that needs a look, after the name.
+    pub fn badge(mut self, badge: Markup) -> Self {
+        self.badge = badge;
+        self
+    }
+
+    /// Controls beside the folder's name, such as a small menu.
+    pub fn actions(mut self, actions: Markup) -> Self {
+        self.actions = actions;
+        self
+    }
+
+    /// Attributes of the box around the folder, such as a drop target.
+    pub fn row(mut self, attrs: Attrs) -> Self {
+        self.row = attrs;
+        self
     }
 
     /// Whether it is drawn open; give it what the app saved.
@@ -241,20 +310,34 @@ impl Render for NavFolder<'_> {
     fn render_to(&self, out: &mut String) {
         let mut kept = Vec::new();
         let hidden = split(&self.entries, &mut kept);
-        out.push_str("<div data-ui=\"nav-folder\">");
+        Tag::open(out, "div").attr("data-ui", "nav-folder").finish(
+            &[if self.actions.0.is_empty() {
+                ""
+            } else {
+                "cn-nav-acted"
+            }],
+            &self.row,
+        );
         Tag::open(out, "details")
             .attr("id", self.id)
             .attr("data-cn-open", self.open)
             .flag("open", self.open)
             .finish(&["cn-nav-folder"], &self.attrs);
-        out.push_str("<summary class=\"cn-nav-link\"><span class=\"cn-nav-shut\">");
-        FOLDER.render_to(out);
-        out.push_str("</span><span class=\"cn-nav-wide\">");
-        FOLDER_OPEN.render_to(out);
-        out.push_str("</span><span class=\"cn-nav-text\">");
+        out.push_str("<summary class=\"cn-nav-link\">");
+        if self.mark.0.is_empty() {
+            out.push_str("<span class=\"cn-nav-shut\">");
+            FOLDER.render_to(out);
+            out.push_str("</span><span class=\"cn-nav-wide\">");
+            FOLDER_OPEN.render_to(out);
+            out.push_str("</span>");
+        } else {
+            self.mark.render_to(out);
+        }
+        out.push_str("<span class=\"cn-nav-text\">");
         self.name.render_to(out);
         out.push_str("</span>");
-        if hidden > 0 {
+        self.badge.render_to(out);
+        if hidden > 0 && !self.uncounted {
             out.push_str("<span class=\"cn-nav-count\">");
             hidden.render_to(out);
             out.push_str(if kept.is_empty() {
@@ -265,8 +348,26 @@ impl Render for NavFolder<'_> {
         }
         icon::CHEVRON_RIGHT.render_to(out);
         out.push_str("</summary>");
-        list(out, "cn-nav-list cn-nav-sub", &self.entries);
+        if self.once && self.open {
+            kept.clear();
+        }
+        if self.once && !kept.is_empty() {
+            let rest: Vec<_> = self
+                .entries
+                .iter()
+                .filter(|entry| !matches!(entry, Entry::Item(item) if item.current || item.stays))
+                .cloned()
+                .collect();
+            list(out, "cn-nav-list cn-nav-sub", &rest);
+        } else {
+            list(out, "cn-nav-list cn-nav-sub", &self.entries);
+        }
         out.push_str("</details>");
+        if !self.actions.0.is_empty() {
+            out.push_str("<span class=\"cn-nav-actions cn-nav-folder-actions\">");
+            self.actions.render_to(out);
+            out.push_str("</span>");
+        }
         if !kept.is_empty() {
             out.push_str("<ul class=\"cn-nav-list cn-nav-sub cn-nav-kept\">");
             for item in kept {
@@ -347,6 +448,7 @@ impl Render for NavGroup<'_> {
 pub struct Sidebar<'a> {
     label: Label<'a>,
     header: Markup,
+    lead: Markup,
     groups: Vec<NavGroup<'a>>,
     footer: Markup,
     attrs: Attrs,
@@ -358,6 +460,7 @@ impl<'a> Sidebar<'a> {
         Self {
             label,
             header: Markup::default(),
+            lead: Markup::default(),
             groups: Vec::new(),
             footer: Markup::default(),
             attrs: Attrs::default(),
@@ -367,6 +470,12 @@ impl<'a> Sidebar<'a> {
     /// What is above the links, such as the logo.
     pub fn header(mut self, header: Markup) -> Self {
         self.header = header;
+        self
+    }
+
+    /// What is at the top of the scrolling part, above the groups.
+    pub fn lead(mut self, lead: Markup) -> Self {
+        self.lead = lead;
         self
     }
 
@@ -401,6 +510,7 @@ impl Render for Sidebar<'_> {
             out.push_str("</div>");
         }
         out.push_str("<div class=\"cn-sidebar-body\">");
+        self.lead.render_to(out);
         for group in &self.groups {
             group.render_to(out);
         }

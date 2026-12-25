@@ -1,6 +1,6 @@
 .cn-empty { display: flex; flex-direction: column; align-items: center; gap: var(--cn-space-2); padding: var(--cn-space-6) var(--cn-space-4); color: var(--cn-ink); font-family: var(--cn-font-sans); text-align: center; text-wrap: balance; }
 .cn-empty-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: var(--cn-space-2); border-radius: var(--cn-radius-md); background: var(--cn-hover); color: var(--cn-ink-muted); font-size: var(--cn-text-xl); }
-.cn-empty h3 { margin: 0; color: var(--cn-ink-strong); font: 600 var(--cn-text-lg) / 22px var(--cn-font-sans); }
+.cn-empty :is(h2, h3) { margin: 0; color: var(--cn-ink-strong); font: 600 var(--cn-text-lg) / 22px var(--cn-font-sans); }
 .cn-empty p { max-width: 44ch; margin: 0; color: var(--cn-ink-muted); font-size: var(--cn-text-md); line-height: 22px; }
 .cn-empty > .cn-button { margin-top: var(--cn-space-3); }
 @media (forced-colors: active) { .cn-empty-icon { border: 1px solid CanvasText; } }

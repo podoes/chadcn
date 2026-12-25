@@ -10,6 +10,18 @@
 .cn-badge-action::before { border: 0; border-radius: 2px; background: var(--cn-action); }
 .cn-badge-plain { padding: 1px 9px; border-radius: var(--cn-radius-xs); background: var(--cn-hover); color: var(--cn-ink); font-size: var(--cn-text-sm); }
 .cn-badge-plain::before { display: none; }
+.cn-badge-plain:is(.cn-badge-success, .cn-badge-warning, .cn-badge-danger, .cn-badge-action) { background: color-mix(in oklab, currentColor 14%, transparent); }
+.cn-badge-plain.cn-badge-success { color: color-mix(in oklab, var(--cn-success) 70%, var(--cn-ink-strong)); }
+.cn-badge-plain.cn-badge-warning { color: var(--cn-warning-text); }
+.cn-badge-plain.cn-badge-danger { color: var(--cn-danger-text); }
+.cn-badge-plain.cn-badge-action { color: var(--cn-action-text); }
+.cn-badge-waiting::before { border-style: dashed; }
+.cn-badge-unreachable { color: var(--cn-warning-text); }
+.cn-badge-unreachable::before { width: 10px; height: 9px; border: 0; border-radius: 0; background: var(--cn-warning); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.cn-badge-busy::before { animation: cn-badge-turn 1.4s linear infinite; }
+@keyframes cn-badge-turn { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .cn-badge-busy::before { animation: none; } }
+:root[data-motion="reduce"] .cn-badge-busy::before { animation: none; }
 @media (forced-colors: active) {
   .cn-badge::before { forced-color-adjust: none; border-color: CanvasText; }
   .cn-badge-success::before, .cn-badge-danger::before, .cn-badge-action::before { background: CanvasText; }

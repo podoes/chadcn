@@ -2,7 +2,7 @@
 (() => {
   const menu = (node) => node instanceof Element && node.matches('.cn-menu[role="menu"]');
   const trigger = (m) => document.querySelector(`[popovertarget="${CSS.escape(m.id)}"]`);
-  const items = (m) => [...m.querySelectorAll('[role="menuitem"]:not([aria-disabled="true"])')];
+  const items = (m) => [...m.querySelectorAll('[role="menuitem"]:not([aria-disabled="true"]):not(:disabled)')];
   // Where the arrow keys enter: the last item when opened with ArrowUp.
   let fromEnd = false;
 
@@ -14,6 +14,11 @@
       const open = event.newState === "open";
       trigger(m)?.setAttribute("aria-expanded", String(open));
       if (!open) return;
+      // Items the app drew itself.
+      for (const item of m.querySelectorAll(".cn-menu-item:not([role])")) {
+        item.setAttribute("role", "menuitem");
+        item.tabIndex = -1;
+      }
       window.chadcn.place(m, trigger(m), m.classList.contains("cn-menu-end") ? "end" : "start");
       items(m).at(fromEnd ? -1 : 0)?.focus();
       fromEnd = false;
@@ -49,7 +54,7 @@
   });
 
   document.addEventListener("click", (event) => {
-    const item = event.target.closest?.('.cn-menu [role="menuitem"]');
+    const item = event.target.closest?.('.cn-menu [role="menuitem"], .cn-menu .cn-menu-item');
     if (!item) return;
     const m = item.closest(".cn-menu");
     if (item.getAttribute("aria-disabled") === "true") return event.preventDefault();

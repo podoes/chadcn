@@ -38,6 +38,8 @@
 //! assert!(page.render().into_string().contains("Account"));
 //! ```
 
+use std::borrow::Cow;
+
 use chadcn::{Attributes, Attrs, Id, Label, Tag};
 use maud::{Markup, Render};
 
@@ -54,6 +56,13 @@ pub struct AppShell<'a> {
     sidebar: Markup,
     top: Markup,
     content: Markup,
+    drawer: Option<&'a str>,
+    main: Option<&'a str>,
+    drawer_label: Option<Label<'a>>,
+    above: Markup,
+    below: Markup,
+    menu_at_end: bool,
+    menu_label: Label<'a>,
     attrs: Attrs,
 }
 
@@ -65,8 +74,52 @@ impl<'a> AppShell<'a> {
             sidebar,
             top: Markup::default(),
             content: Markup::default(),
+            drawer: None,
+            main: None,
+            drawer_label: None,
+            above: Markup::default(),
+            below: Markup::default(),
+            menu_at_end: false,
+            menu_label: Label("Open menu"),
             attrs: Attrs::default(),
         }
+    }
+
+    /// The ids of the sidebar and of the content, when links or scripts name them.
+    pub fn ids(mut self, drawer: &'a str, content: &'a str) -> Self {
+        self.drawer = Some(drawer);
+        self.main = Some(content);
+        self
+    }
+
+    /// Names the sidebar as a region of its own.
+    pub fn drawer_label(mut self, label: Label<'a>) -> Self {
+        self.drawer_label = Some(label);
+        self
+    }
+
+    /// What is between the top bar and the content, such as a trail.
+    pub fn above(mut self, above: Markup) -> Self {
+        self.above = above;
+        self
+    }
+
+    /// What follows the frame's columns, such as a tab bar for a phone.
+    pub fn below(mut self, below: Markup) -> Self {
+        self.below = below;
+        self
+    }
+
+    /// Names the button that opens the drawer.
+    pub fn menu_label(mut self, label: Label<'a>) -> Self {
+        self.menu_label = label;
+        self
+    }
+
+    /// On a phone, the button that opens the sidebar ends the top bar instead of starting it.
+    pub fn menu_at_end(mut self) -> Self {
+        self.menu_at_end = true;
+        self
     }
 
     /// The bar above the content, usually a `TopBar`.
@@ -91,8 +144,18 @@ impl Attributes for AppShell<'_> {
 impl Render for AppShell<'_> {
     fn render_to(&self, out: &mut String) {
         let id = self.id.as_str();
-        let drawer = format!("{id}-drawer");
-        let content = format!("{id}-content");
+        let drawer = self
+            .drawer
+            .map_or_else(|| Cow::Owned(format!("{id}-drawer")), Cow::Borrowed);
+        let content = self
+            .main
+            .map_or_else(|| Cow::Owned(format!("{id}-content")), Cow::Borrowed);
+        let drawer: &str = &drawer;
+        let open = || {
+            IconButton::new(self.menu_label, MENU)
+                .class("cn-shell-open")
+                .attr("popovertarget", drawer)
+        };
         Tag::open(out, "div")
             .attr("data-ui", "app-shell")
             .attr("id", id)
@@ -102,28 +165,35 @@ impl Render for AppShell<'_> {
             .finish(&["cn-shell-skip"], &Attrs::default());
         out.push_str("Skip to content</a><div class=\"cn-shell-grid\">");
         Tag::open(out, "div")
-            .attr("id", &drawer)
+            .attr("id", drawer)
             .attr("popover", "auto")
+            .maybe("role", self.drawer_label.map(|_| "complementary"))
+            .maybe("aria-label", self.drawer_label.map(|label| label.0))
             .finish(&["cn-shell-side"], &Attrs::default());
         IconButton::new(Label("Close menu"), icon::X)
             .variant(Variant::Ghost)
             .class("cn-shell-close")
-            .attr("popovertarget", &drawer)
+            .attr("popovertarget", drawer)
             .attr("popovertargetaction", "hide")
             .render_to(out);
         self.sidebar.render_to(out);
         out.push_str("</div><div class=\"cn-shell-main\"><header class=\"cn-shell-top\">");
-        IconButton::new(Label("Open menu"), MENU)
-            .class("cn-shell-open")
-            .attr("popovertarget", &drawer)
-            .render_to(out);
+        if !self.menu_at_end {
+            open().render_to(out);
+        }
         self.top.render_to(out);
+        if self.menu_at_end {
+            open().render_to(out);
+        }
         out.push_str("</header>");
+        self.above.render_to(out);
         Tag::open(out, "main")
             .attr("id", &content)
             .attr("tabindex", "-1")
             .finish(&["cn-shell-content"], &Attrs::default());
         self.content.render_to(out);
-        out.push_str("</main></div></div></div>");
+        out.push_str("</main></div></div>");
+        self.below.render_to(out);
+        out.push_str("</div>");
     }
 }

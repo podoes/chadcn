@@ -2,6 +2,18 @@
 .cn-table table { width: 100%; border-collapse: collapse; }
 .cn-table th { padding: 12px 22px 10px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-weight: 400; text-align: left; white-space: nowrap; }
 .cn-table td { padding: 14px 22px; border-top: 1px solid var(--cn-line); font-size: var(--cn-text-md); text-align: left; white-space: nowrap; }
+.cn-table tbody th { padding: 14px 22px; border-top: 1px solid var(--cn-line); color: var(--cn-ink-strong); font-size: var(--cn-text-md); font-weight: 500; text-align: left; }
+.cn-table .cn-table-act { width: 1%; text-align: right; }
+.cn-table-stacked { container-type: inline-size; }
+@container (max-width: 36rem) {
+  .cn-table-stacked table, .cn-table-stacked tbody { display: block; }
+  .cn-table-stacked thead { display: none; }
+  .cn-table-stacked tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cn-space-1) var(--cn-space-3); padding: var(--cn-space-3); border-top: 1px solid var(--cn-line); }
+  .cn-table-stacked tr > * { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; white-space: normal; }
+  .cn-table-stacked tbody th { grid-column: 1 / -1; }
+  .cn-table-stacked td[data-label]::before { content: attr(data-label); display: block; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
+  .cn-table-stacked .cn-table-act { grid-column: 1 / -1; width: auto; text-align: left; }
+}
 .cn-table tbody tr:hover { background: var(--cn-raised); }
 .cn-table th.cn-numeric, .cn-table td.cn-numeric { text-align: right; font-variant-numeric: tabular-nums; }
 .cn-table td.cn-numeric, .cn-mono { font-family: var(--cn-font-mono); font-size: var(--cn-text-sm); }

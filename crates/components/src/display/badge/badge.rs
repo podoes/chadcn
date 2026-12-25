@@ -1,8 +1,8 @@
 //! A status word with a small mark. Every tone has its own shape as well as its colour.
 //!
 //! ## Use when
-//! - Showing the status of something, such as a deploy or a server: running, deploying,
-//!   failed, stopped.
+//! - Marking something with its status, such as a failed deploy or server: running,
+//!   deploying, failed, stopped.
 //!
 //! ## Use instead
 //! - Something that can be pressed: use [`Button`](super::button::Button).
@@ -44,6 +44,10 @@ pub enum Tone {
     Danger,
     /// Selected or new: a square.
     Action,
+    /// Waiting on something outside the app, such as a DNS record: a dashed ring.
+    Waiting,
+    /// Cannot be talked to: a triangle.
+    Unreachable,
 }
 
 impl Tone {
@@ -54,6 +58,8 @@ impl Tone {
             Self::Warning => "cn-badge-warning",
             Self::Danger => "cn-badge-danger",
             Self::Action => "cn-badge-action",
+            Self::Waiting => "cn-badge-waiting",
+            Self::Unreachable => "cn-badge-unreachable",
         }
     }
 }
@@ -65,6 +71,7 @@ pub struct Badge<'a> {
     text: &'a str,
     tone: Tone,
     plain: bool,
+    busy: bool,
     attrs: Attrs,
 }
 
@@ -75,6 +82,7 @@ impl<'a> Badge<'a> {
             text,
             tone: Tone::default(),
             plain: false,
+            busy: false,
             attrs: Attrs::default(),
         }
     }
@@ -85,9 +93,15 @@ impl<'a> Badge<'a> {
         self
     }
 
-    /// No mark and a quiet fill, for things like a version number.
+    /// No mark and a quiet fill, for things like a version number. A tone tints the fill.
     pub fn plain(mut self) -> Self {
         self.plain = true;
+        self
+    }
+
+    /// The mark turns: the work behind it is running now.
+    pub fn busy(mut self) -> Self {
+        self.busy = true;
         self
     }
 }
@@ -105,6 +119,7 @@ impl Render for Badge<'_> {
                 "cn-badge",
                 self.tone.class(),
                 if self.plain { "cn-badge-plain" } else { "" },
+                if self.busy { "cn-badge-busy" } else { "" },
             ],
             &self.attrs,
         );

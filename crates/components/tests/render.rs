@@ -888,3 +888,185 @@ fn the_new_patterns_escape_what_they_are_given() {
 fn a_save_bar_field_cannot_carry_script() {
     let _ = SaveBar::new(&["a); alert(1"]);
 }
+
+#[test]
+fn a_badge_says_waiting_and_unreachable_with_their_own_marks() {
+    let html = |tone| Badge::new("x").tone(tone).busy().render().into_string();
+    assert!(html(Tone::Waiting).contains("cn-badge-waiting cn-badge-busy"));
+    assert!(html(Tone::Unreachable).contains("cn-badge-unreachable"));
+}
+
+#[test]
+fn a_stacked_table_labels_its_cells_and_names_each_row() {
+    let html = Table::new(Label("Keys"))
+        .id("keys")
+        .row_headers()
+        .stacked()
+        .column("Name")
+        .column("Used")
+        .column("")
+        .row([html! { "ci" }, html! { "today" }, html! { "x" }])
+        .render()
+        .into_string();
+    assert!(html.contains(r#"id="keys""#), "{html}");
+    assert!(html.contains(r#"<th scope="row">ci</th>"#), "{html}");
+    assert!(
+        html.contains(r#"<td data-label="Used">today</td>"#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"<td class="cn-table-act">x</td>"#),
+        "{html}"
+    );
+}
+
+#[test]
+fn a_menu_takes_the_trigger_and_items_the_app_draws() {
+    let html = Menu::new(Id::new("who"), Label("Account"))
+        .trigger("me", html! { b { "AL" } })
+        .content(html! { a class="cn-menu-item" href="/out" { "Out" } })
+        .render()
+        .into_string();
+    assert!(
+        html.contains(r#"popovertarget="who" aria-haspopup="menu" aria-expanded="false" aria-label="Account" class="me"><b>AL</b></button>"#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"<a class="cn-menu-item" href="/out">Out</a></div>"#),
+        "{html}"
+    );
+}
+
+#[test]
+fn a_save_bar_can_show_what_the_server_says_through_signals() {
+    let html = SaveBar::new(&["a"])
+        .save_label("Save limits")
+        .busy_signal("_busy")
+        .error_signal("_error")
+        .render()
+        .into_string();
+    assert!(html.contains(r#"data-show="$_error""#), "{html}");
+    assert!(html.contains(r#"data-text="$_error""#), "{html}");
+    assert!(
+        html.contains(r#"data-indicator="_busy" data-attr:disabled="$_busy""#),
+        "{html}"
+    );
+    assert!(
+        html.contains("; $_error = &#39;&#39;") || html.contains("; $_error = ''"),
+        "{html}"
+    );
+    assert!(html.contains("<span>Save limits</span>"), "{html}");
+}
+
+#[test]
+fn an_avatar_picture_lies_over_the_initials_and_a_meter_speaks_the_apps_words() {
+    let avatar = Avatar::new(Label("Ada"), "A")
+        .still()
+        .picture("/a.png")
+        .render()
+        .into_string();
+    assert!(avatar.contains(r#">A<img src="/a.png" alt="""#), "{avatar}");
+
+    let meter = Meter::new(Label("Memory"), 100.0)
+        .danger_at(100.0)
+        .text("4 GB of 4 GB")
+        .words("Almost at the limit", "Limit reached")
+        .render()
+        .into_string();
+    assert!(meter.contains("4 GB of 4 GB, Limit reached"), "{meter}");
+}
+
+#[test]
+fn steps_and_toasts_can_follow_the_page() {
+    let steps = Steps::new(Label("Setup"))
+        .step("One")
+        .now_signal("step")
+        .render()
+        .into_string();
+    assert!(
+        steps.contains("data-attr:aria-current=\"$step == 1 ?"),
+        "{steps}"
+    );
+    let region = ToastRegion::new().id("toasts").render().into_string();
+    assert!(region.contains(r#"id="toasts""#), "{region}");
+}
+
+#[test]
+fn a_command_result_shows_what_matched_and_takes_the_apps_mark() {
+    let menu = Id::new("search");
+    let html = CommandResults::new(menu)
+        .highlight("PI")
+        .item(CommandItem::link("<api>", "/a").mark(html! { i {} }))
+        .render()
+        .into_string();
+    assert!(html.contains("<i></i>"), "{html}");
+    assert!(html.contains("&lt;a<b>pi</b>&gt;"), "{html}");
+}
+
+#[test]
+fn a_button_keeps_trailing_markup_after_its_label() {
+    let html = Button::new("Manage")
+        .trailing(html! { span { " keys" } })
+        .render()
+        .into_string();
+    assert!(
+        html.ends_with("<span>Manage</span><span> keys</span></button>"),
+        "{html}"
+    );
+}
+
+#[test]
+fn a_shell_keeps_the_apps_ids_and_its_own_drawings_in_the_sidebar() {
+    let mut row = chadcn::Attrs::default();
+    row.set("data-drop", "f1");
+    let nav = Sidebar::new(Label("Main"))
+        .lead(html! { p { "lead" } })
+        .group(
+            NavGroup::new().folder(
+                NavFolder::new(Id::new("f"), "Apps")
+                    .actions(html! { button {} })
+                    .row(row)
+                    .item(NavItem::new("web", "/web").mark(html! { i {} })),
+            ),
+        );
+    let html = AppShell::new(Id::new("s"), nav.render())
+        .ids("side", "main")
+        .menu_at_end()
+        .top(html! { "TOP" })
+        .below(html! { footer {} })
+        .render()
+        .into_string();
+    assert!(
+        html.contains(r##"href="#main""##) && html.contains(r#"id="side" popover="auto""#),
+        "{html}"
+    );
+    assert!(
+        html.find("TOP") < html.find(r#"aria-label="Open menu""#),
+        "{html}"
+    );
+    assert!(
+        html.contains(r#"class="cn-nav-acted" data-drop="f1""#),
+        "{html}"
+    );
+    assert!(
+        html.contains("<i></i>") && html.ends_with("<footer></footer></div>"),
+        "{html}"
+    );
+}
+
+#[test]
+fn a_folder_listed_once_never_draws_a_link_twice() {
+    let folder = |open| {
+        NavFolder::new(Id::new("f"), "Data")
+            .listed_once()
+            .open(open)
+            .item(NavItem::new("db", "/db").stays())
+            .item(NavItem::new("api", "/api"))
+            .render()
+            .into_string()
+    };
+    for html in [folder(false), folder(true)] {
+        assert_eq!(html.matches("href=\"/db\"").count(), 1, "{html}");
+        assert_eq!(html.matches("href=\"/api\"").count(), 1, "{html}");
+    }
+}

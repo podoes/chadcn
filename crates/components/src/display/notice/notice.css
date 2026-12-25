@@ -17,6 +17,9 @@
 .cn-notice-success > .cn-icon { color: var(--cn-success); }
 .cn-notice-warning { border-color: var(--cn-warning); }
 .cn-notice-warning > .cn-icon { color: var(--cn-warning-text); }
+.cn-notice-info { border-color: var(--cn-line-strong); }
+.cn-notice-info > .cn-icon { color: var(--cn-ink-muted); }
+.cn-notice-text > b:first-child:not(:last-child) { font-weight: 600; }
 .cn-notice-danger { border-color: var(--cn-danger); }
 .cn-notice-danger > .cn-icon { color: var(--cn-danger-text); }
 .cn-notice-floating { display: inline-flex; max-width: 100%; box-shadow: var(--cn-shadow-float); }

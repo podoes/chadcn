@@ -44,7 +44,7 @@
 //! ```
 
 use chadcn::{Attributes, Attrs, Id, Label, Tag};
-use maud::Render;
+use maud::{Markup, Render};
 
 use super::button::{IconButton, Variant};
 use super::empty_state::EmptyState;
@@ -58,6 +58,7 @@ pub struct CommandItem<'a> {
     href: Option<&'a str>,
     detail: Option<&'a str>,
     icon: Option<Icon>,
+    mark: Option<Markup>,
     attrs: Attrs,
 }
 
@@ -77,8 +78,15 @@ impl<'a> CommandItem<'a> {
             href: None,
             detail: None,
             icon: None,
+            mark: None,
             attrs: Attrs::default(),
         }
+    }
+
+    /// The app's own drawing in place of an [`Icon`].
+    pub fn mark(mut self, mark: Markup) -> Self {
+        self.mark = Some(mark);
+        self
     }
 
     /// A second line, such as the kind and where it is.
@@ -93,7 +101,7 @@ impl<'a> CommandItem<'a> {
         self
     }
 
-    fn write(&self, out: &mut String, menu: &str, at: usize) {
+    fn write(&self, out: &mut String, menu: &str, at: usize, typed: &str) {
         let id = format_args!("{menu}-option-{at}");
         let selected = if at == 0 { "true" } else { "false" };
         let classes = ["cn-command-item"];
@@ -116,11 +124,13 @@ impl<'a> CommandItem<'a> {
                 .finish(&classes, &self.attrs);
             "</button>"
         };
-        if let Some(icon) = self.icon {
+        if let Some(mark) = &self.mark {
+            mark.render_to(out);
+        } else if let Some(icon) = self.icon {
             icon.render_to(out);
         }
         out.push_str("<span class=\"cn-command-words\"><span class=\"cn-command-name\">");
-        self.text.render_to(out);
+        write_matched(out, self.text, typed);
         out.push_str("</span>");
         if let Some(detail) = self.detail {
             out.push_str("<span class=\"cn-command-detail\">");
@@ -130,6 +140,23 @@ impl<'a> CommandItem<'a> {
         out.push_str("</span><kbd class=\"cn-command-key cn-command-enter\" aria-hidden=\"true\">Enter</kbd>");
         out.push_str(element);
     }
+}
+
+/// `text` with the first part that matches `typed` in bold.
+fn write_matched(out: &mut String, text: &str, typed: &str) {
+    // ASCII folding keeps every byte where it was, so the range cuts `text` too.
+    let at = (!typed.is_empty())
+        .then(|| text.to_ascii_lowercase().find(&typed.to_ascii_lowercase()))
+        .flatten();
+    let Some(at) = at else {
+        return text.render_to(out);
+    };
+    let end = at + typed.len();
+    text[..at].render_to(out);
+    out.push_str("<b>");
+    text[at..end].render_to(out);
+    out.push_str("</b>");
+    text[end..].render_to(out);
 }
 
 #[derive(Debug, Clone)]
@@ -145,6 +172,7 @@ pub struct CommandResults<'a> {
     menu: Id<'a>,
     entries: Vec<Entry<'a>>,
     empty: &'a str,
+    typed: &'a str,
     attrs: Attrs,
 }
 
@@ -155,6 +183,7 @@ impl<'a> CommandResults<'a> {
             menu,
             entries: Vec::new(),
             empty: "No results",
+            typed: "",
             attrs: Attrs::default(),
         }
     }
@@ -168,6 +197,12 @@ impl<'a> CommandResults<'a> {
     /// Adds a result.
     pub fn item(mut self, item: CommandItem<'a>) -> Self {
         self.entries.push(Entry::Item(Box::new(item)));
+        self
+    }
+
+    /// What was typed: the part of each name that matches it is bold.
+    pub fn highlight(mut self, typed: &'a str) -> Self {
+        self.typed = typed;
         self
     }
 
@@ -218,7 +253,7 @@ impl Render for CommandResults<'_> {
                     groups += 1;
                 }
                 Entry::Item(item) => {
-                    item.write(out, menu, count);
+                    item.write(out, menu, count, self.typed);
                     count += 1;
                 }
             }
@@ -247,6 +282,10 @@ pub struct CommandMenu<'a> {
     label: Label<'a>,
     action: Option<&'a str>,
     value: Option<&'a str>,
+    input_label: Option<&'a str>,
+    placeholder: Option<&'a str>,
+    close_label: &'a str,
+    window_label: Option<&'a str>,
     results: CommandResults<'a>,
     attrs: Attrs,
 }
@@ -259,6 +298,10 @@ impl<'a> CommandMenu<'a> {
             label,
             action: None,
             value: None,
+            input_label: None,
+            placeholder: None,
+            close_label: "Close",
+            window_label: None,
             results: CommandResults::new(id),
             attrs: Attrs::default(),
         }
@@ -281,6 +324,30 @@ impl<'a> CommandMenu<'a> {
     /// The page that searches without script, sent `q`.
     pub fn action(mut self, href: &'a str) -> Self {
         self.action = Some(href);
+        self
+    }
+
+    /// The input's accessible name, when it says more than the button.
+    pub fn input_label(mut self, label: &'a str) -> Self {
+        self.input_label = Some(label);
+        self
+    }
+
+    /// The input's placeholder, the label otherwise.
+    pub fn placeholder(mut self, placeholder: &'a str) -> Self {
+        self.placeholder = Some(placeholder);
+        self
+    }
+
+    /// The window's accessible name, the button's label otherwise.
+    pub fn window_label(mut self, label: &'a str) -> Self {
+        self.window_label = Some(label);
+        self
+    }
+
+    /// The name of the button that closes the window, "Close" otherwise.
+    pub fn close_label(mut self, label: &'a str) -> Self {
+        self.close_label = label;
         self
     }
 
@@ -318,7 +385,7 @@ impl Render for CommandMenu<'_> {
             .attr("data-ui", "command-window")
             .attr("id", id)
             .attr("closedby", "any")
-            .attr("aria-label", self.label.0)
+            .attr("aria-label", self.window_label.unwrap_or(self.label.0))
             .finish(&["cn-command"], &Attrs::default());
         Tag::open(out, "form")
             .attr("role", "search")
@@ -329,7 +396,7 @@ impl Render for CommandMenu<'_> {
             .attr("type", "text")
             .attr("name", "q")
             .attr("role", "combobox")
-            .attr("aria-label", self.label.0)
+            .attr("aria-label", self.input_label.unwrap_or(self.label.0))
             .attr("aria-expanded", "true")
             .attr("aria-controls", format_args!("{id}-list"))
             .attr("aria-autocomplete", "list")
@@ -337,10 +404,10 @@ impl Render for CommandMenu<'_> {
             .attr("spellcheck", "false")
             .attr("enterkeyhint", "go")
             .maybe("value", self.value)
-            .attr("placeholder", self.label.0)
+            .attr("placeholder", self.placeholder.unwrap_or(self.label.0))
             .flag("autofocus", true)
             .finish(&["cn-command-input"], &self.attrs);
-        IconButton::new(Label("Close"), icon::X)
+        IconButton::new(Label(self.close_label), icon::X)
             .variant(Variant::Ghost)
             .closes(self.id)
             .render_to(out);

@@ -38,6 +38,7 @@ pub struct Avatar<'a> {
     label: Label<'a>,
     initials: &'a str,
     still: bool,
+    picture: Option<&'a str>,
     attrs: Attrs,
 }
 
@@ -48,6 +49,7 @@ impl<'a> Avatar<'a> {
             label,
             initials,
             still: false,
+            picture: None,
             attrs: Attrs::default(),
         }
     }
@@ -55,6 +57,12 @@ impl<'a> Avatar<'a> {
     /// A picture of the account that cannot be pressed.
     pub fn still(mut self) -> Self {
         self.still = true;
+        self
+    }
+
+    /// A picture over the initials, which show while it loads or when it cannot.
+    pub fn picture(mut self, src: &'a str) -> Self {
+        self.picture = Some(src);
         self
     }
 }
@@ -80,6 +88,15 @@ impl Render for Avatar<'_> {
             .nth(2)
             .map_or(self.initials.len(), |(at, _)| at);
         self.initials[..end].render_to(out);
+        if let Some(src) = self.picture {
+            Tag::open(out, "img")
+                .attr("src", src)
+                .attr("alt", "")
+                .attr("width", 64)
+                .attr("height", 64)
+                .attr("decoding", "async")
+                .finish(&["cn-avatar-pic"], &Attrs::default());
+        }
         out.push_str("</");
         out.push_str(element);
         out.push('>');

@@ -144,8 +144,10 @@ impl Render for Dialog<'_> {
     }
 }
 
-/// The question `dialog.js` asks before Escape or a click outside throws input away.
-fn discard_question(id: &str) -> Markup {
+/// The question `dialog.js` asks before Escape or a click outside throws input away, for a
+/// `<dialog class="cn-dialog">` the app writes itself: put it inside, as a direct child.
+#[must_use]
+pub fn discard_question(id: &str) -> Markup {
     let title_id = format!("{id}-discard");
     html! {
         dialog class="cn-dialog cn-dialog-small" data-cn-discard closedby="closerequest"

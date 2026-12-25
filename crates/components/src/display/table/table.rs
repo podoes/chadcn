@@ -77,6 +77,9 @@ pub struct Table<'a> {
     columns: Vec<Column<'a>>,
     cells: Vec<Markup>,
     empty: Markup,
+    row_headers: bool,
+    stacked: bool,
+    id: Option<&'a str>,
     attrs: Attrs,
 }
 
@@ -88,6 +91,9 @@ impl<'a> Table<'a> {
             columns: Vec::new(),
             cells: Vec::new(),
             empty: Markup::default(),
+            row_headers: false,
+            stacked: false,
+            id: None,
             attrs: Attrs::default(),
         }
     }
@@ -116,6 +122,25 @@ impl<'a> Table<'a> {
         self
     }
 
+    /// The first cell of each row names the row: a `<th scope="row">`.
+    pub fn row_headers(mut self) -> Self {
+        self.row_headers = true;
+        self
+    }
+
+    /// On a narrow screen each row is a block of labelled values, with no sideways scroll.
+    /// A column titled `""` holds the row's actions and gets no label.
+    pub fn stacked(mut self) -> Self {
+        self.stacked = true;
+        self
+    }
+
+    /// The id of the root, for links and patches.
+    pub fn id(mut self, id: &'a str) -> Self {
+        self.id = Some(id);
+        self
+    }
+
     /// What to show in place of the table while it has no rows.
     pub fn empty(mut self, empty: Markup) -> Self {
         self.empty = empty;
@@ -134,10 +159,17 @@ impl Render for Table<'_> {
         let empty = self.cells.is_empty() && !self.empty.0.is_empty();
         Tag::open(out, "div")
             .attr("data-ui", "table")
+            .maybe("id", self.id)
             .maybe("role", (!empty).then_some("region"))
             .maybe("aria-label", (!empty).then_some(self.label.0))
             .maybe("tabindex", (!empty).then_some("0"))
-            .finish(&["cn-table"], &self.attrs);
+            .finish(
+                &[
+                    "cn-table",
+                    if self.stacked { "cn-table-stacked" } else { "" },
+                ],
+                &self.attrs,
+            );
         if empty {
             self.empty.render_to(out);
         } else {
@@ -155,8 +187,14 @@ impl Render for Table<'_> {
                     tbody {
                         @for row in self.cells.chunks(self.columns.len().max(1)) {
                             tr {
-                                @for (column, cell) in self.columns.iter().zip(row) {
-                                    td class=[align(column)] { (cell) }
+                                @for (at, (column, cell)) in self.columns.iter().zip(row).enumerate() {
+                                    @if at == 0 && self.row_headers {
+                                        th scope="row" class=[align(column)] { (cell) }
+                                    } @else if column.title.is_empty() {
+                                        td class="cn-table-act" { (cell) }
+                                    } @else {
+                                        td class=[align(column)] data-label=[self.stacked.then_some(column.title)] { (cell) }
+                                    }
                                 }
                             }
                         }

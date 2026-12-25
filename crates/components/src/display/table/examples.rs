@@ -1,15 +1,21 @@
 //! The states of `table` in the gallery, by name.
 
-use chadcn::Label;
+use chadcn::{Id, Label};
 use chadcn_components::badge::{Badge, Tone};
 use chadcn_components::card::Card;
 use chadcn_components::empty_state::EmptyState;
+use chadcn_components::icon;
+use chadcn_components::menu::{Item, Menu};
 use chadcn_components::table::{Column, Table};
 use maud::{Markup, Render, html};
 
 use crate::states::{Example, column};
 
-pub(crate) const STATES: &[Example] = &[("default", table), ("empty", table_empty)];
+pub(crate) const STATES: &[Example] = &[
+    ("default", table),
+    ("empty", table_empty),
+    ("rows", table_rows),
+];
 
 fn deployments() -> Table<'static> {
     Table::new(Label("Deployments"))
@@ -43,6 +49,33 @@ fn table_empty() -> Markup {
             .empty(EmptyState::new("No deployments yet")
                 .description("Push to the connected branch and it shows up here.")
                 .render())
+            .render()))
+    })
+}
+
+// A row named by its first cell, with its actions; on a phone each row is a block.
+fn table_rows() -> Markup {
+    let menu = Menu::new(Id::new("row-actions"), Label("Actions for web"))
+        .icon_only(icon::ELLIPSIS)
+        .align_end()
+        .item(Item::button("Restart"));
+    column(&html! {
+        (Card::new().flush().body(Table::new(Label("Applications"))
+            .column("Name")
+            .column("Status")
+            .column("")
+            .row_headers()
+            .stacked()
+            .row([
+                html! { "web" },
+                Badge::new("Running").tone(Tone::Success).render(),
+                menu.render(),
+            ])
+            .row([
+                html! { "averyveryveryveryveryveryveryveryveryverylongappname" },
+                Badge::new("Failed").tone(Tone::Danger).render(),
+                html! {},
+            ])
             .render()))
     })
 }

@@ -41,6 +41,8 @@ use maud::{Markup, Render};
 pub struct PageHead<'a> {
     title: &'a str,
     description: Option<&'a str>,
+    eyebrow: Markup,
+    lede: Markup,
     actions: Markup,
     tabs: Markup,
     attrs: Attrs,
@@ -52,6 +54,8 @@ impl<'a> PageHead<'a> {
         Self {
             title,
             description: None,
+            eyebrow: Markup::default(),
+            lede: Markup::default(),
             actions: Markup::default(),
             tabs: Markup::default(),
             attrs: Attrs::default(),
@@ -61,6 +65,18 @@ impl<'a> PageHead<'a> {
     /// A sentence under the title.
     pub fn description(mut self, description: &'a str) -> Self {
         self.description = Some(description);
+        self
+    }
+
+    /// The small line above the title: what the page belongs to.
+    pub fn eyebrow(mut self, eyebrow: Markup) -> Self {
+        self.eyebrow = eyebrow;
+        self
+    }
+
+    /// The sentence about the page when it holds markup, such as a link.
+    pub fn lede(mut self, lede: Markup) -> Self {
+        self.lede = lede;
         self
     }
 
@@ -88,14 +104,23 @@ impl Render for PageHead<'_> {
         Tag::open(out, "header")
             .attr("data-ui", "page-head")
             .finish(&["cn-page-head"], &self.attrs);
-        out.push_str(
-            "<div class=\"cn-page-row\"><div class=\"cn-page-name\"><h1 class=\"cn-page-title\">",
-        );
+        out.push_str("<div class=\"cn-page-row\"><div class=\"cn-page-name\">");
+        if !self.eyebrow.0.is_empty() {
+            out.push_str("<p class=\"cn-page-eyebrow\">");
+            self.eyebrow.render_to(out);
+            out.push_str("</p>");
+        }
+        out.push_str("<h1 class=\"cn-page-title\">");
         self.title.render_to(out);
         out.push_str("</h1>");
         if let Some(description) = self.description {
             out.push_str("<p class=\"cn-page-text\">");
             description.render_to(out);
+            out.push_str("</p>");
+        }
+        if !self.lede.0.is_empty() {
+            out.push_str("<p class=\"cn-page-text\">");
+            self.lede.render_to(out);
             out.push_str("</p>");
         }
         out.push_str("</div>");
