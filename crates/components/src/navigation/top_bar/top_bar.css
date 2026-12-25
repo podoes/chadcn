@@ -1,0 +1,4 @@
+.cn-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-3); min-width: 0; font-family: var(--cn-font-sans); }
+.cn-top-start { display: flex; flex: 1 1 180px; align-items: center; gap: var(--cn-space-2); min-width: 0; }
+.cn-top-start > * { max-width: 420px; }
+.cn-top-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--cn-space-2); margin-left: auto; }

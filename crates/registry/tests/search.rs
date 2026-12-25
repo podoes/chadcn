@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 45] = [
+const NEEDS: [(&str, &str); 60] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -48,6 +48,21 @@ const NEEDS: [(&str, &str); 45] = [
     ("toggle between a list view and a canvas view", "choice"),
     ("pick a date", "date_picker"),
     ("choose the day of a backup to restore", "date_picker"),
+    ("page layout with a sidebar", "app_shell"),
+    ("drawer navigation on a phone", "app_shell"),
+    ("main navigation links of the app", "sidebar"),
+    ("folders that open and close in the navigation", "sidebar"),
+    ("header bar with search and notifications", "top_bar"),
+    ("account button at the top of every page", "top_bar"),
+    ("show where this page sits", "breadcrumb"),
+    ("way back up to the parent page", "breadcrumb"),
+    ("title of a page with its actions", "page_head"),
+    ("page heading with tabs", "page_head"),
+    ("page numbers under a long list", "pagination"),
+    ("next and previous page", "pagination"),
+    ("ctrl k window", "command_menu"),
+    ("jump anywhere with the keyboard", "command_menu"),
+    ("command palette", "command_menu"),
 ];
 
 #[test]

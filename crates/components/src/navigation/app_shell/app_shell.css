@@ -1,0 +1,49 @@
+.cn-shell { container-type: inline-size; width: 100%; min-width: 0; font-family: var(--cn-font-sans); }
+.cn-shell-skip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cn-shell-skip:focus { z-index: 1; width: auto; height: auto; margin: var(--cn-space-2); padding: var(--cn-space-2) var(--cn-space-3); clip-path: none; border-radius: var(--cn-radius-sm); background: var(--cn-action); color: var(--cn-on-action); }
+.cn-shell-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr); align-items: start; min-height: 100dvh; }
+/* Wide: the popover is an ordinary column. Narrow: it is a popover again. */
+.cn-shell-side {
+  position: sticky;
+  inset: auto;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: calc(100dvh - 28px);
+  margin: 14px 0 14px 14px;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--cn-line);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-edge);
+}
+.cn-shell .cn-shell-open, .cn-shell .cn-shell-close { display: none; flex: none; }
+.cn-shell-main { min-width: 0; }
+.cn-shell-top { display: flex; align-items: center; gap: var(--cn-space-3); padding: 14px var(--cn-space-5) 0; }
+.cn-shell-top > [data-ui="top-bar"] { flex: 1; min-width: 0; }
+.cn-shell-content { min-width: 0; padding: var(--cn-space-5); overflow-wrap: anywhere; }
+.cn-shell-content:focus { outline: none; }
+@container (max-width: 575px) {
+  .cn-shell-grid { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .cn-shell-side:not(:popover-open) { display: none; }
+  .cn-shell-side:popover-open {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(300px, calc(100vw - 48px));
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-width: 0 1px 0 0;
+    border-radius: 0 var(--cn-radius-lg) var(--cn-radius-lg) 0;
+    box-shadow: var(--cn-shadow-float);
+  }
+  .cn-shell-side::backdrop { background: var(--cn-overlay); }
+  .cn-shell .cn-shell-open { display: inline-flex; }
+  .cn-shell .cn-shell-close { display: inline-flex; align-self: flex-end; margin: var(--cn-space-2) var(--cn-space-2) 0 0; }
+  .cn-shell-top { padding: var(--cn-space-3) var(--cn-space-4) 0; }
+  .cn-shell-content { padding: var(--cn-space-4); }
+}
+@media (forced-colors: active) { .cn-shell-side { border: 1px solid CanvasText; } }
