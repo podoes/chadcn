@@ -169,8 +169,9 @@ impl Render for SaveBar<'_> {
                 .attr("style", "display: none")
                 .finish(&["cn-error"], &Attrs::default()),
             None => line
+                .flag("data-cn-said", true)
                 .flag("hidden", self.error.is_none())
-                .finish(&["cn-error", "cn-save-said"], &Attrs::default()),
+                .finish(&["cn-error"], &Attrs::default()),
         }
         icon::CIRCLE_ALERT.render_to(out);
         match self.error_signal {

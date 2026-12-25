@@ -11,7 +11,7 @@
 .cn-badge-plain { padding: 1px 9px; border-radius: var(--cn-radius-xs); background: var(--cn-hover); color: var(--cn-ink); font-size: var(--cn-text-sm); }
 .cn-badge-plain::before { display: none; }
 .cn-badge-plain:is(.cn-badge-success, .cn-badge-warning, .cn-badge-danger, .cn-badge-action) { background: color-mix(in oklab, currentColor 14%, transparent); }
-.cn-badge-plain.cn-badge-success { color: var(--cn-success); }
+.cn-badge-plain.cn-badge-success { color: color-mix(in oklab, var(--cn-success) 70%, var(--cn-ink-strong)); }
 .cn-badge-plain.cn-badge-warning { color: var(--cn-warning-text); }
 .cn-badge-plain.cn-badge-danger { color: var(--cn-danger-text); }
 .cn-badge-plain.cn-badge-action { color: var(--cn-action-text); }

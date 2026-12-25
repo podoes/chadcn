@@ -1,8 +1,8 @@
 //! A status word with a small mark. Every tone has its own shape as well as its colour.
 //!
 //! ## Use when
-//! - Showing the status of something, such as a deploy or a server: running, deploying,
-//!   failed, stopped.
+//! - Marking something with its status, such as a failed deploy or server: running,
+//!   deploying, failed, stopped.
 //!
 //! ## Use instead
 //! - Something that can be pressed: use [`Button`](super::button::Button).

@@ -13,7 +13,7 @@
   };
   const error = (bar, message) => {
     // A line a signal fills is Datastar's.
-    const line = bar.querySelector(".cn-save-said");
+    const line = bar.querySelector("[data-cn-said]");
     if (!line) return;
     line.lastElementChild.textContent = message ?? "";
     line.hidden = !message;

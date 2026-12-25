@@ -1,8 +1,9 @@
 //! The states of `app_shell` in the gallery, by name.
 
-use chadcn::{Id, Label};
+use chadcn::{Attributes, Id, Label};
 use chadcn_components::app_shell::AppShell;
 use chadcn_components::command_menu::{CommandItem, CommandMenu, CommandResults};
+use chadcn_components::icon;
 use chadcn_components::page_head::PageHead;
 use chadcn_components::sidebar::{NavFolder, NavGroup, NavItem, Sidebar};
 use chadcn_components::top_bar::TopBar;
@@ -10,7 +11,7 @@ use maud::{Markup, Render, html};
 
 use crate::states::Example;
 
-pub(crate) const STATES: &[Example] = &[("default", default), ("open", open)];
+pub(crate) const STATES: &[Example] = &[("default", default), ("open", open), ("rail", rail)];
 
 fn shell(id: Id<'static>, folder: Id<'static>, bar: Markup) -> Markup {
     let nav = Sidebar::new(Label("Main"))
@@ -60,4 +61,28 @@ fn open() -> Markup {
         Id::new("shell-open-apps"),
         bar.render(),
     )
+}
+
+// Folded to icons; the names are still read out.
+fn rail() -> Markup {
+    let nav = Sidebar::new(Label("Rail"))
+        .header(html! { "p" })
+        .group(
+            NavGroup::new()
+                .item(
+                    NavItem::new("Projects", "#projects")
+                        .icon(icon::INBOX)
+                        .current(),
+                )
+                .item(NavItem::new("Servers", "#servers").icon(icon::UPLOAD)),
+        )
+        .group(NavGroup::new().folder(
+            NavFolder::new(Id::new("shell-rail-apps"), "Apps").item(NavItem::new("web", "#web")),
+        ));
+    let bar = TopBar::new().end(html! { "Account" });
+    AppShell::new(Id::new("shell-rail"), nav.render())
+        .top(bar.render())
+        .content(html! { (PageHead::new("Projects")) })
+        .class("cn-shell-rail")
+        .render()
 }

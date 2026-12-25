@@ -14,6 +14,7 @@ pub(crate) const STATES: &[Example] = &[
     ("default", default),
     ("folders-closed", folders_closed),
     ("long", long),
+    ("busy-row", busy_row),
     ("focus", focus),
 ];
 
@@ -113,5 +114,33 @@ fn focus() -> Markup {
             .group(NavGroup::new()
                 .item(NavItem::new("Projects", "#projects").current())
                 .item(NavItem::new("Servers", "#servers").flag("data-gallery-focus"))))
+    })
+}
+
+// Links an app gives ids: listed once, open or closed, each row with its menu.
+fn busy_row() -> Markup {
+    let folder = |id: &'static str, menu: &'static str, name, open| {
+        NavFolder::new(Id::new(id), name)
+            .listed_once()
+            .open(open)
+            .item(
+                NavItem::new("api", "#api")
+                    .stays()
+                    .badge(Badge::new("Deploying").tone(Tone::Warning).busy().render())
+                    .actions(
+                        Menu::new(Id::new(menu), Label("Actions for api"))
+                            .icon_only(icon::ELLIPSIS)
+                            .align_end()
+                            .item(Item::button("Restart"))
+                            .render(),
+                    ),
+            )
+            .item(NavItem::new("web", "#web"))
+    };
+    column(&html! {
+        (Sidebar::new(Label("Busy rows"))
+            .group(NavGroup::new()
+                .folder(folder("busy-open", "busy-open-menu", "Apps", true))
+                .folder(folder("busy-shut", "busy-shut-menu", "Jobs", false))))
     })
 }
