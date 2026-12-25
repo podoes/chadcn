@@ -125,6 +125,24 @@ fn a_password_field_has_no_value_and_a_named_reveal_button() {
 }
 
 #[test]
+fn a_select_groups_options_and_greys_out_the_ones_that_cannot_be_picked() {
+    let select = SelectField::new(Label("Server"), "server")
+        .option("auto", "Auto")
+        .group("Yours")
+        .option("1", "one")
+        .disabled_option("2", "two (offline)")
+        .group("Lent")
+        .option("3", "three")
+        .render()
+        .into_string();
+    let want = "<option value=\"auto\">Auto</option>\
+         <optgroup label=\"Yours\"><option value=\"1\">one</option>\
+         <option value=\"2\" disabled>two (offline)</option></optgroup>\
+         <optgroup label=\"Lent\"><option value=\"3\">three</option></optgroup></select>";
+    assert!(select.contains(want), "{select}");
+}
+
+#[test]
 fn a_textarea_keeps_a_leading_newline_and_select_marks_the_choice() {
     let area = text(&TextArea::new(Label("Key"), "key").value("\nabc"));
     assert!(area.contains(">\n\nabc</textarea>"), "{area}");

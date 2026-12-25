@@ -212,6 +212,12 @@ pub enum InputKind {
     Search,
     /// A phone number.
     Tel,
+    /// A day.
+    Date,
+    /// A time of day.
+    Time,
+    /// A day and a time, without a time zone: say which one in the label.
+    DateTime,
 }
 
 impl InputKind {
@@ -223,6 +229,9 @@ impl InputKind {
             Self::Number => "number",
             Self::Search => "search",
             Self::Tel => "tel",
+            Self::Date => "date",
+            Self::Time => "time",
+            Self::DateTime => "datetime-local",
         }
     }
 }
@@ -436,12 +445,23 @@ impl Render for TextArea<'_> {
     }
 }
 
+/// What a select lists, in order.
+#[derive(Debug, Clone, Copy)]
+enum Entry<'a> {
+    Option {
+        value: &'a str,
+        text: &'a str,
+        disabled: bool,
+    },
+    Group(&'a str),
+}
+
 /// A native `<select>`. Attributes go on the `<select>`.
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct SelectField<'a> {
     frame: Frame<'a>,
-    options: Vec<(&'a str, &'a str)>,
+    entries: Vec<Entry<'a>>,
     selected: Option<&'a str>,
     attrs: Attrs,
 }
@@ -451,7 +471,7 @@ impl<'a> SelectField<'a> {
     pub fn new(label: Label<'a>, name: &'a str) -> Self {
         Self {
             frame: Frame::new(label, name),
-            options: Vec::new(),
+            entries: Vec::new(),
             selected: None,
             attrs: Attrs::default(),
         }
@@ -459,7 +479,27 @@ impl<'a> SelectField<'a> {
 
     /// Adds an option that submits `value` and reads `text`.
     pub fn option(mut self, value: &'a str, text: &'a str) -> Self {
-        self.options.push((value, text));
+        self.entries.push(Entry::Option {
+            value,
+            text,
+            disabled: false,
+        });
+        self
+    }
+
+    /// Adds an option that is listed but cannot be picked. Say why in `text`.
+    pub fn disabled_option(mut self, value: &'a str, text: &'a str) -> Self {
+        self.entries.push(Entry::Option {
+            value,
+            text,
+            disabled: true,
+        });
+        self
+    }
+
+    /// Starts a named group: the options after it belong to it, until the next group.
+    pub fn group(mut self, name: &'a str) -> Self {
+        self.entries.push(Entry::Group(name));
         self
     }
 
@@ -491,13 +531,35 @@ impl Render for SelectField<'_> {
                 .flag("required", frame.required)
                 .flag("disabled", frame.disabled)
                 .finish(&["cn-input"], &self.attrs);
-            for (value, text) in &self.options {
-                Tag::open(out, "option")
-                    .attr("value", value)
-                    .flag("selected", self.selected == Some(*value))
-                    .finish(&[], &Attrs::default());
-                text.render_to(out);
-                out.push_str("</option>");
+            let mut grouped = false;
+            for entry in &self.entries {
+                match *entry {
+                    Entry::Group(name) => {
+                        if grouped {
+                            out.push_str("</optgroup>");
+                        }
+                        grouped = true;
+                        Tag::open(out, "optgroup")
+                            .attr("label", name)
+                            .finish(&[], &Attrs::default());
+                    }
+                    Entry::Option {
+                        value,
+                        text,
+                        disabled,
+                    } => {
+                        Tag::open(out, "option")
+                            .attr("value", value)
+                            .flag("selected", self.selected == Some(value))
+                            .flag("disabled", disabled)
+                            .finish(&[], &Attrs::default());
+                        text.render_to(out);
+                        out.push_str("</option>");
+                    }
+                }
+            }
+            if grouped {
+                out.push_str("</optgroup>");
             }
             out.push_str("</select>");
             icon::CHEVRON_DOWN.render_to(out);
