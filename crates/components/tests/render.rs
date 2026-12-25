@@ -202,8 +202,10 @@ fn a_radio_card_holds_a_tag_and_lines_and_can_be_unavailable_alone() {
                     .autofocus(true),
             )
             .item(RadioCard::new("f16", "F16", "Too large.").disabled(true))
-            .stacked(),
+            .stacked()
+            .hide_label(),
     );
+    assert!(html.contains("<legend class=\"cn-sr\">Recipe"), "{html}");
     assert!(html.contains("cn-cards cn-cards-stacked"), "{html}");
     assert!(html.contains("value=\"q4\" autofocus"), "{html}");
     assert!(html.contains("value=\"f16\" disabled"), "{html}");

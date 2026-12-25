@@ -436,6 +436,7 @@ pub struct RadioCards<'a> {
     cards: Vec<RadioCard<'a>>,
     selected: Option<&'a str>,
     stacked: bool,
+    hide_label: bool,
     attrs: Attrs,
 }
 
@@ -447,6 +448,7 @@ impl<'a> RadioCards<'a> {
             cards: Vec::new(),
             selected: None,
             stacked: false,
+            hide_label: false,
             attrs: Attrs::default(),
         }
     }
@@ -459,6 +461,12 @@ impl<'a> RadioCards<'a> {
     /// Adds an option with a tag, more content or a state of its own.
     pub fn item(mut self, card: RadioCard<'a>) -> Self {
         self.cards.push(card);
+        self
+    }
+
+    /// The label is read but not shown, when what is around says what is chosen.
+    pub fn hide_label(mut self) -> Self {
+        self.hide_label = true;
         self
     }
 
@@ -513,7 +521,11 @@ impl Render for RadioCards<'_> {
             .maybe("aria-describedby", frame.described_by())
             .flag("disabled", frame.disabled)
             .finish(&["cn-field", "cn-fieldset"], &Attrs::default());
-        out.push_str("<legend class=\"cn-label\">");
+        out.push_str(if self.hide_label {
+            "<legend class=\"cn-sr\">"
+        } else {
+            "<legend class=\"cn-label\">"
+        });
         frame.label.0.render_to(out);
         out.push_str(if self.stacked {
             "</legend><div class=\"cn-cards cn-cards-stacked\">"
