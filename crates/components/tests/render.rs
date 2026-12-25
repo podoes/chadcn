@@ -1053,3 +1053,20 @@ fn a_shell_keeps_the_apps_ids_and_its_own_drawings_in_the_sidebar() {
         "{html}"
     );
 }
+
+#[test]
+fn a_folder_listed_once_never_draws_a_link_twice() {
+    let folder = |open| {
+        NavFolder::new(Id::new("f"), "Data")
+            .listed_once()
+            .open(open)
+            .item(NavItem::new("db", "/db").stays())
+            .item(NavItem::new("api", "/api"))
+            .render()
+            .into_string()
+    };
+    for html in [folder(false), folder(true)] {
+        assert_eq!(html.matches("href=\"/db\"").count(), 1, "{html}");
+        assert_eq!(html.matches("href=\"/api\"").count(), 1, "{html}");
+    }
+}

@@ -232,6 +232,7 @@ pub struct NavFolder<'a> {
     actions: Markup,
     row: Attrs,
     uncounted: bool,
+    once: bool,
     attrs: Attrs,
 }
 
@@ -248,8 +249,16 @@ impl<'a> NavFolder<'a> {
             actions: Markup::default(),
             row: Attrs::default(),
             uncounted: false,
+            once: false,
             attrs: Attrs::default(),
         }
+    }
+
+    /// Never draws a link twice, for links that carry ids: what stays in sight is left out of
+    /// the list inside a closed folder. The app draws the folder again when it opens or closes.
+    pub fn listed_once(mut self) -> Self {
+        self.once = true;
+        self
     }
 
     /// Closed, it does not say how much it holds: for pages that are always the same.
@@ -339,7 +348,20 @@ impl Render for NavFolder<'_> {
         }
         icon::CHEVRON_RIGHT.render_to(out);
         out.push_str("</summary>");
-        list(out, "cn-nav-list cn-nav-sub", &self.entries);
+        if self.once && self.open {
+            kept.clear();
+        }
+        if self.once && !kept.is_empty() {
+            let rest: Vec<_> = self
+                .entries
+                .iter()
+                .filter(|entry| !matches!(entry, Entry::Item(item) if item.current || item.stays))
+                .cloned()
+                .collect();
+            list(out, "cn-nav-list cn-nav-sub", &rest);
+        } else {
+            list(out, "cn-nav-list cn-nav-sub", &self.entries);
+        }
         out.push_str("</details>");
         if !self.actions.0.is_empty() {
             out.push_str("<span class=\"cn-nav-actions cn-nav-folder-actions\">");
