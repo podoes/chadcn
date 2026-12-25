@@ -1,0 +1,4 @@
+.cn-stat { gap: var(--cn-space-1); margin: 0; }
+.cn-stat-label, .cn-stat-note { margin: 0; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 18px; overflow-wrap: anywhere; }
+.cn-stat-value { margin: 0; color: var(--cn-ink-strong); font: 600 26px / 32px var(--cn-font-display); overflow-wrap: anywhere; }
+.cn-stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--cn-space-3); }
