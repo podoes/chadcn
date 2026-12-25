@@ -285,6 +285,7 @@ pub struct CommandMenu<'a> {
     input_label: Option<&'a str>,
     placeholder: Option<&'a str>,
     close_label: &'a str,
+    window_label: Option<&'a str>,
     results: CommandResults<'a>,
     attrs: Attrs,
 }
@@ -300,6 +301,7 @@ impl<'a> CommandMenu<'a> {
             input_label: None,
             placeholder: None,
             close_label: "Close",
+            window_label: None,
             results: CommandResults::new(id),
             attrs: Attrs::default(),
         }
@@ -334,6 +336,12 @@ impl<'a> CommandMenu<'a> {
     /// The input's placeholder, the label otherwise.
     pub fn placeholder(mut self, placeholder: &'a str) -> Self {
         self.placeholder = Some(placeholder);
+        self
+    }
+
+    /// The window's accessible name, the button's label otherwise.
+    pub fn window_label(mut self, label: &'a str) -> Self {
+        self.window_label = Some(label);
         self
     }
 
@@ -377,7 +385,7 @@ impl Render for CommandMenu<'_> {
             .attr("data-ui", "command-window")
             .attr("id", id)
             .attr("closedby", "any")
-            .attr("aria-label", self.label.0)
+            .attr("aria-label", self.window_label.unwrap_or(self.label.0))
             .finish(&["cn-command"], &Attrs::default());
         Tag::open(out, "form")
             .attr("role", "search")
