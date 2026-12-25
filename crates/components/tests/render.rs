@@ -10,11 +10,14 @@ use chadcn_components::card::Card;
 use chadcn_components::chart::{AreaChart, BarChart};
 use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
 use chadcn_components::code_block::CodeBlock;
+use chadcn_components::combobox::Combobox;
 use chadcn_components::command_menu::{CommandItem, CommandMenu, CommandResults};
+use chadcn_components::confirm_dialog::ConfirmDialog;
 use chadcn_components::date_picker::DayPicker;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::disclosure::Disclosure;
 use chadcn_components::empty_state::EmptyState;
+use chadcn_components::field::{CopyField, SecretField};
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use chadcn_components::file_drop::FileDrop;
 use chadcn_components::kbd::Kbd;
@@ -25,6 +28,7 @@ use chadcn_components::meter::{Meter, ShareMeter};
 use chadcn_components::notice::{Notice, Tone as NoticeTone};
 use chadcn_components::page_head::PageHead;
 use chadcn_components::pagination::Pagination;
+use chadcn_components::save_bar::SaveBar;
 use chadcn_components::search_field::SearchField;
 use chadcn_components::sidebar::{NavFolder, NavGroup, NavItem, Sidebar};
 use chadcn_components::slider::Slider;
@@ -835,4 +839,52 @@ fn the_command_window_is_a_combobox_over_the_results_it_is_given() {
 fn the_command_window_refuses_results_made_for_another() {
     let _ =
         CommandMenu::new(Id::new("a"), Label("Search")).results(CommandResults::new(Id::new("b")));
+}
+
+#[test]
+fn help_takes_a_link_and_escapes_text() {
+    let linked = Input::new(Label("Registry"), "registry")
+        .help(html! { "See " a href="/registries" { "registries" } "." })
+        .render()
+        .into_string();
+    assert!(
+        linked.contains(
+            "<p id=\"registry-help\" class=\"cn-help\">See <a href=\"/registries\">registries</a>.</p>"
+        ),
+        "{linked}"
+    );
+    let text = Input::new(Label("A"), "a")
+        .help("<b>")
+        .render()
+        .into_string();
+    assert!(text.contains("&lt;b&gt;"), "{text}");
+}
+
+#[test]
+fn the_new_patterns_escape_what_they_are_given() {
+    let nasty = "\"><script>x</script>";
+    let rendered = [
+        CopyField::new(Label(nasty), "c", "</textarea><script>x</script>").render(),
+        SecretField::new(Label(nasty), "s", nasty).render(),
+        Combobox::new(Label(nasty), "b")
+            .placeholder(nasty)
+            .group(nasty)
+            .detailed(nasty, nasty, nasty)
+            .render(),
+        ConfirmDialog::new(Id::new("d"), nasty, nasty, Label(nasty))
+            .name(nasty)
+            .type_to_confirm()
+            .error(nasty)
+            .render(),
+        SaveBar::new(&["a"]).error(nasty).render(),
+    ];
+    for html in rendered.map(maud::Markup::into_string) {
+        assert!(!html.contains("<script>"), "{html}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "signal names")]
+fn a_save_bar_field_cannot_carry_script() {
+    let _ = SaveBar::new(&["a); alert(1"]);
 }

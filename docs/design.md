@@ -69,7 +69,7 @@ a public signature that names another component's type.
 
 **CSS and JS.** `ui::ASSETS` joins the theme, the library's parts and the app's own; an
 own part takes the place of the library's part of the same name. All styles are served,
-used or not (33 kB, 6.2 kB gzipped): Rust cannot say which components an app uses, so
+used or not (64 kB, 11 kB gzipped): Rust cannot say which components an app uses, so
 leaving some out needs a list in the app that fails silently when it is incomplete.
 
 **Fixes after you changed your copy.** `chadcn.json` records the hash of each file as
@@ -79,6 +79,18 @@ changes and the registry's since then. `chadcn update` replaces untouched files 
 `git` is the only external tool.
 It also installs files a component gained and deletes files it lost, unless you edited
 them.
+
+## Forms that talk to the server
+
+`SaveBar` and `ConfirmDialog` need to know that their request runs and what the server
+said. Datastar reports both on `document` with the element that sent the request, so
+`base.js` hands the events to that element's form. No signal names are shared: the save
+bar keeps its snapshot on its own element, and each form is a scope of its own. The first
+version this replaces (podkit's) took a scope name, and two bars with one name shared a
+snapshot. The server answers with the signal `_cnOk` or `_cnError`.
+
+The browser tests load Datastar 1.0.5 from `crates/components/tests/datastar`; the library
+does not ship it.
 
 ## One folder per component, found by a build script
 
@@ -139,12 +151,15 @@ focus ring. It fails when an edge colour is weakened.
 | Tooltip | `popover="manual"` | show on hover and focus, placement |
 | Tabs | links need nothing | panel tabs: selection and arrows |
 | Select | native `<select>`; open list styled with `appearance: base-select` | none |
+| Long list with a search box | a native `<select>` underneath, shown without script | the ARIA combobox |
+| Confirming a deletion | `<dialog>` and a `<form method="post">` | typed name, busy and error |
+| Saving a settings form | the form's submit and reset buttons, shown without script | shown only when changed |
 | Checkbox, switch, radio, segmented control | native inputs | none |
 | Date | `<input type="date">` | none |
 | Days with something on them | radios in a month table: a date input cannot grey out single days | month turning, arrow keys across months |
 | Slider, stepper, file drop | native range, number and file inputs | shown value, the two buttons, the chosen name |
 
-All scripts together are 18 kB, 5.1 kB gzipped; all component styles 33 kB, 6.2 kB
+All scripts together are 45 kB, 12 kB gzipped; all component styles 64 kB, 11 kB
 gzipped (unminified, without a theme). The open list of a select is styled where the
 browser has `appearance: base-select` and stays the platform's elsewhere, without script
 either way. Measured in Chromium 159: role, name, value and type-ahead are the same; an
@@ -216,8 +231,6 @@ loop with no SDK.
 
 ## Not done
 
-- A link or other markup inside a field's help text; `help` takes text.
-- A combobox, a searchable select, and the other components of the design system.
-- Minified assets and a `chadcn remove` (to un-eject: delete the folder and its entry in
-  `chadcn.json`, then run `chadcn update`).
+- The other components of the design system, and picking several values in a combobox.
+- Minified assets.
 - Testing in Firefox and Safari, and with a screen reader.
