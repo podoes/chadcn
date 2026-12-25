@@ -93,9 +93,9 @@ fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
     // Every component drawn as a field is a user; `choice` stands for them.
     assert!(done.users.contains(&"choice"), "{:?}", done.users);
     let done = app.eject(&["button"], false).unwrap();
-    assert_eq!(done.users, ["dialog", "toast"]);
+    assert_eq!(done.users, ["code_block", "dialog", "toast"]);
     let done = app.eject(&["button"], true).unwrap();
-    assert_eq!(done.added, ["dialog", "toast"]);
+    assert_eq!(done.added, ["code_block", "dialog", "toast"]);
     assert!(done.users.is_empty());
     let module = std::fs::read_to_string(root.join("src/ui/mod.rs")).unwrap();
     for part in [
