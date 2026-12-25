@@ -16,6 +16,8 @@ mod choice;
 mod date_picker;
 #[path = "../../src/overlays/dialog/examples.rs"]
 mod dialog;
+#[path = "../../src/display/disclosure/examples.rs"]
+mod disclosure;
 #[path = "../../src/display/empty_state/examples.rs"]
 mod empty_state;
 #[path = "../../src/forms/field/examples.rs"]
@@ -61,6 +63,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("choice", choice::STATES),
     ("date_picker", date_picker::STATES),
     ("dialog", dialog::STATES),
+    ("disclosure", disclosure::STATES),
     ("empty_state", empty_state::STATES),
     ("field", field::STATES),
     ("file_drop", file_drop::STATES),

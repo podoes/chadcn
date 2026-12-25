@@ -1,0 +1,20 @@
+.cn-disclosure { min-width: 0; border-block: 1px solid var(--cn-line); color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-disclosure + .cn-disclosure { border-top: 0; }
+.cn-disclosure-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cn-space-3);
+  min-height: 44px;
+  padding: var(--cn-space-3) var(--cn-space-1);
+  list-style: none;
+  color: var(--cn-ink-strong);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cn-disclosure-line::-webkit-details-marker { display: none; }
+.cn-disclosure-line:hover { background: var(--cn-hover); }
+.cn-disclosure-line > span { min-width: 0; }
+.cn-disclosure-line > .cn-icon { flex: none; width: 16px; height: 16px; color: var(--cn-ink-muted); transition: rotate var(--cn-dur) var(--cn-ease); }
+.cn-disclosure[open] > .cn-disclosure-line > .cn-icon { rotate: 90deg; }
+.cn-disclosure-body { padding: 0 var(--cn-space-1) var(--cn-space-4); color: var(--cn-ink-muted); overflow-wrap: anywhere; }
