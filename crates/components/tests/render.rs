@@ -1,23 +1,36 @@
 //! What each component renders: the accessibility contract, escaping and forwarding.
 
 use chadcn::{Attributes, Id, Label};
+use chadcn_components::avatar::Avatar;
 use chadcn_components::badge::{Badge, Tone};
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
+use chadcn_components::chart::{AreaChart, BarChart};
 use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
+use chadcn_components::code_block::CodeBlock;
 use chadcn_components::date_picker::DayPicker;
 use chadcn_components::dialog::Dialog;
+use chadcn_components::disclosure::Disclosure;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use chadcn_components::file_drop::FileDrop;
+use chadcn_components::kbd::Kbd;
+use chadcn_components::key_value::KeyValue;
+use chadcn_components::log_view::{Level, LogLine, LogView};
 use chadcn_components::menu::{Item, Menu};
+use chadcn_components::meter::{Meter, ShareMeter};
+use chadcn_components::notice::{Notice, Tone as NoticeTone};
 use chadcn_components::search_field::SearchField;
 use chadcn_components::slider::Slider;
+use chadcn_components::stat::Stat;
 use chadcn_components::stepper::Stepper;
+use chadcn_components::steps::Steps;
 use chadcn_components::table::{Column, Table};
 use chadcn_components::tabs::{LinkTabs, TabPanels};
+use chadcn_components::tag::Tag;
 use chadcn_components::toast::{Toast, ToastRegion, Tone as ToastTone};
 use chadcn_components::tooltip::Tooltip;
+use chadcn_components::uptime_bar::{Day, UptimeBar};
 use chadcn_components::{icon, toast};
 use maud::{Render, html};
 
@@ -450,4 +463,214 @@ fn a_stepper_says_which_button_is_at_its_end() {
         html.contains("type=\"number\" inputmode=\"numeric\" min=\"1\" max=\"8\""),
         "{html}"
     );
+}
+
+#[test]
+fn a_notice_says_its_tone_in_words_and_only_danger_interrupts() {
+    let danger = text(&Notice::new("Pull failed.").tone(NoticeTone::Danger));
+    assert!(danger.contains("role=\"alert\""), "{danger}");
+    assert!(
+        danger.contains("<span class=\"cn-sr\">Error: </span>Pull failed."),
+        "{danger}"
+    );
+    let warning = text(&Notice::new("Soon.").tone(NoticeTone::Warning));
+    assert!(warning.contains("role=\"status\""), "{warning}");
+    assert!(warning.contains("Warning: </span>"), "{warning}");
+}
+
+#[test]
+fn a_meter_stays_inside_its_bar_and_says_its_level() {
+    let memory = |value| {
+        text(
+            &Meter::new(Label("Memory"), value)
+                .limit(512.0, "MB")
+                .warning_at(400.0),
+        )
+    };
+    assert!(memory(256.0).contains("value=\"50\" aria-valuetext=\"256 of 512 MB\""));
+    assert!(memory(400.0).contains("aria-valuetext=\"400 of 512 MB, Warning\""));
+    let over = memory(600.0);
+    assert!(
+        over.contains("value=\"100\" aria-valuetext=\"600 of 512 MB, Over limit\""),
+        "{over}"
+    );
+    for bad in [-5.0, f64::NAN, f64::INFINITY] {
+        let html = text(&Meter::new(Label("Disk"), bad).ring());
+        assert!(html.contains("value=\"0\""), "{html}");
+    }
+    let no_room = text(&Meter::new(Label("Quota"), 3.0).limit(0.0, ""));
+    assert!(no_room.contains("value=\"0\""), "{no_room}");
+}
+
+#[test]
+fn a_share_meter_lists_the_largest_parts_and_adds_up_the_rest() {
+    let meter = [
+        ("a", 1.0),
+        ("b", 60.0),
+        ("c", 2.0),
+        ("d", 30.0),
+        ("e", 3.0),
+        ("f", 4.0),
+    ]
+    .into_iter()
+    .fold(
+        ShareMeter::new(Label("Disk")).total(200.0).unit("GB"),
+        |m, (n, a)| m.part(n, a),
+    );
+    let html = text(&meter);
+    let names: Vec<&str> = html
+        .split("<span class=\"cn-share-name\">")
+        .skip(1)
+        .filter_map(|s| s.split('<').next())
+        .collect();
+    assert_eq!(names, ["b", "d", "f", "e", "everything else", "free"]);
+    assert!(html.contains("3 GB</span>"), "{html}");
+    assert!(html.contains("100 GB</span>"), "{html}");
+}
+
+#[test]
+fn a_log_view_holds_only_lines_and_a_line_renders_alone() {
+    let line = LogLine::new("up")
+        .time("1:00")
+        .source("api")
+        .level(Level::Warn);
+    let alone = text(&line);
+    assert_eq!(
+        alone,
+        "<div class=\"cn-log-line cn-log-warn\"><span class=\"cn-log-time\">1:00</span> \
+         <span class=\"cn-log-level\">warn</span> <span class=\"cn-log-source\">api</span> \
+         <span class=\"cn-log-message\">up</span></div>"
+    );
+    let view = text(&LogView::new(Id::new("l"), Label("Log")).line(line));
+    assert!(
+        view.ends_with(&format!("class=\"cn-log\">{alone}</div>")),
+        "{view}"
+    );
+    let empty = text(&LogView::new(Id::new("e"), Label("Log")));
+    assert!(empty.ends_with("class=\"cn-log\"></div>"), "{empty}");
+}
+
+#[test]
+fn a_code_block_keeps_a_leading_newline_and_offers_copy_only_when_asked() {
+    let plain = text(&CodeBlock::new(Label("Unit"), "\n  indented"));
+    assert!(plain.contains("<code>\n  indented</code>"), "{plain}");
+    assert!(!plain.contains("data-cn-copy"), "{plain}");
+}
+
+#[test]
+fn steps_mark_the_running_one_and_say_every_state() {
+    let steps = |now| {
+        text(
+            &Steps::new(Label("Deploy"))
+                .step("Clone")
+                .step("Build")
+                .step("Start")
+                .now(now),
+        )
+    };
+    let html = steps(2);
+    for part in [
+        "Clone<span class=\"cn-sr\">, done",
+        "Build<span class=\"cn-sr\">, running",
+        "Start<span class=\"cn-sr\">, not started",
+    ] {
+        assert!(html.contains(part), "{part} missing in {html}");
+    }
+    assert_eq!(html.matches("aria-current=\"step\"").count(), 1, "{html}");
+    let done = steps(9);
+    assert_eq!(done.matches(", done").count(), 3, "{done}");
+    assert!(!done.contains("aria-current"), "{done}");
+}
+
+#[test]
+fn an_avatar_shows_two_characters_and_is_named() {
+    let html = text(&Avatar::new(Label("Åsa Öberg"), "ÅÖX"));
+    assert!(html.contains("aria-label=\"Åsa Öberg\""), "{html}");
+    assert!(html.ends_with(">ÅÖ</button>"), "{html}");
+}
+
+#[test]
+fn an_uptime_bar_counts_its_days_in_words() {
+    let html =
+        text(&UptimeBar::new(Label("api")).days([Day::Up, Day::Up, Day::Degraded, Day::NoData]));
+    assert!(
+        html.contains("aria-label=\"api. 4 days: 2 up, 1 degraded, 0 down, 1 without data.\""),
+        "{html}"
+    );
+}
+
+#[test]
+fn a_chart_holds_its_numbers_gaps_and_marks_as_text() {
+    let html = text(
+        &AreaChart::new(
+            Label("Load"),
+            [Some(2.5), None, Some(7.0), Some(-3.0), Some(f64::NAN)],
+        )
+        .unit("ms")
+        .mark(2)
+        .mark(99),
+    );
+    assert!(
+        html.contains("Load. 5 points, lowest 0 ms, highest 7 ms, 2 without data."),
+        "{html}"
+    );
+    for cell in [
+        "<td>2.5 ms</td>",
+        "<td>no data</td>",
+        "<td>7 ms, marked</td>",
+    ] {
+        assert!(html.contains(cell), "{cell} missing in {html}");
+    }
+    assert_eq!(html.matches("cn-chart-mark").count(), 1, "{html}");
+    assert!(!html.contains("NaN"), "{html}");
+}
+
+#[test]
+fn a_chart_with_nothing_to_draw_says_so() {
+    for html in [
+        text(&AreaChart::new(Label("None"), [0.0; 0])),
+        text(&BarChart::new(Label("Gaps"), [None::<f64>, None])),
+    ] {
+        assert!(html.contains(">No data</div>"), "{html}");
+        assert!(!html.contains("<svg"), "{html}");
+    }
+}
+
+#[test]
+fn huge_and_tiny_values_draw_finite_shapes() {
+    for values in [[f64::MAX, 0.0], [0.0, 0.0], [f64::MIN_POSITIVE, 1.0]] {
+        let area = text(&AreaChart::new(Label("x"), values));
+        let bars = text(&BarChart::new(Label("x"), values));
+        for html in [area, bars] {
+            assert!(!html.contains("NaN") && !html.contains("inf"), "{html}");
+        }
+    }
+}
+
+#[test]
+fn user_text_is_escaped_in_display_components() {
+    let all = [
+        text(&Notice::new(EVIL).tone(NoticeTone::Danger)),
+        text(&Stat::new(Label(EVIL), EVIL).note(EVIL)),
+        text(&KeyValue::new().row(EVIL, html! {})),
+        text(&Meter::new(Label(EVIL), 1.0).limit(2.0, EVIL)),
+        text(&Meter::new(Label(EVIL), 1.0).ring()),
+        text(&ShareMeter::new(Label(EVIL)).unit(EVIL).part(EVIL, 1.0)),
+        text(&CodeBlock::new(Label(EVIL), EVIL).copy()),
+        text(
+            &LogView::new(Id::new(EVIL), Label(EVIL))
+                .line(LogLine::new(EVIL).time(EVIL).source(EVIL)),
+        ),
+        text(&Steps::new(Label(EVIL)).step(EVIL)),
+        text(&Disclosure::new(Label(EVIL), html! {})),
+        text(&Avatar::new(Label(EVIL), EVIL)),
+        text(&Tag::new(EVIL)),
+        text(&Kbd::new(EVIL)),
+        text(&UptimeBar::new(Label(EVIL)).day(Day::Up).range(EVIL, EVIL)),
+        text(&AreaChart::new(Label(EVIL), [1.0]).unit(EVIL).x_label(EVIL)),
+        text(&BarChart::new(Label(EVIL), [1.0]).unit(EVIL).x_label(EVIL)),
+    ];
+    for html in all {
+        assert!(!html.contains("<script>"), "{html}");
+    }
 }
