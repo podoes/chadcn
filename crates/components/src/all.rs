@@ -44,6 +44,8 @@ pub mod slider;
 pub mod stat;
 #[path = "forms/stepper/stepper.rs"]
 pub mod stepper;
+#[path = "display/steps/steps.rs"]
+pub mod steps;
 #[path = "display/table/table.rs"]
 pub mod table;
 #[path = "navigation/tabs/tabs.rs"]
@@ -79,6 +81,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "slider", css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js") },
     Part { name: "stat", css: include_str!("display/stat/stat.css"), js: "" },
     Part { name: "stepper", css: include_str!("forms/stepper/stepper.css"), js: include_str!("forms/stepper/stepper.js") },
+    Part { name: "steps", css: include_str!("display/steps/steps.css"), js: "" },
     Part { name: "table", css: include_str!("display/table/table.css"), js: "" },
     Part { name: "tabs", css: include_str!("navigation/tabs/tabs.css"), js: include_str!("navigation/tabs/tabs.js") },
     Part { name: "tag", css: include_str!("display/tag/tag.css"), js: "" },
@@ -109,6 +112,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "slider", dir: "forms/slider/", rust: include_str!("forms/slider/slider.rs"), css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js"), examples: include_str!("forms/slider/examples.rs") },
     Source { name: "stat", dir: "display/stat/", rust: include_str!("display/stat/stat.rs"), css: include_str!("display/stat/stat.css"), js: "", examples: include_str!("display/stat/examples.rs") },
     Source { name: "stepper", dir: "forms/stepper/", rust: include_str!("forms/stepper/stepper.rs"), css: include_str!("forms/stepper/stepper.css"), js: include_str!("forms/stepper/stepper.js"), examples: include_str!("forms/stepper/examples.rs") },
+    Source { name: "steps", dir: "display/steps/", rust: include_str!("display/steps/steps.rs"), css: include_str!("display/steps/steps.css"), js: "", examples: include_str!("display/steps/examples.rs") },
     Source { name: "table", dir: "display/table/", rust: include_str!("display/table/table.rs"), css: include_str!("display/table/table.css"), js: "", examples: include_str!("display/table/examples.rs") },
     Source { name: "tabs", dir: "navigation/tabs/", rust: include_str!("navigation/tabs/tabs.rs"), css: include_str!("navigation/tabs/tabs.css"), js: include_str!("navigation/tabs/tabs.js"), examples: include_str!("navigation/tabs/examples.rs") },
     Source { name: "tag", dir: "display/tag/", rust: include_str!("display/tag/tag.rs"), css: include_str!("display/tag/tag.css"), js: "", examples: include_str!("display/tag/examples.rs") },
