@@ -22,6 +22,8 @@ mod field;
 mod file_drop;
 #[path = "../../src/display/icon/examples.rs"]
 mod icon;
+#[path = "../../src/display/kbd/examples.rs"]
+mod kbd;
 #[path = "../../src/overlays/menu/examples.rs"]
 mod menu;
 #[path = "../../src/forms/search_field/examples.rs"]
@@ -34,6 +36,8 @@ mod stepper;
 mod table;
 #[path = "../../src/navigation/tabs/examples.rs"]
 mod tabs;
+#[path = "../../src/display/tag/examples.rs"]
+mod tag;
 #[path = "../../src/overlays/toast/examples.rs"]
 mod toast;
 #[path = "../../src/overlays/tooltip/examples.rs"]
@@ -52,12 +56,14 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("field", field::STATES),
     ("file_drop", file_drop::STATES),
     ("icon", icon::STATES),
+    ("kbd", kbd::STATES),
     ("menu", menu::STATES),
     ("search_field", search_field::STATES),
     ("slider", slider::STATES),
     ("stepper", stepper::STATES),
     ("table", table::STATES),
     ("tabs", tabs::STATES),
+    ("tag", tag::STATES),
     ("toast", toast::STATES),
     ("tooltip", tooltip::STATES),
 ];

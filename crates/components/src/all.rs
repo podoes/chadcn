@@ -24,6 +24,8 @@ pub mod field;
 pub mod file_drop;
 #[path = "display/icon/icon.rs"]
 pub mod icon;
+#[path = "display/kbd/kbd.rs"]
+pub mod kbd;
 #[path = "overlays/menu/menu.rs"]
 pub mod menu;
 #[path = "forms/search_field/search_field.rs"]
@@ -36,6 +38,8 @@ pub mod stepper;
 pub mod table;
 #[path = "navigation/tabs/tabs.rs"]
 pub mod tabs;
+#[path = "display/tag/tag.rs"]
+pub mod tag;
 #[path = "overlays/toast/toast.rs"]
 pub mod toast;
 #[path = "overlays/tooltip/tooltip.rs"]
@@ -55,12 +59,14 @@ pub const PARTS: &[Part] = &[
     Part { name: "field", css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js") },
     Part { name: "file_drop", css: include_str!("forms/file_drop/file_drop.css"), js: include_str!("forms/file_drop/file_drop.js") },
     Part { name: "icon", css: include_str!("display/icon/icon.css"), js: "" },
+    Part { name: "kbd", css: include_str!("display/kbd/kbd.css"), js: "" },
     Part { name: "menu", css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js") },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
     Part { name: "slider", css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js") },
     Part { name: "stepper", css: include_str!("forms/stepper/stepper.css"), js: include_str!("forms/stepper/stepper.js") },
     Part { name: "table", css: include_str!("display/table/table.css"), js: "" },
     Part { name: "tabs", css: include_str!("navigation/tabs/tabs.css"), js: include_str!("navigation/tabs/tabs.js") },
+    Part { name: "tag", css: include_str!("display/tag/tag.css"), js: "" },
     Part { name: "toast", css: include_str!("overlays/toast/toast.css"), js: include_str!("overlays/toast/toast.js") },
     Part { name: "tooltip", css: include_str!("overlays/tooltip/tooltip.css"), js: include_str!("overlays/tooltip/tooltip.js") },
 ];
@@ -78,12 +84,14 @@ pub const SOURCES: &[Source] = &[
     Source { name: "field", dir: "forms/field/", rust: include_str!("forms/field/field.rs"), css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js"), examples: include_str!("forms/field/examples.rs") },
     Source { name: "file_drop", dir: "forms/file_drop/", rust: include_str!("forms/file_drop/file_drop.rs"), css: include_str!("forms/file_drop/file_drop.css"), js: include_str!("forms/file_drop/file_drop.js"), examples: include_str!("forms/file_drop/examples.rs") },
     Source { name: "icon", dir: "display/icon/", rust: include_str!("display/icon/icon.rs"), css: include_str!("display/icon/icon.css"), js: "", examples: include_str!("display/icon/examples.rs") },
+    Source { name: "kbd", dir: "display/kbd/", rust: include_str!("display/kbd/kbd.rs"), css: include_str!("display/kbd/kbd.css"), js: "", examples: include_str!("display/kbd/examples.rs") },
     Source { name: "menu", dir: "overlays/menu/", rust: include_str!("overlays/menu/menu.rs"), css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js"), examples: include_str!("overlays/menu/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },
     Source { name: "slider", dir: "forms/slider/", rust: include_str!("forms/slider/slider.rs"), css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js"), examples: include_str!("forms/slider/examples.rs") },
     Source { name: "stepper", dir: "forms/stepper/", rust: include_str!("forms/stepper/stepper.rs"), css: include_str!("forms/stepper/stepper.css"), js: include_str!("forms/stepper/stepper.js"), examples: include_str!("forms/stepper/examples.rs") },
     Source { name: "table", dir: "display/table/", rust: include_str!("display/table/table.rs"), css: include_str!("display/table/table.css"), js: "", examples: include_str!("display/table/examples.rs") },
     Source { name: "tabs", dir: "navigation/tabs/", rust: include_str!("navigation/tabs/tabs.rs"), css: include_str!("navigation/tabs/tabs.css"), js: include_str!("navigation/tabs/tabs.js"), examples: include_str!("navigation/tabs/examples.rs") },
+    Source { name: "tag", dir: "display/tag/", rust: include_str!("display/tag/tag.rs"), css: include_str!("display/tag/tag.css"), js: "", examples: include_str!("display/tag/examples.rs") },
     Source { name: "toast", dir: "overlays/toast/", rust: include_str!("overlays/toast/toast.rs"), css: include_str!("overlays/toast/toast.css"), js: include_str!("overlays/toast/toast.js"), examples: include_str!("overlays/toast/examples.rs") },
     Source { name: "tooltip", dir: "overlays/tooltip/", rust: include_str!("overlays/tooltip/tooltip.rs"), css: include_str!("overlays/tooltip/tooltip.css"), js: include_str!("overlays/tooltip/tooltip.js"), examples: include_str!("overlays/tooltip/examples.rs") },
 ];
