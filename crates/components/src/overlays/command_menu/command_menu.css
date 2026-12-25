@@ -17,7 +17,7 @@
 }
 .cn-command-trigger:hover { color: var(--cn-ink-strong); }
 .cn-command-trigger > .cn-icon { flex: none; }
-.cn-command-trigger-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cn-command-trigger-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .cn-command-key { flex: none; padding: 0 6px; border: 1px solid var(--cn-line-strong); border-radius: var(--cn-radius-xs); color: var(--cn-ink-muted); font: 400 var(--cn-text-sm) / 20px var(--cn-font-mono); }
 .cn-command {
   width: min(640px, calc(100vw - 24px));

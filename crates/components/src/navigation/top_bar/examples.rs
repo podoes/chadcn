@@ -14,7 +14,7 @@ pub(crate) const STATES: &[Example] = &[("default", default)];
 fn default() -> Markup {
     column(&html! {
         (TopBar::new()
-            .start(CommandMenu::new(Id::new("bar-search"), Label("Search apps, logs, settings")).render())
+            .start(CommandMenu::new(Id::new("bar-search"), Label("Search everything")).render())
             .end(IconButton::new(Label("Notifications"), icon::INFO).render()))
     })
 }

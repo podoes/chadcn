@@ -40,7 +40,7 @@ fn shell(id: Id<'static>, folder: Id<'static>, bar: Markup) -> Markup {
 
 fn default() -> Markup {
     const SEARCH: Id<'static> = Id::new("shell-search");
-    let window = CommandMenu::new(SEARCH, Label("Search apps, logs, settings")).results(
+    let window = CommandMenu::new(SEARCH, Label("Search everything")).results(
         CommandResults::new(SEARCH)
             .group("Resources")
             .item(CommandItem::link("api", "#api").detail("Application · chiko-web"))

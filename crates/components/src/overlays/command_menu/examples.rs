@@ -35,7 +35,7 @@ fn results(id: Id<'static>) -> CommandResults<'static> {
 fn closed() -> Markup {
     const ID: Id<'static> = Id::new("command-closed");
     column(&html! {
-        (CommandMenu::new(ID, Label("Search apps, logs, settings")).results(results(ID)))
+        (CommandMenu::new(ID, Label("Search everything")).results(results(ID)))
     })
 }
 
