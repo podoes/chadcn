@@ -110,13 +110,13 @@ impl<'a> AppShell<'a> {
         self
     }
 
-    /// On a phone, the button that opens the sidebar ends the top bar instead of starting it.
     /// Names the button that opens the drawer.
     pub fn menu_label(mut self, label: Label<'a>) -> Self {
         self.menu_label = label;
         self
     }
 
+    /// On a phone, the button that opens the sidebar ends the top bar instead of starting it.
     pub fn menu_at_end(mut self) -> Self {
         self.menu_at_end = true;
         self
