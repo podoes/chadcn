@@ -45,6 +45,8 @@
   // A click that starts and ends outside sends the same `cancel` Escape sends.
   let pressed = null;
   const outside = (event, dialog) => {
+    // A toast moved over the dialog is part of it.
+    if (event.target.closest?.(".cn-toasts")) return false;
     const box = dialog.getBoundingClientRect();
     return event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
   };

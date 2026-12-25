@@ -98,6 +98,7 @@ A
       leaving = true;
       const go = new CustomEvent("chadcn:leave", { cancelable: true, detail: { href: link.href } });
       if (document.dispatchEvent(go)) location.assign(link.href);
+      else leaving = false;
     });
   });
 
