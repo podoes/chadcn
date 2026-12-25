@@ -15,7 +15,6 @@
     // A line a signal fills is Datastar's.
     const line = bar.querySelector(".cn-save-said");
     if (!line) return;
-A
     line.lastElementChild.textContent = message ?? "";
     line.hidden = !message;
   };
