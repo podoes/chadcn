@@ -4,6 +4,8 @@ use chadcn::Part;
 
 use crate::Source;
 
+#[path = "display/avatar/avatar.rs"]
+pub mod avatar;
 #[path = "display/badge/badge.rs"]
 pub mod badge;
 #[path = "forms/button/button.rs"]
@@ -55,6 +57,7 @@ pub mod tooltip;
 #[rustfmt::skip]
 pub const PARTS: &[Part] = &[
     Part { name: "base", css: include_str!("base.css"), js: include_str!("base.js") },
+    Part { name: "avatar", css: include_str!("display/avatar/avatar.css"), js: "" },
     Part { name: "badge", css: include_str!("display/badge/badge.css"), js: "" },
     Part { name: "button", css: include_str!("forms/button/button.css"), js: "" },
     Part { name: "card", css: include_str!("display/card/card.css"), js: "" },
@@ -83,6 +86,7 @@ pub const PARTS: &[Part] = &[
 /// Every component's files, for tools. An app that does not name it does not link it.
 #[rustfmt::skip]
 pub const SOURCES: &[Source] = &[
+    Source { name: "avatar", dir: "display/avatar/", rust: include_str!("display/avatar/avatar.rs"), css: include_str!("display/avatar/avatar.css"), js: "", examples: include_str!("display/avatar/examples.rs") },
     Source { name: "badge", dir: "display/badge/", rust: include_str!("display/badge/badge.rs"), css: include_str!("display/badge/badge.css"), js: "", examples: include_str!("display/badge/examples.rs") },
     Source { name: "button", dir: "forms/button/", rust: include_str!("forms/button/button.rs"), css: include_str!("forms/button/button.css"), js: "", examples: include_str!("forms/button/examples.rs") },
     Source { name: "card", dir: "display/card/", rust: include_str!("display/card/card.rs"), css: include_str!("display/card/card.css"), js: "", examples: include_str!("display/card/examples.rs") },

@@ -2,6 +2,8 @@
 
 use crate::states::Example;
 
+#[path = "../../src/display/avatar/examples.rs"]
+mod avatar;
 #[path = "../../src/display/badge/examples.rs"]
 mod badge;
 #[path = "../../src/forms/button/examples.rs"]
@@ -52,6 +54,7 @@ mod tooltip;
 /// The states each component folder brings.
 #[rustfmt::skip]
 pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
+    ("avatar", avatar::STATES),
     ("badge", badge::STATES),
     ("button", button::STATES),
     ("card", card::STATES),
