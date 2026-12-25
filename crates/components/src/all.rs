@@ -34,6 +34,8 @@ pub mod icon;
 pub mod kbd;
 #[path = "display/key_value/key_value.rs"]
 pub mod key_value;
+#[path = "display/log_view/log_view.rs"]
+pub mod log_view;
 #[path = "overlays/menu/menu.rs"]
 pub mod menu;
 #[path = "display/meter/meter.rs"]
@@ -80,6 +82,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "icon", css: include_str!("display/icon/icon.css"), js: "" },
     Part { name: "kbd", css: include_str!("display/kbd/kbd.css"), js: "" },
     Part { name: "key_value", css: include_str!("display/key_value/key_value.css"), js: "" },
+    Part { name: "log_view", css: include_str!("display/log_view/log_view.css"), js: include_str!("display/log_view/log_view.js") },
     Part { name: "menu", css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js") },
     Part { name: "meter", css: include_str!("display/meter/meter.css"), js: "" },
     Part { name: "notice", css: include_str!("display/notice/notice.css"), js: "" },
@@ -113,6 +116,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "icon", dir: "display/icon/", rust: include_str!("display/icon/icon.rs"), css: include_str!("display/icon/icon.css"), js: "", examples: include_str!("display/icon/examples.rs") },
     Source { name: "kbd", dir: "display/kbd/", rust: include_str!("display/kbd/kbd.rs"), css: include_str!("display/kbd/kbd.css"), js: "", examples: include_str!("display/kbd/examples.rs") },
     Source { name: "key_value", dir: "display/key_value/", rust: include_str!("display/key_value/key_value.rs"), css: include_str!("display/key_value/key_value.css"), js: "", examples: include_str!("display/key_value/examples.rs") },
+    Source { name: "log_view", dir: "display/log_view/", rust: include_str!("display/log_view/log_view.rs"), css: include_str!("display/log_view/log_view.css"), js: include_str!("display/log_view/log_view.js"), examples: include_str!("display/log_view/examples.rs") },
     Source { name: "menu", dir: "overlays/menu/", rust: include_str!("overlays/menu/menu.rs"), css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js"), examples: include_str!("overlays/menu/examples.rs") },
     Source { name: "meter", dir: "display/meter/", rust: include_str!("display/meter/meter.rs"), css: include_str!("display/meter/meter.css"), js: "", examples: include_str!("display/meter/examples.rs") },
     Source { name: "notice", dir: "display/notice/", rust: include_str!("display/notice/notice.rs"), css: include_str!("display/notice/notice.css"), js: "", examples: include_str!("display/notice/examples.rs") },

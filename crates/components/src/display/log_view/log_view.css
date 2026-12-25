@@ -1,0 +1,33 @@
+.cn-log {
+  min-width: 0;
+  height: 20rem;
+  padding: var(--cn-space-2) 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--cn-line);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-bg);
+  color: var(--cn-ink);
+  font: 400 var(--cn-text-sm) / 20px var(--cn-font-mono);
+}
+.cn-log:focus-visible { outline-offset: -2px; }
+.cn-log:empty::after { content: "No lines yet."; display: block; padding: 0 var(--cn-space-4); color: var(--cn-ink-muted); }
+.cn-log-line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--cn-space-4);
+  padding: 2px var(--cn-space-4);
+  /* Lines out of sight are not laid out, so thousands of them stay quick. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 24px;
+}
+.cn-log-time, .cn-log-level { flex: none; color: var(--cn-ink-muted); }
+.cn-log-time { min-width: 8ch; }
+.cn-log-level { min-width: 5ch; font-weight: 500; }
+.cn-log-source { min-width: 8ch; max-width: 100%; color: var(--cn-ink-muted); overflow-wrap: anywhere; }
+.cn-log-message { flex: 1 1 24ch; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cn-log-warn > .cn-log-level { color: var(--cn-warning-text); }
+.cn-log-error { background: var(--cn-danger-soft); }
+.cn-log-error > .cn-log-level, .cn-log-error > .cn-log-message { color: var(--cn-danger-text); }
+.cn-log-error > .cn-log-time, .cn-log-error > .cn-log-source { color: var(--cn-ink); }
+@media (forced-colors: active) { .cn-log-error { border-left: 3px solid CanvasText; } }

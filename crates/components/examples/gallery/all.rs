@@ -32,6 +32,8 @@ mod icon;
 mod kbd;
 #[path = "../../src/display/key_value/examples.rs"]
 mod key_value;
+#[path = "../../src/display/log_view/examples.rs"]
+mod log_view;
 #[path = "../../src/overlays/menu/examples.rs"]
 mod menu;
 #[path = "../../src/display/meter/examples.rs"]
@@ -77,6 +79,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("icon", icon::STATES),
     ("kbd", kbd::STATES),
     ("key_value", key_value::STATES),
+    ("log_view", log_view::STATES),
     ("menu", menu::STATES),
     ("meter", meter::STATES),
     ("notice", notice::STATES),
