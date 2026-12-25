@@ -990,3 +990,15 @@ fn steps_and_toasts_can_follow_the_page() {
     let region = ToastRegion::new().id("toasts").render().into_string();
     assert!(region.contains(r#"id="toasts""#), "{region}");
 }
+
+#[test]
+fn a_command_result_shows_what_matched_and_takes_the_apps_mark() {
+    let menu = Id::new("search");
+    let html = CommandResults::new(menu)
+        .highlight("PI")
+        .item(CommandItem::link("<api>", "/a").mark(html! { i {} }))
+        .render()
+        .into_string();
+    assert!(html.contains("<i></i>"), "{html}");
+    assert!(html.contains("&lt;a<b>pi</b>&gt;"), "{html}");
+}

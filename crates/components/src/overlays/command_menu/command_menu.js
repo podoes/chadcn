@@ -12,11 +12,30 @@
     option?.scrollIntoView({ block: "nearest" });
   };
 
+  // Closed, it forgets what was typed and lists what it first listed.
+  const first = new WeakMap();
+  document.addEventListener(
+    "close",
+    (event) => {
+      const dialog = event.target;
+      if (!dialog.matches?.("dialog.cn-command")) return;
+      input(dialog).value = input(dialog).defaultValue;
+      const results = dialog.querySelector(".cn-command-results");
+      if (first.has(results)) results.innerHTML = first.get(results);
+      select(dialog, options(dialog)[0]);
+    },
+    true,
+  );
+
   // Opening, and results patched in by the server.
   new MutationObserver((changes) => {
     for (const dialog of document.querySelectorAll("dialog.cn-command[open]")) {
       const opened = changes.some((c) => c.target === dialog && c.attributeName === "open");
-      if (opened) input(dialog).select();
+      if (opened) {
+        const results = dialog.querySelector(".cn-command-results");
+        if (!first.has(results)) first.set(results, results.innerHTML);
+        input(dialog).select();
+      }
       select(dialog, (!opened && selected(dialog)) || options(dialog)[0]);
     }
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["open", "id", "aria-selected"] });
