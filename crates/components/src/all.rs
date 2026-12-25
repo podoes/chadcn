@@ -54,6 +54,8 @@ pub mod notice;
 pub mod page_head;
 #[path = "navigation/pagination/pagination.rs"]
 pub mod pagination;
+#[path = "forms/save_bar/save_bar.rs"]
+pub mod save_bar;
 #[path = "forms/search_field/search_field.rs"]
 pub mod search_field;
 #[path = "navigation/sidebar/sidebar.rs"]
@@ -110,6 +112,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "notice", css: include_str!("display/notice/notice.css"), js: "" },
     Part { name: "page_head", css: include_str!("navigation/page_head/page_head.css"), js: "" },
     Part { name: "pagination", css: include_str!("navigation/pagination/pagination.css"), js: "" },
+    Part { name: "save_bar", css: include_str!("forms/save_bar/save_bar.css"), js: include_str!("forms/save_bar/save_bar.js") },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
     Part { name: "sidebar", css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js") },
     Part { name: "slider", css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js") },
@@ -153,6 +156,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "notice", dir: "display/notice/", rust: include_str!("display/notice/notice.rs"), css: include_str!("display/notice/notice.css"), js: "", examples: include_str!("display/notice/examples.rs") },
     Source { name: "page_head", dir: "navigation/page_head/", rust: include_str!("navigation/page_head/page_head.rs"), css: include_str!("navigation/page_head/page_head.css"), js: "", examples: include_str!("navigation/page_head/examples.rs") },
     Source { name: "pagination", dir: "navigation/pagination/", rust: include_str!("navigation/pagination/pagination.rs"), css: include_str!("navigation/pagination/pagination.css"), js: "", examples: include_str!("navigation/pagination/examples.rs") },
+    Source { name: "save_bar", dir: "forms/save_bar/", rust: include_str!("forms/save_bar/save_bar.rs"), css: include_str!("forms/save_bar/save_bar.css"), js: include_str!("forms/save_bar/save_bar.js"), examples: include_str!("forms/save_bar/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },
     Source { name: "sidebar", dir: "navigation/sidebar/", rust: include_str!("navigation/sidebar/sidebar.rs"), css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js"), examples: include_str!("navigation/sidebar/examples.rs") },
     Source { name: "slider", dir: "forms/slider/", rust: include_str!("forms/slider/slider.rs"), css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js"), examples: include_str!("forms/slider/examples.rs") },

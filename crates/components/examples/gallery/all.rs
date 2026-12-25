@@ -52,6 +52,8 @@ mod notice;
 mod page_head;
 #[path = "../../src/navigation/pagination/examples.rs"]
 mod pagination;
+#[path = "../../src/forms/save_bar/examples.rs"]
+mod save_bar;
 #[path = "../../src/forms/search_field/examples.rs"]
 mod search_field;
 #[path = "../../src/navigation/sidebar/examples.rs"]
@@ -107,6 +109,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("notice", notice::STATES),
     ("page_head", page_head::STATES),
     ("pagination", pagination::STATES),
+    ("save_bar", save_bar::STATES),
     ("search_field", search_field::STATES),
     ("sidebar", sidebar::STATES),
     ("slider", slider::STATES),
