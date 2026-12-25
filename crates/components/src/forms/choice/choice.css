@@ -61,6 +61,7 @@
 .cn-fieldset { min-width: 0; padding: 0; border: 0; }
 .cn-fieldset > legend { padding: 0; margin-bottom: var(--cn-space-2); }
 .cn-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.cn-cards-stacked { grid-template-columns: minmax(0, 1fr); }
 .cn-radio-card {
   display: grid;
   grid-template-columns: 20px 1fr;
@@ -88,8 +89,9 @@
   outline: none;
 }
 .cn-radio:checked { border: 6px solid var(--cn-action); background: var(--cn-bg); }
-.cn-radio-title { color: var(--cn-ink-strong); font-size: var(--cn-text-md); font-weight: 600; line-height: 20px; }
-.cn-radio-text { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 20px; }
+.cn-radio-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cn-space-2); grid-column: 2; color: var(--cn-ink-strong); font-size: var(--cn-text-md); font-weight: 600; line-height: 20px; }
+.cn-radio-details { display: flex; flex-direction: column; }
+.cn-radio-text { grid-column: 2; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 20px; }
 .cn-radio-card:has(:checked) .cn-radio-text { color: var(--cn-ink); }
 .cn-segments {
   display: inline-flex;

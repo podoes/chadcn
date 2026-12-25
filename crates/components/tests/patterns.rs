@@ -1,5 +1,5 @@
-//! The save bar, the confirm dialog, the combobox and the copy and secret fields, in a real
-//! browser with Datastar and a server that answers as an app's would.
+//! The save bar, the confirm dialog, the combobox, the copy and secret fields,
+//! unavailable options and the wide dialog, in a real browser with Datastar and a server that answers as an app's would.
 
 #![allow(clippy::unwrap_used, reason = "helpers of tests fail the test too")]
 
@@ -14,9 +14,12 @@ use axum::routing::{get, post};
 use chadcn::{Attributes, Bundle, Id, Label};
 use chadcn_components::PARTS;
 use chadcn_components::button::Button;
+use chadcn_components::choice::{RadioCard, RadioCards};
 use chadcn_components::combobox::{Combobox, ComboboxOptions};
 use chadcn_components::confirm_dialog::ConfirmDialog;
+use chadcn_components::dialog::Dialog;
 use chadcn_components::field::{CopyField, Input, SecretField};
+use chadcn_components::menu::{Item, Menu};
 use chadcn_components::save_bar::SaveBar;
 use chadcn_look::{Key, Page, find};
 use maud::{Markup, Render, html};
@@ -59,6 +62,19 @@ fn confirm_page() -> Markup {
     }
 }
 
+fn options_page() -> Markup {
+    html! {
+        (Menu::new(Id::new("off"), Label("Actions")).disabled(true).item(Item::button("Go")))
+        (RadioCards::new(Label("Recipe"), "recipe")
+            .item(RadioCard::new("a", "A", "First."))
+            .item(RadioCard::new("b", "B", "Unavailable.").disabled(true))
+            .item(RadioCard::new("c", "C", "Third."))
+            .selected("a")
+            .stacked())
+        (Dialog::new(Id::new("wide"), "Compare").wide().body(html! { "Two recipes." }))
+    }
+}
+
 fn combo_page() -> Markup {
     html! {
         (Combobox::new(Label("Region"), "region").placeholder("Choose a region")
@@ -85,12 +101,15 @@ async fn page(Path(name): Path<String>) -> Html<String> {
         "save" => save_page(),
         "confirm" => confirm_page(),
         "combo" => combo_page(),
+        "options" => options_page(),
         _ => secret_page(),
     };
     Html(
         html! {
             (maud::DOCTYPE)
             meta charset="utf-8";
+            // Without it a narrow window lays the page out at 980px.
+            meta name="viewport" content="width=device-width, initial-scale=1";
             link rel="stylesheet" href="/app.css";
             script type="module" src="/datastar.js" {}
             script src="/app.js" defer {}
@@ -446,4 +465,33 @@ fn a_revealed_secret_is_gone_after_hiding_and_copy_works_without_a_clipboard() {
         browser.eval("document.querySelector('[data-cn-copy-value]').textContent"),
         "Copied"
     );
+}
+
+#[test]
+fn what_is_unavailable_is_passed_over_and_a_wide_dialog_is_a_sheet_on_a_phone() {
+    let mut browser = Browser::open("options");
+    browser.eval("document.querySelector('#off-trigger').click()");
+    assert_eq!(
+        browser.eval("document.querySelector('#off').matches(':popover-open')"),
+        false
+    );
+    // The arrows step over the card that cannot be picked.
+    browser.eval("document.querySelector('[value=a]').focus()");
+    browser.press(Key::ArrowDown);
+    assert_eq!(
+        browser.eval("document.querySelector(':checked').value"),
+        "c"
+    );
+
+    let open = "document.querySelector('#wide').showModal()";
+    // Left, right and bottom edge, once the entrance has finished.
+    let edges = "(async d => { await Promise.all(d.getAnimations().map(a => a.finished)); \
+                 const r = d.getBoundingClientRect(); \
+                 return [Math.round(r.left), Math.round(r.width), Math.round(innerHeight - r.bottom)]; \
+                 })(document.querySelector('#wide'))";
+    browser.eval(open);
+    assert_eq!(browser.eval(edges), json!([0, 390, 0]));
+    browser.0.viewport(1200, 800, None).unwrap();
+    let wide = browser.eval(edges);
+    assert_eq!((&wide[0], &wide[1]), (&json!(220), &json!(760)), "{wide}");
 }

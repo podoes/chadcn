@@ -39,6 +39,7 @@
 .cn-menu-item:focus-visible { outline-offset: -2px; }
 .cn-menu-danger, .cn-menu-danger:hover, .cn-menu-danger:focus-visible { color: var(--cn-danger-text); }
 .cn-menu-item[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.cn-menu-after { display: inline-flex; margin-left: auto; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
 .cn-menu-heading { padding: 7px 11px 5px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
 .cn-menu-line { height: 1px; margin: 6px 4px; background: var(--cn-line-strong); }
 @media (forced-colors: active) {

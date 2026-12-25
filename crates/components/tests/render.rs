@@ -8,7 +8,7 @@ use chadcn_components::breadcrumb::Breadcrumb;
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
 use chadcn_components::chart::{AreaChart, BarChart};
-use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
+use chadcn_components::choice::{Checkbox, RadioCard, RadioCards, Segmented, Switch};
 use chadcn_components::code_block::CodeBlock;
 use chadcn_components::combobox::Combobox;
 use chadcn_components::command_menu::{CommandItem, CommandMenu, CommandResults};
@@ -192,6 +192,27 @@ fn choices_are_native_inputs() {
 }
 
 #[test]
+fn a_radio_card_holds_a_tag_and_lines_and_can_be_unavailable_alone() {
+    let html = text(
+        &RadioCards::new(Label("Recipe"), "recipe")
+            .item(
+                RadioCard::new("q4", "Q4", "Small.")
+                    .tag(html! { "Fits" })
+                    .details(html! { span { "Checked." } })
+                    .autofocus(true),
+            )
+            .item(RadioCard::new("f16", "F16", "Too large.").disabled(true))
+            .stacked(),
+    );
+    assert!(html.contains("cn-cards cn-cards-stacked"), "{html}");
+    assert!(html.contains("value=\"q4\" autofocus"), "{html}");
+    assert!(html.contains("value=\"f16\" disabled"), "{html}");
+    assert!(!html.contains("<fieldset disabled"), "{html}");
+    assert!(html.contains(">Q4 Fits</span>"), "{html}");
+    assert!(html.contains("<span>Checked.</span>"), "{html}");
+}
+
+#[test]
 fn a_dialog_is_named_guarded_and_closes_by_command() {
     let html = text(
         &Dialog::new(Id::new("del"), "Delete?")
@@ -236,6 +257,23 @@ fn a_menu_names_its_trigger_and_menu() {
     assert!(
         html.contains("command=\"show-modal\" commandfor=\"del\""),
         "{html}"
+    );
+}
+
+#[test]
+fn a_menu_trigger_takes_a_weight_and_can_be_off_and_an_item_ends_in_a_mark() {
+    let menu = |menu: Menu<'_>| text(&menu);
+    let new = Menu::new(Id::new("m"), Label("New"));
+    let primary = menu(new.clone().primary());
+    assert!(primary.contains("cn-button cn-button-primary"), "{primary}");
+    assert!(!primary.contains("disabled"), "{primary}");
+    let off = menu(new.clone().ghost().disabled(true));
+    assert!(off.contains("cn-button cn-button-ghost"), "{off}");
+    assert!(off.contains(" disabled class="), "{off}");
+    let item = menu(new.item(Item::link("Stack", "/s").trailing(html! { "Beta" })));
+    assert!(
+        item.contains("Stack<span class=\"cn-menu-after\">Beta</span></a>"),
+        "{item}"
     );
 }
 

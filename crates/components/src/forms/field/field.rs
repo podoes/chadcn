@@ -56,6 +56,24 @@
 //! assert!(region.render().into_string().contains("value=\"us\" selected"));
 //! ```
 //!
+//! ## Forms
+//! A field is submitted under its `name`. A form that holds a password or another secret
+//! needs `method="post"`, also when script sends it: submitted before the scripts run, a
+//! form without it puts every value in the address bar, the history and the server's logs.
+//!
+//! ```
+//! use chadcn::{Attributes, Label};
+//! use chadcn_components::field::PasswordField;
+//! use maud::html;
+//!
+//! let form = html! {
+//!     form method="post" "data-on:submit"="@post('/login')" {
+//!         (PasswordField::new(Label("Password"), "password"))
+//!     }
+//! };
+//! assert!(form.into_string().contains("method=\"post\""));
+//! ```
+//!
 //! ## Secrets
 //! [`SecretField::new`] takes the address that answers a `POST` with the secret as
 //! `text/plain`. Refuse the request unless the person may see it, and send no cached copy.

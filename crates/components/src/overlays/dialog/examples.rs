@@ -10,7 +10,22 @@ use maud::{Markup, html};
 
 use crate::states::{Example, row};
 
-pub(crate) const STATES: &[Example] = &[("closed", dialog_confirm), ("open", dialog_form)];
+pub(crate) const STATES: &[Example] = &[
+    ("closed", dialog_confirm),
+    ("open", dialog_form),
+    ("wide", dialog_wide),
+];
+
+fn dialog_wide() -> Markup {
+    const ID: Id<'static> = Id::new("compare-plans");
+    row(&html! {
+        (Button::new("Compare").opens(ID))
+        (Dialog::new(ID, "Compare recipes")
+            .wide()
+            .body(html! { p { "Room for two columns; on a phone this is a sheet from the bottom." } })
+            .footer(html! { (Button::new("Done").closes(ID)) }))
+    })
+}
 
 fn dialog_confirm() -> Markup {
     const ID: Id<'static> = Id::new("delete-app");
