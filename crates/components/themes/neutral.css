@@ -28,6 +28,11 @@
   --cn-warning-text: light-dark(#8a5000, #f2c078);
   --cn-focus: light-dark(#2457d6, #84aaff);
   --cn-overlay: light-dark(#0b0b0d59, #000000a6);
+  --cn-data-1: light-dark(#3f3f46, #e4e4e7);
+  --cn-data-2: light-dark(#71717a, #a1a1ab);
+  --cn-data-3: light-dark(#97979f, #797983);
+  --cn-data-4: light-dark(#bcbcc3, #575760);
+  --cn-data-5: light-dark(#dadade, #3c3c44);
 
   --cn-radius-xs: 5px;
   --cn-radius-sm: 7px;
