@@ -4,6 +4,7 @@
   if (state === "open") {
     document.querySelector("dialog[data-ui]")?.showModal();
     document.querySelector('[popovertarget]:not([popovertargetaction="hide"])')?.click();
+    document.querySelector(".cn-combobox-input")?.click();
   }
   if (state === "open" || state === "focus") {
     document.querySelector("[data-gallery-focus]")?.focus({ focusVisible: true });

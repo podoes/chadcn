@@ -61,6 +61,10 @@ const ALIASES: &[(&str, &str)] = &[
     ("notification", "toast"),
     ("banner", "notice"),
     ("status", "badge"),
+    ("autocomplete", "combobox"),
+    ("typeahead", "combobox"),
+    ("searchable", "combobox"),
+    ("unsaved", "save_bar"),
 ];
 
 const STOPWORDS: &[&str] = &[

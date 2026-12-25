@@ -21,6 +21,7 @@ cargo install --path crates/registry
 cd my-app && chadcn init          # then `use ui::button::Button;`
 chadcn find delete confirm        # which component, in which file
 chadcn eject button               # own its source; call sites stay as they are
+chadcn remove button             # back to the library's version
 cargo run --example gallery        # in this repository: every component and state
 ```
 

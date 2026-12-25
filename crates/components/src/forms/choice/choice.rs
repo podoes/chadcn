@@ -135,9 +135,9 @@ macro_rules! toggle_setters {
             self
         }
 
-        /// Muted text under the label.
-        pub fn help(mut self, help: &'a str) -> Self {
-            self.0.frame.help = Some(help);
+        /// Muted text under the label. Takes text, or inline markup such as a link.
+        pub fn help(mut self, help: impl Render) -> Self {
+            self.0.frame.help = Some(help.render());
             self
         }
 
@@ -284,9 +284,9 @@ impl<'a> Segmented<'a> {
         self
     }
 
-    /// Muted text under the control.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
+    /// Muted text under the control. Takes text, or inline markup such as a link.
+    pub fn help(mut self, help: impl Render) -> Self {
+        self.frame.help = Some(help.render());
         self
     }
 
@@ -400,9 +400,9 @@ impl<'a> RadioCards<'a> {
         self
     }
 
-    /// Muted text under the cards.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
+    /// Muted text under the cards. Takes text, or inline markup such as a link.
+    pub fn help(mut self, help: impl Render) -> Self {
+        self.frame.help = Some(help.render());
         self
     }
 

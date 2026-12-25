@@ -1,7 +1,7 @@
 // `closedby` where the browser lacks it, and the guard for typed input.
 (() => {
   const fields = (dialog) =>
-    [...dialog.querySelectorAll("input:not([type=hidden]), textarea, select")].filter(
+    [...dialog.querySelectorAll("input:not([type=hidden]), textarea:not([readonly]), select")].filter(
       (field) => field.closest("dialog") === dialog,
     );
   const values = (dialog) =>

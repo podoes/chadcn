@@ -2,16 +2,17 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 87] = [
+const NEEDS: [(&str, &str); 100] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
-    ("pick a region from a long dropdown", "field"),
+    ("pick a region from a long dropdown", "combobox"),
+    ("a native select dropdown", "field"),
     ("yes or no in a form", "choice"),
     ("turn a setting on or off", "choice"),
     ("accept the terms", "choice"),
-    ("confirm deletion", "dialog"),
-    ("are you sure before destroying", "dialog"),
+    ("confirm deletion", "confirm_dialog"),
+    ("are you sure before destroying", "confirm_dialog"),
     ("modal form", "dialog"),
     ("secret input", "field"),
     ("password", "field"),
@@ -33,7 +34,7 @@ const NEEDS: [(&str, &str); 87] = [
     ("a link that looks like a button", "button"),
     ("start a deploy when pressed", "button"),
     ("trash icon", "icon"),
-    ("warn before leaving", "dialog"),
+    ("warn before leaving", "save_bar"),
     ("show a success notice", "notice"),
     ("progress indicator while deploying", "steps"),
     ("search box", "search_field"),
@@ -90,6 +91,18 @@ const NEEDS: [(&str, &str); 87] = [
     ("ctrl k window", "command_menu"),
     ("jump anywhere with the keyboard", "command_menu"),
     ("command palette", "command_menu"),
+    ("unsaved changes bar", "save_bar"),
+    ("save or discard a settings form", "save_bar"),
+    ("type the name to delete", "confirm_dialog"),
+    ("danger zone delete server", "confirm_dialog"),
+    ("copy a connection string", "field"),
+    ("reveal an api key", "field"),
+    ("show a stored secret", "field"),
+    ("searchable select", "combobox"),
+    ("autocomplete a long list", "combobox"),
+    ("typeahead to choose a repository", "combobox"),
+    ("dropdown with a search box", "combobox"),
+    ("help text with a link under a field", "field"),
 ];
 
 #[test]

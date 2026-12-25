@@ -1,0 +1,35 @@
+.cn-combobox-box { position: relative; }
+.cn-combobox-input { padding-right: 40px; text-overflow: ellipsis; }
+.cn-combobox-box > .cn-icon { position: absolute; top: 50%; right: 14px; translate: 0 -50%; color: var(--cn-ink-muted); cursor: pointer; }
+.cn-combobox-popup {
+  position: fixed;
+  inset: auto;
+  max-width: calc(100vw - 16px);
+  max-height: min(320px, calc(100dvh - 24px));
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-raised);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-float);
+  font: 400 var(--cn-text-md) / 22px var(--cn-font-sans);
+}
+.cn-combobox-group { padding: 8px 11px 4px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-weight: 600; overflow-wrap: anywhere; }
+.cn-combobox-option { display: flex; flex-direction: column; min-height: 38px; justify-content: center; padding: 6px 11px; border-radius: var(--cn-radius-sm); cursor: pointer; overflow-wrap: anywhere; }
+.cn-combobox-option small { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 18px; }
+.cn-combobox-option:hover { background: var(--cn-hover); }
+.cn-combobox-option[aria-selected="true"] { background: var(--cn-selected); font-weight: 600; }
+.cn-combobox-option[data-cn-active] { outline: 2px solid var(--cn-focus); outline-offset: -2px; }
+.cn-combobox-option[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.cn-combobox-empty { padding: 0 11px; color: var(--cn-ink-muted); }
+.cn-combobox-empty:not(:empty) { padding-block: 8px; }
+@media (forced-colors: active) {
+  .cn-combobox-popup { border: 2px solid CanvasText; }
+  .cn-combobox-option[aria-selected="true"] { border: 1px solid Highlight; }
+  .cn-combobox-option[data-cn-active] { outline-color: Highlight; }
+}
+/* Shown only without script; with it the box above takes its place. */
+.cn-combobox-native select { text-overflow: ellipsis; }
+.cn-combobox-list { display: flex; flex-direction: column; }

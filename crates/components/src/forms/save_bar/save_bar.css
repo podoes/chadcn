@@ -1,0 +1,25 @@
+.cn-save-bar { position: sticky; bottom: var(--cn-space-3); z-index: 2; font-family: var(--cn-font-sans); }
+.cn-save-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cn-space-3);
+  padding: var(--cn-space-3) var(--cn-space-4);
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-raised);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-float);
+  font-size: var(--cn-text-md);
+  transition: opacity var(--cn-dur) var(--cn-ease), translate var(--cn-dur) var(--cn-ease), display var(--cn-dur) allow-discrete;
+}
+@starting-style { .cn-save-panel { opacity: 0; translate: 0 12px; } }
+.cn-save-text { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.cn-save-count { color: var(--cn-ink-muted); }
+.cn-save-actions { display: flex; flex-wrap: wrap; gap: var(--cn-space-2); margin-left: auto; }
+/* Without script the bar stays: it is the form's only way to be sent. */
+@media (scripting: enabled) {
+  .cn-save-bar:not([data-dirty]):not(:has([role="alert"]:not([hidden]))) .cn-save-panel { display: none; }
+}
+@media (forced-colors: active) { .cn-save-panel { border: 2px solid CanvasText; } }

@@ -269,6 +269,59 @@ impl App {
             .filter(|name| *name != "theme")
     }
 
+    /// Puts ejected components back to the library's: deletes the copies, and `ui` uses
+    /// the library under the same paths again. Files the app added to a component's folder
+    /// stay.
+    ///
+    /// Every name is checked before the first file is deleted.
+    ///
+    /// # Errors
+    /// If a name was not ejected, a copy was changed (or the registry no longer has the
+    /// component) without `force`, or a file cannot be read or deleted.
+    pub fn remove(&mut self, names: &[&str], force: bool) -> Result<Vec<String>, Error> {
+        let mut found = Vec::with_capacity(names.len());
+        for name in names {
+            let name = name.replace('-', "_");
+            let Some(files) = self
+                .config
+                .components
+                .get(&name)
+                .filter(|_| name != "theme")
+            else {
+                return Err(Error::NotEjected(name));
+            };
+            if !force {
+                if catalog::component(&name).is_err() {
+                    return Err(Error::Gone(name));
+                }
+                for (file, installed) in files {
+                    let local = self.local(file);
+                    match std::fs::read_to_string(&local) {
+                        Ok(text) if hex(&text) != *installed => return Err(Error::Changed(local)),
+                        Ok(_) => {}
+                        Err(e) if e.kind() == ErrorKind::NotFound => {}
+                        Err(source) => return Err(io(&local, source)),
+                    }
+                }
+            }
+            if !found.contains(&name) {
+                found.push(name);
+            }
+        }
+        for name in &found {
+            let files = self.config.components.remove(name).unwrap_or_default();
+            for file in files.keys() {
+                remove(&self.local(file))?;
+                remove(&self.base(file))?;
+            }
+            // Only an empty folder goes; a failure means the app keeps something there.
+            let _ = std::fs::remove_dir(self.local(name));
+            let _ = std::fs::remove_dir(self.base(name));
+        }
+        self.finish()?;
+        Ok(found)
+    }
+
     /// Where the app's own files and the registry differ.
     ///
     /// # Errors

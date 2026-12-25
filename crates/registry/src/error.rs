@@ -7,6 +7,15 @@ pub enum Error {
     /// No component has this name.
     #[error("there is no component `{0}`; `chadcn list` shows the names")]
     UnknownComponent(String),
+    /// The component to remove was not ejected.
+    #[error("`{0}` is not ejected here; the app already uses the library's")]
+    NotEjected(String),
+    /// A copy to remove has edits.
+    #[error("{} was changed; `chadcn diff` shows how. Add --force to delete the changes", .0.display())]
+    Changed(PathBuf),
+    /// A copy of a component the library dropped cannot go back to it.
+    #[error("the registry no longer has `{0}`; add --force to delete the copy")]
+    Gone(String),
     /// No theme has this name.
     #[error("there is no theme `{name}`; use one of {themes}")]
     UnknownTheme {
