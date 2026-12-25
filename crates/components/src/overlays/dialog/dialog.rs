@@ -7,7 +7,8 @@
 //! ## Use instead
 //! - A message that needs no answer: use [`Toast`](super::toast::Toast).
 //! - A short list of actions: use [`Menu`](super::menu::Menu).
-//! - A long or multi step form: give it a page.
+//! - A long or multi step form: give it a page. A comparison or a table that needs room but
+//!   belongs to the page behind it: `Dialog::wide`.
 //!
 //! ## Accessibility
 //! - Named by its title; the browser traps focus, returns it and closes on Escape.
@@ -59,6 +60,7 @@ pub struct Dialog<'a> {
     body: Markup,
     footer: Markup,
     guarded: bool,
+    wide: bool,
     attrs: Attrs,
 }
 
@@ -72,6 +74,7 @@ impl<'a> Dialog<'a> {
             body: Markup::default(),
             footer: Markup::default(),
             guarded: true,
+            wide: false,
             attrs: Attrs::default(),
         }
     }
@@ -91,6 +94,12 @@ impl<'a> Dialog<'a> {
     /// The actions, the safe one first.
     pub fn footer(mut self, footer: Markup) -> Self {
         self.footer = footer;
+        self
+    }
+
+    /// 760px for content that needs room; on a phone, a sheet from the bottom edge.
+    pub fn wide(mut self) -> Self {
+        self.wide = true;
         self
     }
 
@@ -118,7 +127,10 @@ impl Render for Dialog<'_> {
             .attr("closedby", "any")
             .attr("aria-labelledby", &title_id)
             .maybe("aria-describedby", description_id.as_deref())
-            .finish(&["cn-dialog"], &self.attrs);
+            .finish(
+                &["cn-dialog", if self.wide { "cn-dialog-wide" } else { "" }],
+                &self.attrs,
+            );
         html! {
             header class="cn-dialog-head" {
                 div {

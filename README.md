@@ -57,6 +57,9 @@ tree: ...
 `--compare before.png` shows what changed against an earlier screenshot or a design frame.
 It names the areas, and writes a picture with the changed pixels in magenta.
 
+`--cookie session=…` (repeatable) looks at a page behind a sign-in. The value goes only to
+the host that is looked at and is never printed.
+
 **Short docs for an agent's context.** Every component, read from your app's copy where you
 ejected one, so your changes are in it. Printed only; nothing is written into your project.
 

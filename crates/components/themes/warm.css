@@ -4,6 +4,7 @@
 :root {
   --cn-bg: light-dark(#f5f1ea, #141210);
   --cn-surface: light-dark(#ffffff, #1c1916);
+  --cn-sidebar: light-dark(#fbf9f5, #1f1b18);
   --cn-raised: light-dark(#ffffff, #26211d);
   --cn-field: light-dark(#ffffff, #2a2521);
   --cn-hover: light-dark(#eee9e0, #322c27);

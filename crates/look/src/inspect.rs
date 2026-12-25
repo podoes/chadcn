@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::report::{Difference, Finding, Region, Report, View};
-use crate::{Error, Key, Page, base64};
+use crate::{Cookie, Error, Key, Page, base64};
 
 const AUDIT: &str = include_str!("audit.js");
 const COMPARE: &str = include_str!("compare.js");
@@ -50,6 +50,8 @@ pub struct Options {
     pub out: PathBuf,
     /// A PNG to compare each screenshot with.
     pub reference: Option<PathBuf>,
+    /// Sent to the host of the address, for a page behind a sign-in.
+    pub cookies: Vec<Cookie>,
 }
 
 impl Default for Options {
@@ -59,6 +61,7 @@ impl Default for Options {
             scheme: None,
             out: std::env::temp_dir().join("chadcn-shots"),
             reference: None,
+            cookies: Vec::new(),
         }
     }
 }
@@ -120,6 +123,9 @@ pub fn inspect(page: &mut Page, url: &str, options: &Options) -> Result<Report, 
     })?;
     // Read before anything is written: it may be the screenshot of an earlier run.
     let reference = options.reference.as_deref().map(read).transpose()?;
+    for cookie in &options.cookies {
+        page.set_cookie(url, cookie)?;
+    }
     let name = slug(url);
     let mut views = Vec::with_capacity(options.widths.len());
     for &width in &options.widths {

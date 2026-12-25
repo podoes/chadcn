@@ -7,6 +7,8 @@
 //! - `Segmented` for one of two to five short options, such as a period or a view.
 //!
 //! ## Use instead
+//! - Cards with a tag, more lines or an option that cannot be picked: add [`RadioCard`]s
+//!   with `RadioCards::item`.
 //! - One of many short options: use [`SelectField`](super::field::SelectField).
 //! - An action: use [`Button`](super::button::Button).
 //!
@@ -41,6 +43,23 @@
 //! ```
 //! ```
 //! use chadcn::{Attributes, Label};
+//! use chadcn_components::badge::Badge;
+//! use chadcn_components::choice::{RadioCard, RadioCards};
+//! use maud::{Render, html};
+//!
+//! let recipe = RadioCards::new(Label("Recipe"), "recipe")
+//!     .item(
+//!         RadioCard::new("q4", "Q4 · llama.cpp", "Download 4 GB")
+//!             .tag(Badge::new("Fits").render())
+//!             .details(html! { "Verified on this server." }),
+//!     )
+//!     .item(RadioCard::new("f16", "F16 · vLLM", "Needs a larger GPU.").disabled(true))
+//!     .stacked()
+//!     .attr("data-bind:recipe", "");
+//! assert!(recipe.render().into_string().contains("disabled"));
+//! ```
+//! ```
+//! use chadcn::{Attributes, Label};
 //! use chadcn_components::choice::Segmented;
 //! use maud::Render;
 //!
@@ -54,7 +73,7 @@
 //! ```
 
 use chadcn::{Attributes, Attrs, Icon, Label, Tag};
-use maud::Render;
+use maud::{Markup, Render};
 
 use super::field::Frame;
 
@@ -355,11 +374,57 @@ impl Render for Segmented<'_> {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
-struct Card<'a> {
+/// One option of [`RadioCards`] that needs more than a title and a sentence.
+#[derive(Debug, Clone)]
+#[must_use = "a card does nothing until a group holds it"]
+pub struct RadioCard<'a> {
     value: &'a str,
     title: &'a str,
     description: &'a str,
+    tag: Markup,
+    details: Markup,
+    disabled: bool,
+    autofocus: bool,
+}
+
+impl<'a> RadioCard<'a> {
+    /// An option that submits `value`.
+    pub fn new(value: &'a str, title: &'a str, description: &'a str) -> Self {
+        Self {
+            value,
+            title,
+            description,
+            tag: Markup::default(),
+            details: Markup::default(),
+            disabled: false,
+            autofocus: false,
+        }
+    }
+
+    /// Something small beside the title, such as a `Badge`. It is read with the title.
+    pub fn tag(mut self, tag: Markup) -> Self {
+        self.tag = tag;
+        self
+    }
+
+    /// More under the sentence. It is inside the label, so only inline markup: no links,
+    /// controls or paragraphs; lines are `<span>`s.
+    pub fn details(mut self, details: Markup) -> Self {
+        self.details = details;
+        self
+    }
+
+    /// Shown but cannot be picked; say why in the description.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    /// Takes the focus when the page or its dialog opens.
+    pub fn autofocus(mut self, autofocus: bool) -> Self {
+        self.autofocus = autofocus;
+        self
+    }
 }
 
 /// One of a few options, each drawn as a card. Attributes go on every radio input, so
@@ -368,8 +433,10 @@ struct Card<'a> {
 #[must_use = "a component does nothing until it is rendered"]
 pub struct RadioCards<'a> {
     frame: Frame<'a>,
-    cards: Vec<Card<'a>>,
+    cards: Vec<RadioCard<'a>>,
     selected: Option<&'a str>,
+    stacked: bool,
+    hide_label: bool,
     attrs: Attrs,
 }
 
@@ -380,17 +447,32 @@ impl<'a> RadioCards<'a> {
             frame: Frame::new(label, name),
             cards: Vec::new(),
             selected: None,
+            stacked: false,
+            hide_label: false,
             attrs: Attrs::default(),
         }
     }
 
     /// Adds an option.
-    pub fn card(mut self, value: &'a str, title: &'a str, description: &'a str) -> Self {
-        self.cards.push(Card {
-            value,
-            title,
-            description,
-        });
+    pub fn card(self, value: &'a str, title: &'a str, description: &'a str) -> Self {
+        self.item(RadioCard::new(value, title, description))
+    }
+
+    /// Adds an option with a tag, more content or a state of its own.
+    pub fn item(mut self, card: RadioCard<'a>) -> Self {
+        self.cards.push(card);
+        self
+    }
+
+    /// The label is read but not shown, when what is around says what is chosen.
+    pub fn hide_label(mut self) -> Self {
+        self.hide_label = true;
+        self
+    }
+
+    /// One card under the other, for options that are long or compared line by line.
+    pub fn stacked(mut self) -> Self {
+        self.stacked = true;
         self
     }
 
@@ -439,9 +521,17 @@ impl Render for RadioCards<'_> {
             .maybe("aria-describedby", frame.described_by())
             .flag("disabled", frame.disabled)
             .finish(&["cn-field", "cn-fieldset"], &Attrs::default());
-        out.push_str("<legend class=\"cn-label\">");
+        out.push_str(if self.hide_label {
+            "<legend class=\"cn-sr\">"
+        } else {
+            "<legend class=\"cn-label\">"
+        });
         frame.label.0.render_to(out);
-        out.push_str("</legend><div class=\"cn-cards\">");
+        out.push_str(if self.stacked {
+            "</legend><div class=\"cn-cards cn-cards-stacked\">"
+        } else {
+            "</legend><div class=\"cn-cards\">"
+        });
         for card in &self.cards {
             out.push_str("<label class=\"cn-radio-card\">");
             Tag::open(out, "input")
@@ -451,12 +541,25 @@ impl Render for RadioCards<'_> {
                 .maybe("aria-invalid", frame.invalid())
                 .flag("checked", self.selected == Some(card.value))
                 .flag("required", frame.required)
+                .flag("disabled", card.disabled)
+                .flag("autofocus", card.autofocus)
                 .finish(&["cn-radio"], &self.attrs);
             out.push_str("<span class=\"cn-radio-title\">");
             card.title.render_to(out);
+            if !card.tag.0.is_empty() {
+                // The space keeps the two apart in the name that is read.
+                out.push(' ');
+                card.tag.render_to(out);
+            }
             out.push_str("</span><span class=\"cn-radio-text\">");
             card.description.render_to(out);
-            out.push_str("</span></label>");
+            out.push_str("</span>");
+            if !card.details.0.is_empty() {
+                out.push_str("<span class=\"cn-radio-text cn-radio-details\">");
+                card.details.render_to(out);
+                out.push_str("</span>");
+            }
+            out.push_str("</label>");
         }
         out.push_str("</div>");
         frame.messages(out);

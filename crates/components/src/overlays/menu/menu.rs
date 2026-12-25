@@ -29,6 +29,17 @@
 //! ```
 //! ```
 //! use chadcn::{Id, Label};
+//! use chadcn_components::badge::Badge;
+//! use chadcn_components::menu::{Item, Menu};
+//! use maud::Render;
+//!
+//! let new = Menu::new(Id::new("new"), Label("New"))
+//!     .primary()
+//!     .item(Item::link("Stack", "/stacks/new").trailing(Badge::new("Beta").render()));
+//! assert!(new.render().into_string().contains("cn-button-primary"));
+//! ```
+//! ```
+//! use chadcn::{Id, Label};
 //! use chadcn_components::{icon, menu::{Item, Menu}};
 //! use maud::Render;
 //!
@@ -53,6 +64,7 @@ pub struct Item<'a> {
     opens: Option<Id<'a>>,
     danger: bool,
     disabled: bool,
+    trailing: Markup,
     attrs: Attrs,
 }
 
@@ -66,6 +78,7 @@ impl<'a> Item<'a> {
             opens: None,
             danger: false,
             disabled: false,
+            trailing: Markup::default(),
             attrs: Attrs::default(),
         }
     }
@@ -81,6 +94,12 @@ impl<'a> Item<'a> {
     /// An icon before the text.
     pub fn icon(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    /// A tag or a mark at the end of the row. It is read as part of the item's name.
+    pub fn trailing(mut self, trailing: Markup) -> Self {
+        self.trailing = trailing;
         self
     }
 
@@ -138,6 +157,11 @@ impl Render for Item<'_> {
             icon.render_to(out);
         }
         self.text.render_to(out);
+        if !self.trailing.0.is_empty() {
+            out.push_str("<span class=\"cn-menu-after\">");
+            self.trailing.render_to(out);
+            out.push_str("</span>");
+        }
         out.push_str(element);
     }
 }
@@ -158,6 +182,8 @@ pub struct Menu<'a> {
     label: Label<'a>,
     icon: Option<Icon>,
     align_end: bool,
+    variant: &'static str,
+    disabled: bool,
     trigger: Option<(&'a str, Markup)>,
     entries: Vec<Entry<'a>>,
     attrs: Attrs,
@@ -171,6 +197,8 @@ impl<'a> Menu<'a> {
             label,
             icon: None,
             align_end: false,
+            variant: "cn-button-secondary",
+            disabled: false,
             trigger: None,
             entries: Vec::new(),
             attrs: Attrs::default(),
@@ -180,6 +208,24 @@ impl<'a> Menu<'a> {
     /// Draws the button as this icon; the label stays its accessible name.
     pub fn icon_only(mut self, icon: Icon) -> Self {
         self.icon = Some(icon);
+        self
+    }
+
+    /// The button opens the main action of a view, as a primary `Button` does.
+    pub fn primary(mut self) -> Self {
+        self.variant = "cn-button-primary";
+        self
+    }
+
+    /// The button has no outline, for a row of a list or a toolbar.
+    pub fn ghost(mut self) -> Self {
+        self.variant = "cn-button-ghost";
+        self
+    }
+
+    /// The menu cannot be opened.
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
         self
     }
 
@@ -237,7 +283,7 @@ impl Render for Menu<'_> {
             Some((class, _)) => [class, "", ""],
             None => [
                 "cn-button",
-                "cn-button-secondary",
+                self.variant,
                 if self.icon.is_some() {
                     "cn-button-square"
                 } else {
@@ -255,6 +301,7 @@ impl Render for Menu<'_> {
                 "aria-label",
                 (self.icon.is_some() || drawn.is_some()).then_some(self.label.0),
             )
+            .flag("disabled", self.disabled)
             .finish(&classes, &self.attrs);
         if let Some((_, content)) = drawn {
             content.render_to(out);

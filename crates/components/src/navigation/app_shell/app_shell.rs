@@ -48,7 +48,8 @@ use super::icon::{self, Icon};
 
 const MENU: Icon = Icon::new(r#"<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>"#);
 
-/// The frame around a page. Attributes go on its root.
+/// The frame around a page. Attributes go on its root. The sidebar is `--cn-sidebar-width`
+/// wide (234px) and `--cn-sidebar` colours it, when a theme or the app sets them.
 #[derive(Debug, Clone)]
 #[must_use = "a component does nothing until it is rendered"]
 pub struct AppShell<'a> {

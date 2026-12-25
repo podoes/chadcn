@@ -33,6 +33,11 @@ fn fields_filled() -> Markup {
     column(&html! {
         (Input::new(Label("Domain"), "domain").kind(InputKind::Url)
             .value("https://api.example.com"))
+        (SelectField::new(Label("Runs on"), "runs-on")
+            .group("Your servers").option("fsn", "fsn-1").disabled_option("nbg", "nbg-1 (offline)")
+            .group("Lent to you").option("ada", "ada-1 (by Ada)"))
+        (Input::new(Label("Restore to (UTC)"), "restore-to").kind(InputKind::DateTime)
+            .value("2026-12-24T18:30"))
         (TextArea::new(Label("Deploy script"), "script")
             .value("cargo build --release\n./target/release/api").help("Runs before the health check."))
     })

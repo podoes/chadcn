@@ -20,7 +20,8 @@ pub enum Rule {
     UnknownClass,
     /// A class name put together at run time, which cannot be checked.
     BuiltClass,
-    /// A `var(--cn-*)` no stylesheet defines.
+    /// A `var(--cn-*)` no stylesheet defines. With a fallback it is a setting an app may
+    /// make, not a mistake.
     UnknownToken,
     /// A colour written outside the theme.
     RawColour,
@@ -171,7 +172,10 @@ pub fn app(dir: &Path, extra_css: &[&str]) -> io::Result<Vec<Finding>> {
                 continue;
             }
             for (at, token) in words(line, "--cn-") {
-                if line[..at].ends_with("var(") && !tokens.contains(token) {
+                if line[..at].ends_with("var(")
+                    && !line[at + token.len()..].trim_start().starts_with(',')
+                    && !tokens.contains(token)
+                {
                     report(Rule::UnknownToken, token);
                 }
             }

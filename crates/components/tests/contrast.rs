@@ -9,7 +9,8 @@ const THEMES: [(&str, &str); 2] = [
 ];
 
 /// Surfaces text and controls sit on.
-const GROUNDS: [&str; 4] = ["bg", "surface", "raised", "field"];
+/// A theme without a `sidebar` colour draws it as `surface`.
+const GROUNDS: [&str; 5] = ["bg", "surface", "raised", "field", "sidebar"];
 
 type Rgb = [f64; 3];
 
@@ -75,7 +76,7 @@ fn every_theme_meets_aa() {
                     ));
                 }
             };
-            for ground in GROUNDS {
+            for ground in GROUNDS.into_iter().filter(|g| t.contains_key(g)) {
                 for text in [
                     "ink",
                     "ink-strong",

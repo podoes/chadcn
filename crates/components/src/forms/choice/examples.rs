@@ -1,9 +1,10 @@
 //! The states of `choice` in the gallery, by name.
 
 use chadcn::{Attributes, Label};
-use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
+use chadcn_components::badge::{Badge, Tone};
+use chadcn_components::choice::{Checkbox, RadioCard, RadioCards, Segmented, Switch};
 use chadcn_components::icon;
-use maud::{Markup, html};
+use maud::{Markup, Render, html};
 
 use crate::states::{Example, column};
 
@@ -12,6 +13,7 @@ pub(crate) const STATES: &[Example] = &[
     ("disabled", choices_disabled),
     ("error", choices_error),
     ("radio-cards", radio_cards),
+    ("radio-cards-rich", radio_cards_rich),
     ("segmented", segmented),
     ("segmented-disabled", segmented_disabled),
     ("focus", segmented_focus),
@@ -77,5 +79,18 @@ fn radio_cards() -> Markup {
             .card("image", "Container image", "Run an image from a registry.")
             .card("compose", "Compose file", "Several containers at once.")
             .selected("git"))
+    })
+}
+
+fn radio_cards_rich() -> Markup {
+    column(&html! {
+        (RadioCards::new(Label("Recipe"), "recipe")
+            .item(RadioCard::new("q4", "Q4 · llama.cpp", "Download 4.4 GB · needs about 6 GB")
+                .tag(Badge::new("Fits").tone(Tone::Success).render())
+                .details(html! { span { "Runs on the GPU." } span { "Verified on this server." } }))
+            .item(RadioCard::new("f16", "F16 · vLLM", "Needs more memory than this server has.")
+                .disabled(true))
+            .selected("q4")
+            .stacked())
     })
 }
