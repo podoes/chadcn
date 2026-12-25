@@ -20,6 +20,8 @@ mod chart;
 mod choice;
 #[path = "../../src/display/code_block/examples.rs"]
 mod code_block;
+#[path = "../../src/forms/combobox/examples.rs"]
+mod combobox;
 #[path = "../../src/overlays/command_menu/examples.rs"]
 mod command_menu;
 #[path = "../../src/overlays/confirm_dialog/examples.rs"]
@@ -95,6 +97,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("chart", chart::STATES),
     ("choice", choice::STATES),
     ("code_block", code_block::STATES),
+    ("combobox", combobox::STATES),
     ("command_menu", command_menu::STATES),
     ("confirm_dialog", confirm_dialog::STATES),
     ("date_picker", date_picker::STATES),

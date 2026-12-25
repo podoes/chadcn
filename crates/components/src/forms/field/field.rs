@@ -10,6 +10,8 @@
 //! ## Use instead
 //! - Yes or no in a form that is saved: use [`Checkbox`](super::choice::Checkbox).
 //! - A setting that applies at once: use [`Switch`](super::choice::Switch).
+//! - A long list to pick from, or options the server searches: use
+//!   [`Combobox`](super::combobox::Combobox). A short list is a [`SelectField`].
 //! - Searching or filtering by typing: use [`SearchField`](super::search_field::SearchField).
 //! - A small count: use [`Stepper`](super::stepper::Stepper).
 //! - A rough amount in a range: use [`Slider`](super::slider::Slider).
