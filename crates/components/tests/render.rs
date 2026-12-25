@@ -1,13 +1,16 @@
 //! What each component renders: the accessibility contract, escaping and forwarding.
 
 use chadcn::{Attributes, Id, Label};
+use chadcn_components::app_shell::AppShell;
 use chadcn_components::avatar::Avatar;
 use chadcn_components::badge::{Badge, Tone};
+use chadcn_components::breadcrumb::Breadcrumb;
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
 use chadcn_components::chart::{AreaChart, BarChart};
 use chadcn_components::choice::{Checkbox, RadioCards, Segmented, Switch};
 use chadcn_components::code_block::CodeBlock;
+use chadcn_components::command_menu::{CommandItem, CommandMenu, CommandResults};
 use chadcn_components::date_picker::DayPicker;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::disclosure::Disclosure;
@@ -20,7 +23,10 @@ use chadcn_components::log_view::{Level, LogLine, LogView};
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::meter::{Meter, ShareMeter};
 use chadcn_components::notice::{Notice, Tone as NoticeTone};
+use chadcn_components::page_head::PageHead;
+use chadcn_components::pagination::Pagination;
 use chadcn_components::search_field::SearchField;
+use chadcn_components::sidebar::{NavFolder, NavGroup, NavItem, Sidebar};
 use chadcn_components::slider::Slider;
 use chadcn_components::stat::Stat;
 use chadcn_components::stepper::Stepper;
@@ -30,6 +36,7 @@ use chadcn_components::tabs::{LinkTabs, TabPanels};
 use chadcn_components::tag::Tag;
 use chadcn_components::toast::{Toast, ToastRegion, Tone as ToastTone};
 use chadcn_components::tooltip::Tooltip;
+use chadcn_components::top_bar::TopBar;
 use chadcn_components::uptime_bar::{Day, UptimeBar};
 use chadcn_components::{icon, toast};
 use maud::{Render, html};
@@ -673,4 +680,159 @@ fn user_text_is_escaped_in_display_components() {
     for html in all {
         assert!(!html.contains("<script>"), "{html}");
     }
+}
+
+#[test]
+fn a_closed_folder_keeps_the_current_and_marked_items_in_sight() {
+    let apps = NavFolder::new(Id::new("apps"), "Apps")
+        .attr("data-on:cn-fold", "save()")
+        .item(NavItem::new("web", "/web"))
+        .folder(
+            NavFolder::new(Id::new("data"), "Data")
+                .item(NavItem::new("db", "/db").current())
+                .item(NavItem::new("cache", "/cache")),
+        );
+    let html = text(&Sidebar::new(Label("Main")).group(NavGroup::new().folder(apps)));
+    assert!(
+        html.contains("<details id=\"apps\" data-cn-open=\"false\" class=\"cn-nav-folder\" data-on:cn-fold=\"save()\">"),
+        "{html}"
+    );
+    let (_, after) = html.rsplit_once("</details>").unwrap();
+    assert!(
+        after.contains("href=\"/db\" aria-current=\"page\""),
+        "{after}"
+    );
+    assert!(
+        !after.contains("/web") && !after.contains("/cache"),
+        "{after}"
+    );
+    assert!(html.contains("2 more"), "{html}");
+}
+
+#[test]
+fn an_item_puts_its_actions_beside_the_link_and_escapes_its_text() {
+    let html = text(
+        &NavItem::new(EVIL, EVIL)
+            .badge(Badge::new("3").render())
+            .actions(html! { button { "Menu" } }),
+    );
+    assert!(!html.contains("<script>"), "{html}");
+    let (link, rest) = html.split_once("</a>").unwrap();
+    assert!(
+        link.contains("cn-badge") && !link.contains("<button"),
+        "{html}"
+    );
+    assert!(rest.contains("<button>Menu</button>"), "{html}");
+}
+
+#[test]
+fn the_shell_ties_its_menu_buttons_to_the_drawer_and_has_a_way_past_it() {
+    let html = text(
+        &AppShell::new(Id::new("shell"), html! { "links" })
+            .top(TopBar::new().end(html! { "me" }).render())
+            .content(PageHead::new(EVIL).render()),
+    );
+    assert!(html.contains("href=\"#shell-content\""), "{html}");
+    assert!(html.contains("<main id=\"shell-content\""), "{html}");
+    assert!(
+        html.contains("id=\"shell-drawer\" popover=\"auto\""),
+        "{html}"
+    );
+    assert_eq!(html.matches("popovertarget=\"shell-drawer\"").count(), 2);
+    assert!(!html.contains("<script>"), "{html}");
+}
+
+#[test]
+fn a_breadcrumb_ends_at_the_current_page_and_marks_the_parent() {
+    let html = text(
+        &Breadcrumb::new(Label("Breadcrumb"), "api")
+            .parent("Projects", "/p")
+            .parent(EVIL, "/p/x"),
+    );
+    assert!(html.contains("aria-current=\"page\">api</span>"), "{html}");
+    assert!(html.contains("cn-crumb-far\"><a href=\"/p\""), "{html}");
+    assert!(
+        html.contains("cn-crumb-parent\"><a href=\"/p/x\""),
+        "{html}"
+    );
+    assert!(!html.contains("<script>"), "{html}");
+}
+
+#[test]
+fn pagination_links_the_ends_and_neighbours_and_clamps_the_page() {
+    let pages = |count, current| {
+        let html = text(&Pagination::new(Label("Pages"), count, "?p={page}").current(current));
+        let shown: Vec<String> = html
+            .split("<li")
+            .skip(1)
+            .filter(|li| !li.contains("aria-label"))
+            .map(|li| {
+                let inner = li.split_once('>').unwrap().1.split("</li>").next().unwrap();
+                inner
+                    .replace("</a>", "")
+                    .rsplit('>')
+                    .next()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect();
+        (shown.join(" "), html)
+    };
+    assert_eq!(pages(11, 6).0, "1 … 5 6 7 … 11");
+    assert_eq!(pages(11, 4).0, "1 2 3 4 5 … 11");
+    assert_eq!(pages(0, 7).0, "1");
+    assert_eq!(
+        pages(u32::MAX, u32::MAX).0,
+        format!("1 … {} {}", u32::MAX - 1, u32::MAX)
+    );
+    let (_, first) = pages(3, 1);
+    assert!(
+        first.contains("<a role=\"link\" aria-disabled=\"true\" aria-label=\"Previous page\""),
+        "{first}"
+    );
+    assert!(first.contains("href=\"?p=2\" rel=\"next\""), "{first}");
+}
+
+#[test]
+#[should_panic(expected = "put {page} in the href")]
+fn pagination_refuses_an_href_without_a_page() {
+    let _ = Pagination::new(Label("Pages"), 3, "/deploys");
+}
+
+#[test]
+fn the_command_window_is_a_combobox_over_the_results_it_is_given() {
+    let id = Id::new("search");
+    let results = CommandResults::new(id)
+        .group("Apps")
+        .item(CommandItem::link(EVIL, "/a").detail(EVIL))
+        .group("Actions")
+        .item(CommandItem::button("Deploy"));
+    let html = text(
+        &CommandMenu::new(id, Label("Search"))
+            .results(results)
+            .attr("data-bind:q", ""),
+    );
+    assert!(html.contains("commandfor=\"search\""), "{html}");
+    assert!(html.contains("aria-controls=\"search-list\""), "{html}");
+    assert!(html.contains("data-bind:q=\"\""), "{html}");
+    assert!(
+        html.contains("id=\"search-option-1\" role=\"option\""),
+        "{html}"
+    );
+    assert!(html.contains("2 results"), "{html}");
+    assert_eq!(html.matches("aria-selected=\"true\"").count(), 1);
+    assert!(!html.contains("<script>"), "{html}");
+    let none = text(&CommandResults::new(id).empty(EVIL));
+    assert!(
+        none.contains("cn-empty") && none.contains("0 results"),
+        "{none}"
+    );
+    assert!(!none.contains("<script>"), "{none}");
+}
+
+#[test]
+#[should_panic(expected = "CommandResults::new of the same id")]
+fn the_command_window_refuses_results_made_for_another() {
+    let _ =
+        CommandMenu::new(Id::new("a"), Label("Search")).results(CommandResults::new(Id::new("b")));
 }

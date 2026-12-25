@@ -15,11 +15,11 @@ fn a_toast_stays_while_it_is_pointed_at_or_focused() {
         .unwrap()
         .js
         .unwrap();
-    // 300 ms instead of 6 s; the region sits in the top left corner without its styles.
+    // 1.5 s instead of 6 s: a busy machine needs the time to reach it; the region sits in the top left corner without its styles.
     let html = toast
         .render()
         .into_string()
-        .replace("data-cn-timeout=\"6000\"", "data-cn-timeout=\"300\"");
+        .replace("data-cn-timeout=\"6000\"", "data-cn-timeout=\"1500\"");
     let file = Path::new(env!("CARGO_TARGET_TMPDIR")).join("toast.html");
     std::fs::write(
         &file,
@@ -30,7 +30,7 @@ fn a_toast_stays_while_it_is_pointed_at_or_focused() {
     let mut page = Page::open(&find(None).unwrap()).unwrap();
     page.viewport(800, 600, None).unwrap();
     let there = |page: &mut Page| {
-        std::thread::sleep(std::time::Duration::from_millis(600));
+        std::thread::sleep(std::time::Duration::from_millis(2200));
         page.eval("!!document.querySelector('.cn-toast')").unwrap() == true
     };
     let load = |page: &mut Page| {

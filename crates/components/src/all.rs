@@ -4,10 +4,14 @@ use chadcn::Part;
 
 use crate::Source;
 
+#[path = "navigation/app_shell/app_shell.rs"]
+pub mod app_shell;
 #[path = "display/avatar/avatar.rs"]
 pub mod avatar;
 #[path = "display/badge/badge.rs"]
 pub mod badge;
+#[path = "navigation/breadcrumb/breadcrumb.rs"]
+pub mod breadcrumb;
 #[path = "forms/button/button.rs"]
 pub mod button;
 #[path = "display/card/card.rs"]
@@ -18,6 +22,8 @@ pub mod chart;
 pub mod choice;
 #[path = "display/code_block/code_block.rs"]
 pub mod code_block;
+#[path = "overlays/command_menu/command_menu.rs"]
+pub mod command_menu;
 #[path = "forms/date_picker/date_picker.rs"]
 pub mod date_picker;
 #[path = "overlays/dialog/dialog.rs"]
@@ -44,8 +50,14 @@ pub mod menu;
 pub mod meter;
 #[path = "display/notice/notice.rs"]
 pub mod notice;
+#[path = "navigation/page_head/page_head.rs"]
+pub mod page_head;
+#[path = "navigation/pagination/pagination.rs"]
+pub mod pagination;
 #[path = "forms/search_field/search_field.rs"]
 pub mod search_field;
+#[path = "navigation/sidebar/sidebar.rs"]
+pub mod sidebar;
 #[path = "forms/slider/slider.rs"]
 pub mod slider;
 #[path = "display/stat/stat.rs"]
@@ -64,6 +76,8 @@ pub mod tag;
 pub mod toast;
 #[path = "overlays/tooltip/tooltip.rs"]
 pub mod tooltip;
+#[path = "navigation/top_bar/top_bar.rs"]
+pub mod top_bar;
 #[path = "display/uptime_bar/uptime_bar.rs"]
 pub mod uptime_bar;
 
@@ -71,13 +85,16 @@ pub mod uptime_bar;
 #[rustfmt::skip]
 pub const PARTS: &[Part] = &[
     Part { name: "base", css: include_str!("base.css"), js: include_str!("base.js") },
+    Part { name: "app_shell", css: include_str!("navigation/app_shell/app_shell.css"), js: include_str!("navigation/app_shell/app_shell.js") },
     Part { name: "avatar", css: include_str!("display/avatar/avatar.css"), js: "" },
     Part { name: "badge", css: include_str!("display/badge/badge.css"), js: "" },
+    Part { name: "breadcrumb", css: include_str!("navigation/breadcrumb/breadcrumb.css"), js: "" },
     Part { name: "button", css: include_str!("forms/button/button.css"), js: "" },
     Part { name: "card", css: include_str!("display/card/card.css"), js: "" },
     Part { name: "chart", css: include_str!("display/chart/chart.css"), js: "" },
     Part { name: "choice", css: include_str!("forms/choice/choice.css"), js: "" },
     Part { name: "code_block", css: include_str!("display/code_block/code_block.css"), js: include_str!("display/code_block/code_block.js") },
+    Part { name: "command_menu", css: include_str!("overlays/command_menu/command_menu.css"), js: include_str!("overlays/command_menu/command_menu.js") },
     Part { name: "date_picker", css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js") },
     Part { name: "dialog", css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js") },
     Part { name: "disclosure", css: include_str!("display/disclosure/disclosure.css"), js: "" },
@@ -91,7 +108,10 @@ pub const PARTS: &[Part] = &[
     Part { name: "menu", css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js") },
     Part { name: "meter", css: include_str!("display/meter/meter.css"), js: "" },
     Part { name: "notice", css: include_str!("display/notice/notice.css"), js: "" },
+    Part { name: "page_head", css: include_str!("navigation/page_head/page_head.css"), js: "" },
+    Part { name: "pagination", css: include_str!("navigation/pagination/pagination.css"), js: "" },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
+    Part { name: "sidebar", css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js") },
     Part { name: "slider", css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js") },
     Part { name: "stat", css: include_str!("display/stat/stat.css"), js: "" },
     Part { name: "stepper", css: include_str!("forms/stepper/stepper.css"), js: include_str!("forms/stepper/stepper.js") },
@@ -101,19 +121,23 @@ pub const PARTS: &[Part] = &[
     Part { name: "tag", css: include_str!("display/tag/tag.css"), js: "" },
     Part { name: "toast", css: include_str!("overlays/toast/toast.css"), js: include_str!("overlays/toast/toast.js") },
     Part { name: "tooltip", css: include_str!("overlays/tooltip/tooltip.css"), js: include_str!("overlays/tooltip/tooltip.js") },
+    Part { name: "top_bar", css: include_str!("navigation/top_bar/top_bar.css"), js: "" },
     Part { name: "uptime_bar", css: include_str!("display/uptime_bar/uptime_bar.css"), js: "" },
 ];
 
 /// Every component's files, for tools. An app that does not name it does not link it.
 #[rustfmt::skip]
 pub const SOURCES: &[Source] = &[
+    Source { name: "app_shell", dir: "navigation/app_shell/", rust: include_str!("navigation/app_shell/app_shell.rs"), css: include_str!("navigation/app_shell/app_shell.css"), js: include_str!("navigation/app_shell/app_shell.js"), examples: include_str!("navigation/app_shell/examples.rs") },
     Source { name: "avatar", dir: "display/avatar/", rust: include_str!("display/avatar/avatar.rs"), css: include_str!("display/avatar/avatar.css"), js: "", examples: include_str!("display/avatar/examples.rs") },
     Source { name: "badge", dir: "display/badge/", rust: include_str!("display/badge/badge.rs"), css: include_str!("display/badge/badge.css"), js: "", examples: include_str!("display/badge/examples.rs") },
+    Source { name: "breadcrumb", dir: "navigation/breadcrumb/", rust: include_str!("navigation/breadcrumb/breadcrumb.rs"), css: include_str!("navigation/breadcrumb/breadcrumb.css"), js: "", examples: include_str!("navigation/breadcrumb/examples.rs") },
     Source { name: "button", dir: "forms/button/", rust: include_str!("forms/button/button.rs"), css: include_str!("forms/button/button.css"), js: "", examples: include_str!("forms/button/examples.rs") },
     Source { name: "card", dir: "display/card/", rust: include_str!("display/card/card.rs"), css: include_str!("display/card/card.css"), js: "", examples: include_str!("display/card/examples.rs") },
     Source { name: "chart", dir: "display/chart/", rust: include_str!("display/chart/chart.rs"), css: include_str!("display/chart/chart.css"), js: "", examples: include_str!("display/chart/examples.rs") },
     Source { name: "choice", dir: "forms/choice/", rust: include_str!("forms/choice/choice.rs"), css: include_str!("forms/choice/choice.css"), js: "", examples: include_str!("forms/choice/examples.rs") },
     Source { name: "code_block", dir: "display/code_block/", rust: include_str!("display/code_block/code_block.rs"), css: include_str!("display/code_block/code_block.css"), js: include_str!("display/code_block/code_block.js"), examples: include_str!("display/code_block/examples.rs") },
+    Source { name: "command_menu", dir: "overlays/command_menu/", rust: include_str!("overlays/command_menu/command_menu.rs"), css: include_str!("overlays/command_menu/command_menu.css"), js: include_str!("overlays/command_menu/command_menu.js"), examples: include_str!("overlays/command_menu/examples.rs") },
     Source { name: "date_picker", dir: "forms/date_picker/", rust: include_str!("forms/date_picker/date_picker.rs"), css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js"), examples: include_str!("forms/date_picker/examples.rs") },
     Source { name: "dialog", dir: "overlays/dialog/", rust: include_str!("overlays/dialog/dialog.rs"), css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js"), examples: include_str!("overlays/dialog/examples.rs") },
     Source { name: "disclosure", dir: "display/disclosure/", rust: include_str!("display/disclosure/disclosure.rs"), css: include_str!("display/disclosure/disclosure.css"), js: "", examples: include_str!("display/disclosure/examples.rs") },
@@ -127,7 +151,10 @@ pub const SOURCES: &[Source] = &[
     Source { name: "menu", dir: "overlays/menu/", rust: include_str!("overlays/menu/menu.rs"), css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js"), examples: include_str!("overlays/menu/examples.rs") },
     Source { name: "meter", dir: "display/meter/", rust: include_str!("display/meter/meter.rs"), css: include_str!("display/meter/meter.css"), js: "", examples: include_str!("display/meter/examples.rs") },
     Source { name: "notice", dir: "display/notice/", rust: include_str!("display/notice/notice.rs"), css: include_str!("display/notice/notice.css"), js: "", examples: include_str!("display/notice/examples.rs") },
+    Source { name: "page_head", dir: "navigation/page_head/", rust: include_str!("navigation/page_head/page_head.rs"), css: include_str!("navigation/page_head/page_head.css"), js: "", examples: include_str!("navigation/page_head/examples.rs") },
+    Source { name: "pagination", dir: "navigation/pagination/", rust: include_str!("navigation/pagination/pagination.rs"), css: include_str!("navigation/pagination/pagination.css"), js: "", examples: include_str!("navigation/pagination/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },
+    Source { name: "sidebar", dir: "navigation/sidebar/", rust: include_str!("navigation/sidebar/sidebar.rs"), css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js"), examples: include_str!("navigation/sidebar/examples.rs") },
     Source { name: "slider", dir: "forms/slider/", rust: include_str!("forms/slider/slider.rs"), css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js"), examples: include_str!("forms/slider/examples.rs") },
     Source { name: "stat", dir: "display/stat/", rust: include_str!("display/stat/stat.rs"), css: include_str!("display/stat/stat.css"), js: "", examples: include_str!("display/stat/examples.rs") },
     Source { name: "stepper", dir: "forms/stepper/", rust: include_str!("forms/stepper/stepper.rs"), css: include_str!("forms/stepper/stepper.css"), js: include_str!("forms/stepper/stepper.js"), examples: include_str!("forms/stepper/examples.rs") },
@@ -137,5 +164,6 @@ pub const SOURCES: &[Source] = &[
     Source { name: "tag", dir: "display/tag/", rust: include_str!("display/tag/tag.rs"), css: include_str!("display/tag/tag.css"), js: "", examples: include_str!("display/tag/examples.rs") },
     Source { name: "toast", dir: "overlays/toast/", rust: include_str!("overlays/toast/toast.rs"), css: include_str!("overlays/toast/toast.css"), js: include_str!("overlays/toast/toast.js"), examples: include_str!("overlays/toast/examples.rs") },
     Source { name: "tooltip", dir: "overlays/tooltip/", rust: include_str!("overlays/tooltip/tooltip.rs"), css: include_str!("overlays/tooltip/tooltip.css"), js: include_str!("overlays/tooltip/tooltip.js"), examples: include_str!("overlays/tooltip/examples.rs") },
+    Source { name: "top_bar", dir: "navigation/top_bar/", rust: include_str!("navigation/top_bar/top_bar.rs"), css: include_str!("navigation/top_bar/top_bar.css"), js: "", examples: include_str!("navigation/top_bar/examples.rs") },
     Source { name: "uptime_bar", dir: "display/uptime_bar/", rust: include_str!("display/uptime_bar/uptime_bar.rs"), css: include_str!("display/uptime_bar/uptime_bar.css"), js: "", examples: include_str!("display/uptime_bar/examples.rs") },
 ];

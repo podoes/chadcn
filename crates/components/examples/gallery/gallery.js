@@ -3,7 +3,7 @@
   const state = document.body.dataset.state;
   if (state === "open") {
     document.querySelector("dialog[data-ui]")?.showModal();
-    document.querySelector("[popovertarget]")?.click();
+    document.querySelector('[popovertarget]:not([popovertargetaction="hide"])')?.click();
   }
   if (state === "open" || state === "focus") {
     document.querySelector("[data-gallery-focus]")?.focus({ focusVisible: true });

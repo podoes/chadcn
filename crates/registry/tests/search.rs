@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 72] = [
+const NEEDS: [(&str, &str); 87] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -75,6 +75,21 @@ const NEEDS: [(&str, &str); 72] = [
     ("which days had an outage", "uptime_bar"),
     ("requests over time as a line graph", "chart"),
     ("plot traffic volume per minute", "chart"),
+    ("page layout with a sidebar", "app_shell"),
+    ("drawer navigation on a phone", "app_shell"),
+    ("main navigation links of the app", "sidebar"),
+    ("folders that open and close in the navigation", "sidebar"),
+    ("header bar with search and notifications", "top_bar"),
+    ("account button at the top of every page", "top_bar"),
+    ("show where this page sits", "breadcrumb"),
+    ("way back up to the parent page", "breadcrumb"),
+    ("title of a page with its actions", "page_head"),
+    ("page heading with tabs", "page_head"),
+    ("page numbers under a long list", "pagination"),
+    ("next and previous page", "pagination"),
+    ("ctrl k window", "command_menu"),
+    ("jump anywhere with the keyboard", "command_menu"),
+    ("command palette", "command_menu"),
 ];
 
 #[test]
