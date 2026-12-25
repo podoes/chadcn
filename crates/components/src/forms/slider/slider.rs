@@ -113,9 +113,9 @@ impl<'a> Slider<'a> {
         self
     }
 
-    /// Muted text under the control.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
+    /// Muted text under the control. Takes text, or inline markup such as a link.
+    pub fn help(mut self, help: impl Render) -> Self {
+        self.frame.help = Some(help.render());
         self
     }
 

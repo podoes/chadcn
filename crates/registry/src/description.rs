@@ -337,7 +337,7 @@ fn methods(ty: &mut Type, items: &[ImplItem], variants: &[Variants]) {
         ty.properties.push(Property {
             default: default_of(&types, start.map(String::as_str), variants),
             repeats: body.contains(".push(") || body.contains(".extend("),
-            slot: types.iter().any(|t| t == "Markup"),
+            slot: types.iter().any(|t| t == "Markup" || t == "impl Render"),
             name,
             doc: doc(&method.attrs),
             types,

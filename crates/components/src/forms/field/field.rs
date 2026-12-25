@@ -48,7 +48,7 @@
 //! ```
 
 use chadcn::{Attributes, Attrs, Label, Tag};
-use maud::Render;
+use maud::{Markup, Render};
 
 use super::icon;
 
@@ -61,8 +61,8 @@ pub struct Frame<'a> {
     pub name: &'a str,
     /// The control's id when it is not the name.
     pub id: Option<&'a str>,
-    /// Muted text under the control.
-    pub help: Option<&'a str>,
+    /// Muted text under the control; markup such as a link is allowed.
+    pub help: Option<Markup>,
     /// What is wrong with the value.
     pub error: Option<&'a str>,
     /// The form cannot be sent without it.
@@ -112,7 +112,7 @@ impl<'a> Frame<'a> {
 
     /// Writes the help and error text.
     pub fn messages(&self, out: &mut String) {
-        if let Some(help) = self.help {
+        if let Some(help) = &self.help {
             Tag::open(out, "p")
                 .attr("id", format_args!("{}-help", self.id()))
                 .finish(&["cn-help"], &Attrs::default());
@@ -157,9 +157,9 @@ macro_rules! field_setters {
             self
         }
 
-        /// Muted text under the control.
-        pub fn help(mut self, help: &'a str) -> Self {
-            self.frame.help = Some(help);
+        /// Muted text under the control. Takes text, or inline markup such as a link.
+        pub fn help(mut self, help: impl Render) -> Self {
+            self.frame.help = Some(help.render());
             self
         }
 

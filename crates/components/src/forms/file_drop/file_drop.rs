@@ -91,9 +91,9 @@ impl<'a> FileDrop<'a> {
         self
     }
 
-    /// Muted text under the box.
-    pub fn help(mut self, help: &'a str) -> Self {
-        self.frame.help = Some(help);
+    /// Muted text under the box. Takes text, or inline markup such as a link.
+    pub fn help(mut self, help: impl Render) -> Self {
+        self.frame.help = Some(help.render());
         self
     }
 
