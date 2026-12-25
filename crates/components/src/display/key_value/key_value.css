@@ -1,0 +1,5 @@
+.cn-kv { min-width: 0; margin: 0; color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-kv-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cn-space-1) var(--cn-space-4); padding: var(--cn-space-3) 0; }
+.cn-kv-row + .cn-kv-row { border-top: 1px solid var(--cn-line); }
+.cn-kv-label { min-width: 0; color: var(--cn-ink-muted); overflow-wrap: anywhere; }
+.cn-kv-value { min-width: 0; margin: 0 0 0 auto; text-align: right; overflow-wrap: anywhere; }

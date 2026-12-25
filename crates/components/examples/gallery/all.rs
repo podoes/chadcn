@@ -24,6 +24,8 @@ mod file_drop;
 mod icon;
 #[path = "../../src/display/kbd/examples.rs"]
 mod kbd;
+#[path = "../../src/display/key_value/examples.rs"]
+mod key_value;
 #[path = "../../src/overlays/menu/examples.rs"]
 mod menu;
 #[path = "../../src/forms/search_field/examples.rs"]
@@ -57,6 +59,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("file_drop", file_drop::STATES),
     ("icon", icon::STATES),
     ("kbd", kbd::STATES),
+    ("key_value", key_value::STATES),
     ("menu", menu::STATES),
     ("search_field", search_field::STATES),
     ("slider", slider::STATES),
