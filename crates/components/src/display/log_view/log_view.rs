@@ -3,6 +3,7 @@
 //! ## Use when
 //! - Showing logs or other output that arrives line by line: a deploy, a build, a
 //!   running app.
+//! - Someone has to search a log for one line, or see only its errors.
 //!
 //! ## Use instead
 //! - A fixed text such as a config file: use [`CodeBlock`](super::code_block::CodeBlock).
@@ -13,6 +14,8 @@
 //!   lines are announced politely.
 //! - The level is written on every line; colour only repeats it.
 //! - It follows the end until the reader scrolls up, and again once they scroll back down.
+//! - The tools are ordinary controls: a tick box, a button, radio buttons and a search box.
+//!   Whether the log is live is written, and said when it ends.
 //!
 //! ## Examples
 //! ```
@@ -35,20 +38,48 @@
 //! let next = LogLine::new("valkey is back").time("14:06:13").render().into_string();
 //! assert!(next.starts_with("<div class=\"cn-log-line\">"));
 //! ```
+//!
+//! With [`tools`](LogView::tools) the reader can stop following, copy, keep only a level and
+//! search. The log says "Live" until the pane has the attribute `data-cn-ended`; a signal can
+//! set it:
+//! ```
+//! use chadcn::{Attributes, Id, Label};
+//! use chadcn_components::log_view::LogView;
+//! use maud::Render;
+//!
+//! let build = LogView::new(Id::new("build"), Label("Build log"))
+//!     .title("Build log #148")
+//!     .tools()
+//!     .attr("data-attr:data-cn-ended", "$ended");
+//! assert!(build.render().into_string().contains("Search the log"));
+//! ```
 
 use chadcn::{Attributes, Attrs, Id, Label, Tag};
-use maud::Render;
+use maud::{Markup, Render};
+
+use super::button::{Button, Size};
+use super::choice::Segmented;
+use super::icon;
+use super::search_field::SearchField;
 
 /// How serious a line is.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Level {
+    /// Detail that matters only when looking for a fault.
+    Debug,
     /// Something happened.
     #[default]
     Info,
+    /// The start of the next part of the work.
+    Step,
+    /// Something went well.
+    Success,
     /// Something is wrong but it goes on.
     Warn,
     /// Something failed.
     Error,
+    /// The line does not say.
+    Unknown,
 }
 
 /// One line. Render it alone to append it to a [`LogView`] that is on the page.
@@ -94,7 +125,11 @@ impl<'a> LogLine<'a> {
 impl Render for LogLine<'_> {
     fn render_to(&self, out: &mut String) {
         let (open, level) = match self.level {
+            Level::Unknown => ("<div class=\"cn-log-line\">", "unknown"),
+            Level::Debug => ("<div class=\"cn-log-line cn-log-debug\">", "debug"),
             Level::Info => ("<div class=\"cn-log-line\">", "info"),
+            Level::Step => ("<div class=\"cn-log-line cn-log-step\">", "step"),
+            Level::Success => ("<div class=\"cn-log-line cn-log-success\">", "ok"),
             Level::Warn => ("<div class=\"cn-log-line cn-log-warn\">", "warn"),
             Level::Error => ("<div class=\"cn-log-line cn-log-error\">", "error"),
         };
@@ -125,6 +160,8 @@ pub struct LogView<'a> {
     id: Id<'a>,
     label: Label<'a>,
     lines: Vec<LogLine<'a>>,
+    title: Option<Markup>,
+    tools: bool,
     attrs: Attrs,
 }
 
@@ -135,6 +172,8 @@ impl<'a> LogView<'a> {
             id,
             label,
             lines: Vec::new(),
+            title: None,
+            tools: false,
             attrs: Attrs::default(),
         }
     }
@@ -150,6 +189,62 @@ impl<'a> LogView<'a> {
         self.lines.extend(lines);
         self
     }
+
+    /// A heading over the lines. Takes text, or inline markup such as a number in it.
+    pub fn title(mut self, title: impl Render) -> Self {
+        self.title = Some(title.render());
+        self
+    }
+
+    /// Adds whether it is live, Follow, Copy, the levels and a search over the lines.
+    pub fn tools(mut self) -> Self {
+        self.tools = true;
+        self
+    }
+
+    fn bar(&self, out: &mut String) {
+        out.push_str("<div class=\"cn-log-bar\"><div class=\"cn-log-row\">");
+        if let Some(title) = &self.title {
+            out.push_str("<h2 class=\"cn-log-title\">");
+            title.render_to(out);
+            out.push_str("</h2>");
+        }
+        if !self.tools {
+            out.push_str("</div></div>");
+            return;
+        }
+        // `form=""` keeps the tools out of a form around the log: they are never sent.
+        out.push_str(
+            "<span class=\"cn-log-live\" role=\"status\">Live</span>\
+             <label class=\"cn-log-follow cn-log-tool\"><input type=\"checkbox\" class=\"cn-checkbox\" \
+             form=\"\" autocomplete=\"off\" data-cn-log-follow checked>Follow</label>\
+             <div class=\"cn-log-tool\">",
+        );
+        Button::new("Copy")
+            .size(Size::Small)
+            .icon(icon::COPY)
+            .attr("data-cn-log-copy", "")
+            .render_to(out);
+        out.push_str("</div></div><div class=\"cn-log-row cn-log-tool\">");
+        let level = format!("{}-level", self.id);
+        Segmented::new(Label("Lines to show"), &level)
+            .hide_label()
+            .small()
+            .option("all", "All")
+            .option("info", "Info")
+            .option("warn", "Warn")
+            .option("error", "Error")
+            .attr("form", "")
+            .attr("autocomplete", "off")
+            .render_to(out);
+        let search = format!("{}-search", self.id);
+        SearchField::new(Label("Search the log"), &search)
+            .placeholder("Search the log")
+            .attr("form", "")
+            .attr("autocomplete", "off")
+            .render_to(out);
+        out.push_str("</div></div>");
+    }
 }
 
 impl Attributes for LogView<'_> {
@@ -160,6 +255,11 @@ impl Attributes for LogView<'_> {
 
 impl Render for LogView<'_> {
     fn render_to(&self, out: &mut String) {
+        let panel = self.tools || self.title.is_some();
+        if panel {
+            out.push_str("<div class=\"cn-log-panel\">");
+            self.bar(out);
+        }
         Tag::open(out, "div")
             .attr("data-ui", "log-view")
             .attr("id", self.id)
@@ -172,5 +272,14 @@ impl Render for LogView<'_> {
             line.render_to(out);
         }
         out.push_str("</div>");
+        if self.tools {
+            out.push_str(
+                "<p class=\"cn-log-none\" role=\"status\" hidden>\
+                 No lines match. Change the level or the search.</p>",
+            );
+        }
+        if panel {
+            out.push_str("</div>");
+        }
     }
 }

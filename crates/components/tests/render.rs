@@ -629,6 +629,18 @@ fn a_log_view_holds_only_lines_and_a_line_renders_alone() {
 }
 
 #[test]
+fn log_tools_stay_out_of_a_form_and_escape_the_title() {
+    let html = text(
+        &LogView::new(Id::new("l"), Label("Log"))
+            .title("<b>x</b>")
+            .tools(),
+    );
+    assert!(html.contains("&lt;b&gt;x&lt;/b&gt;</h2>"), "{html}");
+    assert_eq!(html.matches("<input").count(), 6, "{html}");
+    assert_eq!(html.matches("form=\"\"").count(), 6, "{html}");
+}
+
+#[test]
 fn a_code_block_keeps_a_leading_newline_and_offers_copy_only_when_asked() {
     let plain = text(&CodeBlock::new(Label("Unit"), "\n  indented"));
     assert!(plain.contains("<code>\n  indented</code>"), "{plain}");
@@ -673,6 +685,11 @@ fn an_uptime_bar_counts_its_days_in_words() {
         text(&UptimeBar::new(Label("api")).days([Day::Up, Day::Up, Day::Degraded, Day::NoData]));
     assert!(
         html.contains("aria-label=\"api. 4 days: 2 up, 1 degraded, 0 down, 1 without data.\""),
+        "{html}"
+    );
+    let html = text(&UptimeBar::new(Label("api")).titled_day(Day::Down, "3 March: 12% <up>"));
+    assert!(
+        html.contains("<title>3 March: 12% &lt;up&gt;</title></rect>"),
         "{html}"
     );
 }

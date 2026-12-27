@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 121] = [
+const NEEDS: [(&str, &str); 122] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -62,6 +62,7 @@ const NEEDS: [(&str, &str); 121] = [
     ("show a config file", "code_block"),
     ("live logs of a running app", "log_view"),
     ("tail the build output", "log_view"),
+    ("search a log and show only its errors", "log_view"),
     ("how far a deploy has come", "steps"),
     ("progress through named stages", "steps"),
     ("collapse advanced settings", "disclosure"),
