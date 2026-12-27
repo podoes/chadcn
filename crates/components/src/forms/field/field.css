@@ -42,10 +42,12 @@
 .cn-reveal:hover { background: var(--cn-hover); color: var(--cn-ink); }
 .cn-reveal[aria-pressed="false"] .cn-icon:last-child,
 .cn-reveal[aria-pressed="true"] .cn-icon:first-child { display: none; }
-.cn-select { position: relative; }
+/* The arrow follows the select in the row and is pulled back over it, so it stays inside one that
+   a class makes narrower. `translate` keeps it painted above a disabled, see-through select. */
+.cn-select { position: relative; display: flex; align-items: center; }
 .cn-select .cn-input { appearance: none; padding-right: 40px; cursor: pointer; text-overflow: ellipsis; }
 .cn-select .cn-input:disabled { cursor: not-allowed; }
-.cn-select > .cn-icon { position: absolute; top: 50%; right: 14px; translate: 0 -50%; color: var(--cn-ink-muted); pointer-events: none; }
+.cn-select > .cn-icon { translate: 0; margin: 0 14px 0 calc(-14px - 1.15em); color: var(--cn-ink-muted); pointer-events: none; }
 .cn-select option { background: var(--cn-raised); color: var(--cn-ink); }
 /* The open list, where the browser can style it; elsewhere it stays the platform's. */
 @supports (appearance: base-select) {
