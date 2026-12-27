@@ -131,6 +131,8 @@ impl Page {
                 "--force-color-profile=srgb",
                 // Coloured text edges follow the machine's font settings; grey ones are the same anywhere.
                 "--disable-lcd-text",
+                // Redrawing a part of what is there leaves other edge pixels than drawing it whole.
+                "--disable-partial-raster",
                 "--mute-audio",
                 "--hide-scrollbars",
             ])
