@@ -14,7 +14,7 @@ as shadcn/ui does, and call sites stay as they are. Why it is built like this:
 | `crates/components/build.rs` | Finds the components and writes `src/all.rs` and `examples/gallery/all.rs`. |
 | `crates/components/themes` | Themes: tokens only. |
 | `crates/components/tests` | Rendered HTML and contrast. |
-| `crates/components/examples/gallery` | Every component in every state. |
+| `crates/components/examples/gallery` | The components' site, and every state on its own for tests. |
 | `crates/registry` | Catalog, descriptions, eject and update, find, check, docs, MCP; the `chadcn` binary. |
 | `crates/look` | The headless browser behind `chadcn look`: a small DevTools client and the audit. |
 
@@ -25,6 +25,18 @@ cargo run --example gallery             # http://127.0.0.1:4600, PORT overrides
 cargo run -p chadcn-registry -- list
 check                                   # the full gate
 ```
+
+## The site
+
+The gallery has a front page and a page for each component at `/components/<name>`:
+previews that work, their code, when to use it, accessibility and every method. None of it
+is written for the site. The text and the tables come from the component's module docs, and
+an example's code is cut out of `examples.rs`, so it is the code that draws the preview. A
+new component gets its page from its folder.
+
+States that show a component under strain (`focus`, `long`, `edges`, …) are linked under
+"Also tested"; `is_strain` in `site.rs` names them. The first state in `STATES` is the
+preview at the top of the page, so put the most typical one first.
 
 ## Check
 
