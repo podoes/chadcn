@@ -37,6 +37,13 @@ jobs:
       - run: scripts/check.sh
         env:
           CHADCN_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+      # What the picture test saw, to compare with crates/components/tests/approved.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: pictures
+          path: target/approval
+          retention-days: 7
 
   msrv:
     runs-on: ubuntu-24.04
