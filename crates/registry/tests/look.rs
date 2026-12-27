@@ -104,6 +104,11 @@ const CLEAN: &str = r#"
 <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">For screen readers only</span>
 <style>.enters { transition: opacity 400ms; } @starting-style { .enters { opacity: 0; } }</style>
 <p class="enters">Fades in when the page loads</p>
+<nav style="height: 70px; margin-bottom: 120px; overflow-y: auto">
+  <a href="/1" style="display: block; height: 30px">One</a><a href="/2" style="display: block; height: 30px">Two</a>
+  <a href="/3" style="display: block; height: 30px">Three</a><a href="/4" style="display: block; height: 30px">Four</a>
+  <a href="/5" style="display: block; height: 30px">Five</a><a href="/6" style="display: block; height: 30px">Six</a>
+</nav>
 <button class="cn-button" disabled>Not now</button>
 <button class="cn-button cn-button-primary">Save</button>
 "#;

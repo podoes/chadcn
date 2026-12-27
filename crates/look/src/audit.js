@@ -301,6 +301,15 @@
       (element.localName === "input" ? `${element.type} input` : element.localName === "a" ? "link" : element.localName);
     return text.trim() ? `${kind} ${quote(text)}` : kind;
   };
+  // Where `element` is for someone who comes from or goes to `other`. Both are measured at
+  // the same time, as the focus scrolls; what is in a scrolling box is where the box is.
+  const place = (element, other) => {
+    let shown = element;
+    for (let at = element.parentElement; at && !at.contains(other); at = at.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(at).overflow)) shown = at;
+    }
+    return shown.getBoundingClientRect();
+  };
   // What has the focus now: "out" between the end and the start of the page, or null once
   // the order has come round.
   const focused = () => {
@@ -308,20 +317,20 @@
     if (!element || element === document.body) return "out";
     if (visited.has(element)) return null;
     visited.add(element);
-    const box = element.getBoundingClientRect();
-    const at = { left: box.left + scrollX, right: box.right + scrollX, top: box.top + scrollY, bottom: box.bottom + scrollY };
     let problem = null;
     if (element.tabIndex > 0) {
       problem = `tabindex="${element.tabIndex}" moves it ahead of the order of the page`;
-    } else if (previous && previous.element.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      const above = at.bottom <= previous.at.top + 1 && at.left < previous.at.right;
-      const sameRow = Math.min(at.bottom, previous.at.bottom) - Math.max(at.top, previous.at.top) >
-        Math.min(box.height, previous.at.bottom - previous.at.top) / 2;
-      if (above || (sameRow && at.right <= previous.at.left + 1)) {
-        problem = `focus goes back ${above ? "up" : "left"} from ${selector(previous.element)}: the order on screen is not the order in the source`;
+    } else if (previous && previous.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      const at = place(element, previous);
+      const before = place(previous, element);
+      const above = at.bottom <= before.top + 1 && at.left < before.right;
+      const sameRow = Math.min(at.bottom, before.bottom) - Math.max(at.top, before.top) >
+        Math.min(at.height, before.height) / 2;
+      if (above || (sameRow && at.right <= before.left + 1)) {
+        problem = `focus goes back ${above ? "up" : "left"} from ${selector(previous)}: the order on screen is not the order in the source`;
       }
     }
-    previous = { element, at };
+    previous = element;
     return { name: label(element), ...where(element), problem };
   };
 
