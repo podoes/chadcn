@@ -336,7 +336,8 @@ impl Page {
     }
 
     /// Waits for fonts, two frames and the animations that end, so that what is measured
-    /// is what stays. An animation still running after two seconds is left to run.
+    /// is what stays. An animation still running after two seconds is left to run, and one that
+    /// follows scrolling is not waited for: it never ends.
     ///
     /// # Errors
     /// If the page does not answer.
@@ -345,7 +346,7 @@ impl Page {
             "document.fonts.ready.then(() => new Promise((done) => \
              requestAnimationFrame(() => requestAnimationFrame(() => done())))).then(() => \
              Promise.race([Promise.allSettled(document.getAnimations()\
-             .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)\
+             .filter((a) => a.timeline === document.timeline && a.effect?.getComputedTiming().endTime !== Infinity)\
              .map((a) => a.finished)), new Promise((done) => setTimeout(done, 2000))]))",
         )?;
         Ok(())
