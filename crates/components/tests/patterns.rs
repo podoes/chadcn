@@ -141,6 +141,18 @@ fn ticks_page() -> Markup {
     }
 }
 
+fn menu_page() -> Markup {
+    let edit = Id::new("edit-app");
+    // An app marks the item busy as its request starts, within the click itself.
+    let busy = "el.setAttribute('aria-disabled', 'true')";
+    html! {
+        (Menu::new(Id::new("actions"), Label("App actions"))
+            .item(Item::button("Edit").opens(edit).attr("data-on:click", busy))
+            .item(Item::button("Move").opens(edit).disabled(true)))
+        (Dialog::new(edit, "Edit app").body(html! { "Name" }))
+    }
+}
+
 fn schedule_page() -> Markup {
     html! {
         form #schedule {
@@ -160,6 +172,7 @@ async fn page(Path(name): Path<String>) -> Html<String> {
         "many" => many_page(),
         "ticks" => ticks_page(),
         "schedule" => schedule_page(),
+        "menu" => menu_page(),
         _ => secret_page(),
     };
     Html(
@@ -754,4 +767,26 @@ fn a_schedule_is_written_as_cron_and_read_back() {
         browser.until(&format!("{shown} === '{says}'"));
     }
     assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+}
+
+#[test]
+fn a_menu_item_that_turns_busy_in_its_click_still_opens_its_dialog() {
+    let mut browser = Browser::open("menu");
+    let open = "document.querySelector('#edit-app').open";
+    let click = |at: u8| {
+        format!(
+            "document.querySelector('#actions-trigger').click(); \
+             document.querySelectorAll('#actions [role=menuitem]')[{at}].click()"
+        )
+    };
+    browser.eval(&click(1));
+    assert_eq!(browser.eval(open), false);
+    browser.eval("document.querySelector('#actions').hidePopover()");
+
+    browser.eval(&click(0));
+    browser.until(open);
+    assert_eq!(
+        browser.eval("document.querySelector('#actions').matches(':popover-open')"),
+        false
+    );
 }

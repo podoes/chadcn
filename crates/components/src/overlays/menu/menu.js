@@ -53,11 +53,21 @@
     to?.focus();
   });
 
+  const pressed = (event) => event.target.closest?.('.cn-menu [role="menuitem"], .cn-menu .cn-menu-item');
+  // Asked before the item's own handler, which may mark it busy and so disabled.
+  let off = false;
+  document.addEventListener(
+    "click",
+    (event) => {
+      off = pressed(event)?.getAttribute("aria-disabled") === "true";
+      if (off) event.preventDefault();
+    },
+    true,
+  );
   document.addEventListener("click", (event) => {
-    const item = event.target.closest?.('.cn-menu [role="menuitem"], .cn-menu .cn-menu-item');
-    if (!item) return;
+    const item = pressed(event);
+    if (!item || off) return;
     const m = item.closest(".cn-menu");
-    if (item.getAttribute("aria-disabled") === "true") return event.preventDefault();
     const opener = item.getAttribute("command") === "show-modal" && document.getElementById(item.getAttribute("commandfor"));
     m.hidePopover();
     // The dialog would give focus back to a hidden item; give it to the menu's button.
