@@ -15,6 +15,8 @@ use axum::routing::{get, post};
 use chadcn::{Attributes, Bundle, Id, Label};
 use chadcn_components::PARTS;
 use chadcn_components::button::Button;
+use chadcn_components::checkbox_group::CheckboxGroup;
+use chadcn_components::choice::Checkbox;
 use chadcn_components::choice::{RadioCard, RadioCards};
 use chadcn_components::combobox::{Combobox, ComboboxOptions};
 use chadcn_components::confirm_dialog::ConfirmDialog;
@@ -25,6 +27,7 @@ use chadcn_components::field::{CopyField, Input, SecretField};
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::multi_select::MultiSelect;
 use chadcn_components::one_time_code::OneTimeCode;
+use chadcn_components::permission_grid::PermissionGrid;
 use chadcn_components::save_bar::SaveBar;
 use chadcn_look::{Key, Page, find};
 use maud::{Markup, Render, html};
@@ -120,6 +123,23 @@ fn many_page() -> Markup {
     }
 }
 
+fn ticks_page() -> Markup {
+    let tick =
+        |label, name: &'static str| Checkbox::new(Label(label), name).attr("data-bind", name);
+    html! {
+        form #ticks {
+            (CheckboxGroup::new(Label("Events"), "events")
+                .section("Deploys").option(tick("Deployed", "ok")).option(tick("Failed", "bad"))
+                .section("Servers").option(tick("Down", "down")).option(tick("Lost", "lost").disabled(true)))
+            (PermissionGrid::new(Label("Permissions")).action("View").action("Delete")
+                .row("Apps", [Some(tick("View apps", "va")), Some(tick("Delete apps", "da"))])
+                .row("Logs", [Some(tick("View logs", "vl")), None]))
+        }
+        output #signals data-text="[$ok, $bad, $down, $lost, $va, $da, $vl].map(Number).join('')" {}
+        button #set data-on:click="$ok = false; $va = false" { "Set" }
+    }
+}
+
 async fn page(Path(name): Path<String>) -> Html<String> {
     let body = match name.as_str() {
         "save" => save_page(),
@@ -127,6 +147,7 @@ async fn page(Path(name): Path<String>) -> Html<String> {
         "combo" => combo_page(),
         "options" => options_page(),
         "many" => many_page(),
+        "ticks" => ticks_page(),
         _ => secret_page(),
     };
     Html(
@@ -625,4 +646,37 @@ fn rows_are_selected_all_between_and_none() {
     assert_eq!(browser.eval(sent), json!(["1,2,3,4", "4 selected", false]));
     browser.eval("document.querySelector('[data-cn-none]').click()");
     assert_eq!(browser.eval(sent), json!(["", "", false]));
+}
+
+#[test]
+fn a_tick_for_several_ticks_those_that_can_change_and_follows_them() {
+    let mut browser = Browser::open("ticks");
+    // Each "all" as 1, 0 or - for mixed: all events, deploys, servers, View, Delete.
+    let all = "[...document.querySelectorAll('[data-cn-all]')].map(b => b.indeterminate ? '-' : Number(b.checked)).join('')";
+    let click = |name: &str| format!("document.querySelector('[aria-label=\"{name}\"]').click()");
+    browser.until(&format!("{SIGNALS} === '0000000'"));
+    assert_eq!(browser.eval(all), "00000");
+
+    browser.eval(&click("Deploys: all"));
+    browser.until(&format!("{SIGNALS} === '1100000'"));
+    assert_eq!(browser.eval(all), "-1000");
+    browser.eval(&click("Select all: Events"));
+    browser.until(&format!("{SIGNALS} === '1110000'"));
+    assert_eq!(browser.eval(all), "11100");
+    assert_eq!(
+        browser.eval("document.querySelector('.cn-checks-count').textContent"),
+        "3 of 4 selected"
+    );
+    browser.eval(&click("View: all"));
+    browser.until(&format!("{SIGNALS} === '1110101'"));
+    assert_eq!(browser.eval(all), "11110");
+
+    browser.eval("document.querySelector('#set').click()");
+    browser.until(&format!("{SIGNALS} === '0110001'"));
+    browser.until(&format!("{all} === '--1-0'"));
+    assert_eq!(
+        browser.eval("[...new FormData(document.querySelector('#ticks')).keys()].join()"),
+        "bad,down,vl"
+    );
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
 }

@@ -16,6 +16,8 @@ mod button;
 mod card;
 #[path = "../../src/display/chart/examples.rs"]
 mod chart;
+#[path = "../../src/forms/checkbox_group/examples.rs"]
+mod checkbox_group;
 #[path = "../../src/forms/choice/examples.rs"]
 mod choice;
 #[path = "../../src/display/code_block/examples.rs"]
@@ -50,6 +52,8 @@ mod icon;
 mod kbd;
 #[path = "../../src/display/key_value/examples.rs"]
 mod key_value;
+#[path = "../../src/display/list_item/examples.rs"]
+mod list_item;
 #[path = "../../src/display/log_view/examples.rs"]
 mod log_view;
 #[path = "../../src/overlays/menu/examples.rs"]
@@ -66,6 +70,8 @@ mod one_time_code;
 mod page_head;
 #[path = "../../src/navigation/pagination/examples.rs"]
 mod pagination;
+#[path = "../../src/forms/permission_grid/examples.rs"]
+mod permission_grid;
 #[path = "../../src/overlays/popover/examples.rs"]
 mod popover;
 #[path = "../../src/forms/save_bar/examples.rs"]
@@ -107,6 +113,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("button", button::STATES),
     ("card", card::STATES),
     ("chart", chart::STATES),
+    ("checkbox_group", checkbox_group::STATES),
     ("choice", choice::STATES),
     ("code_block", code_block::STATES),
     ("combobox", combobox::STATES),
@@ -124,6 +131,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("icon", icon::STATES),
     ("kbd", kbd::STATES),
     ("key_value", key_value::STATES),
+    ("list_item", list_item::STATES),
     ("log_view", log_view::STATES),
     ("menu", menu::STATES),
     ("meter", meter::STATES),
@@ -132,6 +140,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("one_time_code", one_time_code::STATES),
     ("page_head", page_head::STATES),
     ("pagination", pagination::STATES),
+    ("permission_grid", permission_grid::STATES),
     ("popover", popover::STATES),
     ("save_bar", save_bar::STATES),
     ("search_field", search_field::STATES),

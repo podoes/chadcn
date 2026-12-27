@@ -8,6 +8,7 @@ use chadcn_components::breadcrumb::Breadcrumb;
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
 use chadcn_components::chart::{AreaChart, BarChart};
+use chadcn_components::checkbox_group::CheckboxGroup;
 use chadcn_components::choice::{Checkbox, RadioCard, RadioCards, Segmented, Switch};
 use chadcn_components::code_block::CodeBlock;
 use chadcn_components::combobox::Combobox;
@@ -25,6 +26,7 @@ use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, Tex
 use chadcn_components::file_drop::FileDrop;
 use chadcn_components::kbd::Kbd;
 use chadcn_components::key_value::KeyValue;
+use chadcn_components::list_item::{List, ListItem};
 use chadcn_components::log_view::{Level, LogLine, LogView};
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::meter::{Meter, ShareMeter};
@@ -33,6 +35,7 @@ use chadcn_components::notice::{Notice, Tone as NoticeTone};
 use chadcn_components::one_time_code::OneTimeCode;
 use chadcn_components::page_head::PageHead;
 use chadcn_components::pagination::Pagination;
+use chadcn_components::permission_grid::PermissionGrid;
 use chadcn_components::popover::Popover;
 use chadcn_components::save_bar::SaveBar;
 use chadcn_components::search_field::SearchField;
@@ -1222,4 +1225,56 @@ fn a_stacked_data_table_labels_its_cells() {
         "{html}"
     );
     assert!(!text(&table()).contains("data-label"));
+}
+
+#[test]
+fn a_list_item_links_its_title_and_leaves_out_what_it_lacks() {
+    let html = text(&List::new(Label("Apps")).item(ListItem::new("<api>").href("/a?b&c")));
+    assert!(
+        html.contains("<a href=\"/a?b&amp;c\" class=\"cn-list-title\">&lt;api&gt;</a>"),
+        "{html}"
+    );
+    for part in [
+        "cn-list-icon",
+        "cn-list-detail",
+        "cn-list-status",
+        "cn-list-actions",
+    ] {
+        assert!(!html.contains(part), "{part} in {html}");
+    }
+}
+
+#[test]
+fn a_tick_for_all_needs_more_than_one_to_tick() {
+    let one =
+        || CheckboxGroup::new(Label("Send to"), "to").option(Checkbox::new(Label("ops"), "a"));
+    assert!(!text(&one()).contains("data-cn-all"));
+    let two = text(&one().option(Checkbox::new(Label("dev"), "b")));
+    assert_eq!(two.matches("data-cn-all").count(), 1, "{two}");
+    assert!(two.contains("aria-label=\"Select all: Send to\""), "{two}");
+}
+
+#[test]
+fn a_permission_grid_names_every_tick_and_marks_what_does_not_exist() {
+    let html = text(
+        &PermissionGrid::new(Label("Permissions"))
+            .action("View")
+            .action("Delete")
+            .row(
+                "Audit log",
+                [
+                    Some(Checkbox::new(Label("View the audit log"), "read_audit")),
+                    None,
+                ],
+            ),
+    );
+    assert!(
+        html.contains("<label for=\"read_audit\" class=\"cn-label\">View the audit log</label>"),
+        "{html}"
+    );
+    assert_eq!(html.matches("cn-perm-none").count(), 1, "{html}");
+    assert!(
+        html.contains("<caption class=\"cn-sr\">Permissions</caption>"),
+        "{html}"
+    );
 }

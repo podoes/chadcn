@@ -3,7 +3,8 @@
 //! ## Use when
 //! - Something is deleted, revoked or reset and cannot be taken back. Say in the
 //!   consequence what is lost.
-//! - The name must be typed first, when a slip would be costly: a server, a database.
+//! - The name must be typed first, when a slip would be costly, as in the danger zone of a
+//!   server or a database.
 //!
 //! ## Use instead
 //! - A dialog with a form or content of its own: use [`Dialog`](super::dialog::Dialog).

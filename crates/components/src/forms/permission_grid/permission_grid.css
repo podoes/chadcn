@@ -1,0 +1,24 @@
+.cn-perm { container-type: inline-size; min-width: 0; color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-perm > table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cn-perm thead > tr > * { position: sticky; top: var(--cn-sticky-top, 0px); z-index: 2; height: 36px; padding: 0; background: var(--cn-surface); box-shadow: inset 0 -1px var(--cn-line-strong); }
+.cn-perm thead th { width: 104px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-weight: 400; text-align: center; }
+.cn-perm tbody th { padding: 10px var(--cn-space-3) 10px 0; color: var(--cn-ink-strong); font-weight: 500; text-align: left; overflow-wrap: anywhere; }
+.cn-perm tbody td { position: relative; height: 44px; padding: 0; text-align: center; }
+.cn-perm tbody > tr + tr > * { border-top: 1px solid var(--cn-line); }
+.cn-perm tbody > tr:hover > * { background: var(--cn-raised); }
+.cn-perm .cn-perm-all > th { font-weight: 600; }
+.cn-perm .cn-perm-all + tr > * { border-top-color: var(--cn-line-strong); }
+.cn-perm-none { color: var(--cn-ink-muted); }
+.cn-perm :is(.cn-field, .cn-toggle, .cn-toggle-text) { display: contents; }
+.cn-perm .cn-checkbox { position: relative; z-index: 1; margin: 0 auto; }
+/* The label is read, and is what makes the whole cell a target. */
+.cn-perm .cn-label { position: absolute; inset: 0; margin: 0; padding: 0; overflow: hidden; font-size: 0; }
+.cn-perm-all label { display: grid; place-items: center; height: 100%; cursor: pointer; }
+.cn-perm-all .cn-checkbox:indeterminate { border-color: var(--cn-action); background: var(--cn-action); }
+.cn-perm-all .cn-checkbox:indeterminate::before { height: 0; margin-top: 0; border-width: 0 0 2px; border-color: var(--cn-on-action); rotate: none; }
+.cn-perm-all .cn-checkbox:disabled { opacity: 0.5; cursor: not-allowed; }
+/* A grid that is only read has nothing to tick. */
+.cn-perm-all:not(:has(input:enabled)) { display: none; }
+.cn-perm .cn-perm-all:not(:has(input:enabled)) + tr > * { border-top: 0; }
+@container (max-width: 36rem) { .cn-perm thead th { width: 52px; } }
+@media (scripting: none) { .cn-perm-all { display: none; } }

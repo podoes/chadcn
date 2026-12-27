@@ -40,7 +40,7 @@ const SYNONYMS: &[&[&str]] = &[
     ],
     &["more", "actions", "menu", "overflow", "kebab"],
     &["toggle", "switch", "on", "off", "enable"],
-    &["yes", "no", "checkbox", "agree", "accept", "consent"],
+    &["yes", "no", "agree", "accept", "consent"],
     &["list", "rows", "table", "records", "compare"],
     &["navigation", "navigate", "section", "tabs"],
     &["hint", "explain", "tooltip", "hover"],

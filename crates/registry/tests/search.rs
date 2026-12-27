@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 112] = [
+const NEEDS: [(&str, &str); 118] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -115,6 +115,12 @@ const NEEDS: [(&str, &str); 112] = [
     ("last 7 days period of a report", "date_range"),
     ("sortable table", "data_table"),
     ("select rows for bulk actions", "data_table"),
+    ("what a role may do", "permission_grid"),
+    ("matrix of permissions", "permission_grid"),
+    ("tick all options at once", "checkbox_group"),
+    ("choose which events to send", "checkbox_group"),
+    ("rows with an icon a title and a button", "list_item"),
+    ("list of rules each with a status", "list_item"),
 ];
 
 #[test]

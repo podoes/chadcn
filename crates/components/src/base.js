@@ -17,6 +17,45 @@
       popover.style.top = `${Math.max(8, top)}px`;
     },
   };
+  // Ticks marked `data-cn-all` stand for others: `boxes(root, all)` are those of one, or every
+  // one of `root`. `after` runs once they agree.
+  window.chadcn.tickAll = (ROOT, boxes, after) => {
+    const sync = (root) => {
+      for (const all of root.querySelectorAll("[data-cn-all]")) {
+        const every = [...boxes(root, all)];
+        const free = every.filter((box) => !box.matches(":disabled"));
+        const some = free.length ? free : every;
+        const count = some.filter((box) => box.checked).length;
+        all.checked = count > 0 && count === some.length;
+        all.indeterminate = count > 0 && count < some.length;
+        all.disabled = !free.length;
+      }
+      after?.(root, [...boxes(root)]);
+    };
+    const scan = () => document.querySelectorAll(ROOT).forEach(sync);
+    const later = () => setTimeout(scan);
+    scan();
+    new MutationObserver((changes) => {
+      if (changes.some((c) => c.target.closest?.(ROOT) || [...c.addedNodes].some((n) => n.matches?.(ROOT) || n.querySelector?.(ROOT)))) scan();
+    }).observe(document.documentElement, { subtree: true, childList: true });
+    document.addEventListener("change", (event) => {
+      const root = event.target.closest?.(ROOT);
+      if (!root) return;
+      if (event.target.matches("[data-cn-all]")) {
+        const on = event.target.checked;
+        for (const box of boxes(root, event.target)) {
+          if (box.checked === on || box.matches(":disabled")) continue;
+          box.checked = on;
+          for (const type of ["input", "change"]) box.dispatchEvent(new Event(type, { bubbles: true }));
+        }
+      }
+      sync(root);
+    });
+    // A reset, a signal and going back set boxes without an event of their own.
+    document.addEventListener("reset", later);
+    document.addEventListener("datastar-signal-patch", later);
+    addEventListener("pageshow", scan);
+  };
   if ("commandForElement" in HTMLButtonElement.prototype) return;
   document.addEventListener("click", (event) => {
     const button = event.target.closest?.("button[commandfor]");

@@ -114,13 +114,14 @@ fn names(code: &str, name: &str) -> bool {
     mentions(code, name).next().is_some()
 }
 
-/// What is before and after each place where `name` is a word and not a method.
+/// What is before and after each place where `name` is a word of its own: not a method, nor
+/// what another path leads to.
 fn mentions<'a>(code: &'a str, name: &'a str) -> impl Iterator<Item = (&'a str, &'a str)> {
     let in_word = |c: char| c.is_alphanumeric() || c == '_';
     code.match_indices(name)
         .map(|(at, _)| (&code[..at], &code[at + name.len()..]))
         .filter(move |(before, after)| {
-            !before.ends_with(|c| in_word(c) || c == '.') && !after.starts_with(in_word)
+            !before.ends_with(|c| in_word(c) || c == '.' || c == ':') && !after.starts_with(in_word)
         })
 }
 
