@@ -1198,9 +1198,28 @@ fn a_date_range_says_the_year_once_unless_it_changes() {
         ("2026-03-09", "2026-03-15", ">9 Mar – 15 Mar 2026<"),
         ("2025-12-30", "2026-01-02", ">30 Dec 2025 – 2 Jan 2026<"),
         ("2026-03-09", "2026-03-09", ">9 Mar 2026<"),
-        ("2026-13-09", "2026-03-15", ">Choose dates<"),
+        ("2026-03-09", "", ">From 9 Mar 2026<"),
+        ("", "2026-03-15", ">Until 15 Mar 2026<"),
+        ("", "", ">Choose dates<"),
+        ("2026-13-09", "nonsense", ">Choose dates<"),
     ] {
         let html = says(from, to);
         assert!(html.contains(expected), "{expected}: {html}");
     }
+}
+
+#[test]
+fn a_stacked_data_table_labels_its_cells() {
+    let table = || {
+        DataTable::new(Id::new("apps"), Label("Apps"))
+            .column("Name")
+            .column("Region")
+            .row("1", Label("api"), [html! { "api" }, html! { "fsn" }])
+    };
+    let html = text(&table().stacked());
+    assert!(
+        html.contains("<td data-label=\"Region\">fsn</td>"),
+        "{html}"
+    );
+    assert!(!text(&table()).contains("data-label"));
 }

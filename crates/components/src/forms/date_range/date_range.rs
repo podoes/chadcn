@@ -46,8 +46,6 @@
 //! assert!(stay.render().into_string().contains("data-bind=\"start\""));
 //! ```
 
-use std::fmt::Write as _;
-
 use chadcn::{Attributes, Attrs, Icon, Label, Tag};
 use maud::Render;
 
@@ -95,7 +93,8 @@ impl<'a> DateRange<'a> {
         }
     }
 
-    /// The first and the last day it starts with, as `YYYY-MM-DD`.
+    /// The first and the last day it starts with, as `YYYY-MM-DD`; `""` leaves that end
+    /// open.
     pub fn value(mut self, from: &'a str, to: &'a str) -> Self {
         self.value = Some((from, to));
         self
@@ -190,7 +189,8 @@ impl Attributes for DateRange<'_> {
     }
 }
 
-/// `9 Mar – 15 Mar 2026`, as the script writes it too; `None` if one is not a date.
+/// `9 Mar – 15 Mar 2026`, or `From 9 Mar 2026` while one end is open, as the script writes
+/// it too; `None` without a date.
 fn summary((from, to): (&str, &str)) -> Option<String> {
     let parts = |iso: &str| {
         let mut parts = iso.splitn(3, '-').map(str::parse::<usize>);
@@ -201,18 +201,17 @@ fn summary((from, to): (&str, &str)) -> Option<String> {
         );
         Some((year, *MONTHS.get(month.checked_sub(1)?)?, day))
     };
-    let (start, end) = (parts(from)?, parts(to)?);
-    let mut text = String::new();
-    if start != end {
-        // Writing into a String cannot fail.
-        let _ = write!(text, "{} {}", start.2, start.1);
-        if start.0 != end.0 {
-            let _ = write!(text, " {}", start.0);
+    let full = |(year, month, day)| format!("{day} {month} {year}");
+    match (parts(from), parts(to)) {
+        (None, None) => None,
+        (Some(start), None) => Some(format!("From {}", full(start))),
+        (None, Some(end)) => Some(format!("Until {}", full(end))),
+        (Some(start), Some(end)) if start == end => Some(full(end)),
+        (Some(start), Some(end)) if start.0 == end.0 => {
+            Some(format!("{} {} – {}", start.2, start.1, full(end)))
         }
-        text.push_str(" – ");
+        (Some(start), Some(end)) => Some(format!("{} – {}", full(start), full(end))),
     }
-    let _ = write!(text, "{} {} {}", end.2, end.1, end.0);
-    Some(text)
 }
 
 impl Render for DateRange<'_> {

@@ -16,6 +16,7 @@ use crate::states::{Example, column};
 pub(crate) const STATES: &[Example] = &[
     ("default", default),
     ("selected", selected),
+    ("stacked", stacked),
     ("plain", plain),
     ("empty", empty),
 ];
@@ -87,6 +88,10 @@ fn default() -> Markup {
 
 fn selected() -> Markup {
     column(&html! { (apps("apps-selected").selected("2").selected("3")) })
+}
+
+fn stacked() -> Markup {
+    column(&html! { (apps("apps-stacked").stacked().selected("2")) })
 }
 
 fn plain() -> Markup {

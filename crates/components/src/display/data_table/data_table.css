@@ -31,6 +31,13 @@
 .cn-data-sort:hover { background: var(--cn-hover); color: var(--cn-ink-strong); }
 .cn-data-sort > .cn-icon { width: 14px; height: 14px; }
 .cn-data .cn-table th[aria-sort] { color: var(--cn-ink-strong); font-weight: 500; }
+@container (max-width: 36rem) {
+  .cn-data .cn-table-stacked tr { position: relative; padding: var(--cn-space-3) var(--cn-space-4); }
+  .cn-data .cn-table-stacked tbody tr:first-child { border-top: 0; }
+  .cn-data .cn-table-stacked tbody tr > * { padding: 0; }
+  .cn-data .cn-table-stacked tbody .cn-data-pick { position: absolute; top: 4px; right: 8px; width: auto; }
+  .cn-data .cn-table-stacked .cn-data-pick + th { padding-right: 40px; }
+}
 @media (forced-colors: active) {
   .cn-data-frame { border-color: CanvasText; }
   .cn-data tbody tr:has(.cn-data-pick :checked) { outline: 2px solid Highlight; outline-offset: -2px; }

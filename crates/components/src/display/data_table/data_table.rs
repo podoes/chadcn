@@ -129,6 +129,7 @@ pub struct DataTable<'a> {
     bulk: Option<(&'a str, Markup)>,
     footer: Markup,
     empty: Markup,
+    stacked: bool,
     attrs: Attrs,
 }
 
@@ -148,6 +149,7 @@ impl<'a> DataTable<'a> {
             bulk: None,
             footer: Markup::default(),
             empty: Markup::default(),
+            stacked: false,
             attrs: Attrs::default(),
         }
     }
@@ -234,6 +236,13 @@ impl<'a> DataTable<'a> {
         self
     }
 
+    /// On a narrow screen each row is a block of labelled values, with no sideways scroll.
+    /// The header is not shown there, so sorting and "select all" need the wide table.
+    pub fn stacked(mut self) -> Self {
+        self.stacked = true;
+        self
+    }
+
     fn header(&self, column: &DataColumn<'_>) -> Markup {
         let class = column.numeric.then_some("cn-numeric");
         let (Some(key), Some(href)) = (column.sort, self.sort_href) else {
@@ -290,7 +299,7 @@ impl<'a> DataTable<'a> {
                                 } @else if column.title.is_empty() {
                                     td class="cn-table-act" { (cell) }
                                 } @else {
-                                    td class=[class] { (cell) }
+                                    td class=[class] data-label=[self.stacked.then_some(column.title)] { (cell) }
                                 }
                             }
                         }
@@ -340,7 +349,7 @@ impl Render for DataTable<'_> {
                 @if self.rows.is_empty() && !self.empty.0.is_empty() {
                     (self.empty)
                 } @else {
-                    div class="cn-table" role="region" aria-label=(self.label.0) tabindex="0" { (self.table()) }
+                    div class={ "cn-table" @if self.stacked { " cn-table-stacked" } } role="region" aria-label=(self.label.0) tabindex="0" { (self.table()) }
                 }
             }
             (self.footer)
