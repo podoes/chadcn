@@ -136,13 +136,27 @@
     return area.left >= right - 1 || area.right <= left + 1;
   };
 
+  // The part of an element that the boxes around it do not cut off or scroll away.
+  const shownBox = (element) => {
+    let { left, right, top, bottom } = element.getBoundingClientRect();
+    const end = layer(element)?.parentElement ?? document.body;
+    for (let at = element.parentElement; at && at !== end; at = at.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(at);
+      const box = at.getBoundingClientRect();
+      if (overflowX !== "visible") [left, right] = [Math.max(left, box.left), Math.min(right, box.right)];
+      if (overflowY !== "visible") [top, bottom] = [Math.max(top, box.top), Math.min(bottom, box.bottom)];
+    }
+    return { left, right, top, bottom };
+  };
+
   const overlap = (controls, report) => {
+    const boxes = new Map(controls.map((control) => [control, shownBox(control)]));
     for (let i = 0; i < controls.length; i += 1) {
       const a = controls[i];
-      const first = a.getBoundingClientRect();
+      const first = boxes.get(a);
       for (const b of controls.slice(i + 1)) {
         if (a.contains(b) || b.contains(a) || layer(a) !== layer(b)) continue;
-        const second = b.getBoundingClientRect();
+        const second = boxes.get(b);
         const area = {
           left: Math.max(first.left, second.left),
           right: Math.min(first.right, second.right),
