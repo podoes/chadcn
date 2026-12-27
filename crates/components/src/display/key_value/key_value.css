@@ -2,4 +2,12 @@
 .cn-kv-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cn-space-1) var(--cn-space-4); padding: var(--cn-space-3) 0; }
 .cn-kv-row + .cn-kv-row { border-top: 1px solid var(--cn-line); }
 .cn-kv-label { min-width: 0; color: var(--cn-ink-muted); overflow-wrap: anywhere; }
-.cn-kv-value { min-width: 0; margin: 0 0 0 auto; text-align: right; overflow-wrap: anywhere; }
+.cn-kv-value { flex: 1 1 10rem; min-width: 0; margin: 0 0 0 auto; text-align: right; overflow-wrap: anywhere; }
+.cn-kv-value code { font-family: var(--cn-font-mono); font-size: var(--cn-text-sm); }
+.cn-kv-beside > .cn-kv-row { align-items: baseline; }
+.cn-kv-beside > .cn-kv-row > .cn-kv-label { flex: 0 0 clamp(7rem, 30%, 11rem); }
+.cn-kv-beside > .cn-kv-row > .cn-kv-value { flex: 1 1 9rem; }
+.cn-kv-beside > .cn-kv-row > .cn-kv-value, .cn-kv-above > .cn-kv-row > .cn-kv-value { margin: 0; text-align: start; }
+.cn-kv-above { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--cn-space-4) var(--cn-space-5); }
+.cn-kv-above > .cn-kv-row { display: block; padding: 0; border: 0; }
+.cn-kv-above > .cn-kv-row > .cn-kv-label { margin-bottom: var(--cn-space-1); font-size: var(--cn-text-sm); }

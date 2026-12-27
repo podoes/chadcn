@@ -1,8 +1,11 @@
 .cn-page-head { display: flex; flex-direction: column; gap: var(--cn-space-4); min-width: 0; font-family: var(--cn-font-sans); }
 .cn-page-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cn-space-3) var(--cn-space-4); }
 .cn-page-name { flex: 1 1 240px; min-width: 0; }
+.cn-page-mark { flex: none; display: flex; }
+.cn-page-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-2) var(--cn-space-3); }
+.cn-page-line > .cn-page-title { min-width: 0; }
 .cn-page-title { margin: 0; overflow-wrap: anywhere; color: var(--cn-ink-strong); font: 600 34px / 40px var(--cn-font-display); letter-spacing: -0.02em; }
-.cn-page-text { margin: var(--cn-space-1) 0 0; overflow-wrap: anywhere; color: var(--cn-ink-muted); font-size: var(--cn-text-md); line-height: 22px; }
+.cn-page-text { max-width: 80ch; margin: var(--cn-space-1) 0 0; overflow-wrap: anywhere; color: var(--cn-ink-muted); font-size: var(--cn-text-md); line-height: 22px; }
 .cn-page-eyebrow { margin: 0 0 var(--cn-space-1); color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
 .cn-page-text a { color: var(--cn-action-text); }
 .cn-page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-2); }
