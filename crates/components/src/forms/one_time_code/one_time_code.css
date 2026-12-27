@@ -1,0 +1,29 @@
+/* One input over the boxes. Its letters are spaced so that each lands in the middle of one. */
+.cn-otp { --cn-otp-w: 44px; --cn-otp-gap: 8px; position: relative; display: flex; gap: var(--cn-otp-gap); width: max-content; border-radius: var(--cn-radius-md); }
+.cn-otp-many { --cn-otp-w: 33px; --cn-otp-gap: 5px; }
+.cn-otp-box { width: var(--cn-otp-w); height: 48px; border: 1px solid var(--cn-edge); border-radius: var(--cn-radius-md); background: var(--cn-field); }
+.cn-otp-input {
+  position: absolute;
+  inset: 0 auto 0 0;
+  /* Room for the caret after the last digit, or the text would scroll. */
+  width: calc(100% + var(--cn-otp-w));
+  clip-path: inset(0 var(--cn-otp-w) 0 0);
+  margin: 0;
+  padding: 0 0 0 calc((var(--cn-otp-w) - 1ch) / 2);
+  border: 0;
+  background: transparent;
+  color: var(--cn-ink-strong);
+  caret-color: var(--cn-action-text);
+  font: 500 22px / 48px var(--cn-font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: calc(var(--cn-otp-w) + var(--cn-otp-gap) - 1ch);
+}
+[data-ui] .cn-otp-input:focus-visible { outline: none; }
+.cn-otp:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 3px; }
+.cn-otp:has([aria-invalid="true"], :user-invalid) > .cn-otp-box { border-color: var(--cn-danger); box-shadow: 0 0 0 1px var(--cn-danger); }
+.cn-otp:has(:disabled) { opacity: 0.5; }
+.cn-otp-input:disabled { cursor: not-allowed; }
+@media (forced-colors: active) {
+  .cn-otp-box { border-color: CanvasText; }
+  .cn-otp:has([aria-invalid="true"], :user-invalid) > .cn-otp-box { border-style: dashed; border-width: 2px; }
+}

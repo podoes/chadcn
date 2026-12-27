@@ -48,6 +48,8 @@ html { scroll-padding-top: 24px; }
 @container (min-width: 36.01rem) {
   .g-api :is(thead, tbody) :is(td, th) { padding-inline: 12px; vertical-align: top; }
   .g-api td:last-child { min-width: 15rem; white-space: normal; }
+  .g-api tbody :is(th, td):first-child { white-space: normal; }
+  .g-api tbody :is(th, td):first-child code { overflow-wrap: break-word; }
 }
 .g-doc section > .g-links { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 0; list-style: none; }
 .g-links a { display: inline-block; min-width: 24px; padding: 4px 0; }
@@ -95,6 +97,8 @@ html { scroll-padding-top: 24px; }
 .g-icons code { color: var(--cn-ink-muted); font: 400 12px var(--cn-font-mono); }
 .g-bare { max-width: 640px; padding: 24px; }
 .g-bare-page { max-width: 1120px; }
+/* A state is there at once: what slid into place is drawn a little differently each time. */
+body[data-state] :is(*, ::before, ::after, ::backdrop) { transition: none !important; }
 @media (max-width: 1240px) {
   .g-doc { grid-template-columns: minmax(0, 780px); }
   .g-toc { display: none; }

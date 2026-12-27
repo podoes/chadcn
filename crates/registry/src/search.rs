@@ -56,7 +56,7 @@ const ALIASES: &[(&str, &str)] = &[
     ("modal", "dialog"),
     ("overlay", "dialog"),
     ("confirm", "dialog"),
-    ("sure", "dialog"),
+    ("sure", "confirm"),
     ("warn", "dialog"),
     ("notification", "toast"),
     ("banner", "notice"),
@@ -65,6 +65,9 @@ const ALIASES: &[(&str, &str)] = &[
     ("typeahead", "combobox"),
     ("searchable", "combobox"),
     ("unsaved", "save_bar"),
+    ("sortable", "sort"),
+    ("several", "multi"),
+    ("multiple", "multi"),
 ];
 
 const STOPWORDS: &[&str] = &[
@@ -170,7 +173,10 @@ fn index(all: &[Description]) -> Vec<Index> {
     let mut found: Vec<Index> = all.iter().map(|_| Index::default()).collect();
     for (at, d) in all.iter().enumerate() {
         let own = &mut found[at];
-        own.add(NAME, &split_name(d.name));
+        // What kind of thing it is says less than which: `data_table` is one of the tables.
+        let (which, kind) = d.name.rsplit_once('_').unwrap_or((d.name, ""));
+        own.add(NAME, &split_name(which));
+        own.add(TYPE, kind);
         own.add(PURPOSE, &d.purpose);
         for line in &d.use_when {
             own.add(WHEN, line);

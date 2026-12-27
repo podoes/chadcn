@@ -79,7 +79,7 @@ fn source(name: &str, editor: Option<&str>) -> Markup {
 fn is_wide(component: &str) -> bool {
     matches!(
         component,
-        "log_view" | "page_head" | "stat" | "table" | "top_bar"
+        "data_table" | "log_view" | "page_head" | "stat" | "table" | "top_bar"
     )
 }
 

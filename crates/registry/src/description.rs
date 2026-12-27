@@ -328,7 +328,12 @@ fn methods(ty: &mut Type, items: &[ImplItem], variants: &[Variants]) {
             continue;
         }
         let body = tidy(&method.block);
-        let field = body
+        // An `assert!` in front names fields it does not set.
+        let set: String = (method.block.stmts.iter())
+            .filter(|stmt| !matches!(stmt, Stmt::Macro(_)))
+            .map(tidy)
+            .collect();
+        let field = set
             .split_once("self.")
             .and_then(|(_, rest)| rest.split(['=', '.']).next())
             .map(str::trim);

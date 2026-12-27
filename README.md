@@ -10,8 +10,8 @@ application uses them from the library, and copies one (`chadcn eject`) to chang
 ```
 
 So far: button, icon button, field family, search field, slider, stepper, file drop, date
-input and day picker, checkbox, switch, radio cards, segmented control, dialog, menu,
-tabs, card, badge, table, toast, empty state, tooltip and icons, with a neutral and a warm
+input and day picker, date range, multi-select, one-time code, checkbox, switch, radio cards, segmented control, dialog, drawer, popover, menu,
+tabs, card, badge, table, data table, toast, empty state, tooltip and icons, with a neutral and a warm
 theme, light and dark.
 
 ## Start

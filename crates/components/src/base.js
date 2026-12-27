@@ -4,7 +4,7 @@
   window.chadcn = {
     // CSS anchor positioning places a popover by itself; tooltips and old browsers need this.
     place(popover, anchor, align = "start", side = "bottom") {
-      if (!anchor || (anchored && popover.matches('[role="menu"]'))) return;
+      if (!anchor || (anchored && popover.matches('[role="menu"], [data-cn-anchored]'))) return;
       popover.style.cssText += ";position:fixed;position-area:none;inset:auto;margin:0";
       const a = anchor.getBoundingClientRect();
       const width = popover.offsetWidth;

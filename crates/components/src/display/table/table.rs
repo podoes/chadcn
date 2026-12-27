@@ -1,7 +1,7 @@
 //! A data table that scrolls sideways on small screens.
 //!
 //! ## Use when
-//! - Several things share the same properties and are compared.
+//! - Several rows of data share the same properties and are compared.
 //!
 //! ## Use instead
 //! - One thing with many properties: use a description list (`<dl>`).

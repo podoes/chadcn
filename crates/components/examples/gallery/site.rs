@@ -74,7 +74,10 @@ fn address(name: &str, theme: &str) -> String {
 
 /// Text with `code` in it. A type of another component links to its page.
 fn prose(text: &str, own: &str, theme: &str) -> Markup {
-    let text = text.replace("# Panics If", "Panics if");
+    let text = text
+        .replace("# Panics", "")
+        .replace("\n", " ")
+        .replace("  If ", " Panics if ");
     html! {
         @for (at, part) in text.split('`').enumerate() {
             @if at % 2 == 0 { (part) } @else {
@@ -92,7 +95,7 @@ fn is_strain(state: &str) -> bool {
     matches!(
         state,
         "focus" | "long" | "edges" | "ends" | "large" | "busy-row"
-    ) || ["-500", "-few", "-gaps"]
+    ) || ["-500", "-few", "-gaps", "-long"]
         .iter()
         .any(|end| state.ends_with(end))
 }
@@ -102,9 +105,9 @@ fn is_strain(state: &str) -> bool {
 fn window(state: &State) -> Option<&'static str> {
     match (state.component, state.name) {
         ("app_shell", "open") => Some("g-window g-window-phone"),
-        ("app_shell", _) | (_, "wide") => Some("g-window g-window-page"),
+        ("app_shell", _) | ("date_range", "open") | (_, "wide") => Some("g-window g-window-page"),
         ("menu" | "tooltip", "open") => Some("g-window g-window-low"),
-        (_, "open") => Some("g-window"),
+        (_, state) if state.starts_with("open") => Some("g-window"),
         _ => None,
     }
 }

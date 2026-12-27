@@ -1,0 +1,65 @@
+.cn-multi-native { height: auto; min-height: 132px; padding: 6px; }
+.cn-multi-native option { padding: 4px 8px; }
+.cn-multi-box {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 5px 40px 5px 6px;
+  border: 1px solid var(--cn-edge);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-field);
+  cursor: text;
+}
+.cn-multi-box:has(.cn-multi-input:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-multi-box:has(.cn-multi-input:disabled) { opacity: 0.5; cursor: not-allowed; }
+.cn-multi-box:has([aria-invalid="true"], .cn-multi-input:user-invalid) { border-color: var(--cn-danger); box-shadow: 0 0 0 1px var(--cn-danger); }
+.cn-multi-box > .cn-icon { position: absolute; top: 14px; right: 14px; width: 1em; height: 1em; color: var(--cn-ink-muted); cursor: pointer; }
+.cn-multi-tags { display: contents; margin: 0; padding: 0; list-style: none; }
+.cn-multi-tag { display: inline-flex; align-items: center; min-width: 0; max-width: 100%; border-radius: var(--cn-radius-sm); background: var(--cn-selected); color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-multi-tag > span { min-width: 0; padding: 4px 0 4px 10px; overflow-wrap: anywhere; }
+.cn-multi-remove { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: inherit; background: transparent; color: var(--cn-ink-muted); font-size: 13px; cursor: pointer; }
+.cn-multi-remove:hover { color: var(--cn-ink-strong); }
+.cn-multi-remove:disabled { cursor: not-allowed; }
+.cn-multi-input { flex: 1 1 auto; field-sizing: content; min-width: 40px; max-width: 100%; height: 28px; margin: 0; padding: 0 0 2px 8px; border: 0; background: transparent; color: var(--cn-ink); font: 400 var(--cn-text-md) / 22px var(--cn-font-sans); }
+.cn-multi-input::placeholder { color: var(--cn-ink-muted); opacity: 1; }
+[data-ui] .cn-multi-input:focus-visible { outline: none; }
+.cn-multi-popup {
+  position: fixed;
+  inset: auto;
+  max-width: calc(100vw - 16px);
+  max-height: min(320px, calc(100dvh - 24px));
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-raised);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-float);
+  font: 400 var(--cn-text-md) / 22px var(--cn-font-sans);
+}
+.cn-multi-group { padding: 8px 11px 4px; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-weight: 600; overflow-wrap: anywhere; }
+.cn-multi-option { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; column-gap: 11px; min-height: 38px; padding: 6px 11px; border-radius: var(--cn-radius-sm); cursor: pointer; overflow-wrap: anywhere; }
+.cn-multi-option small { grid-column: 2; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); line-height: 18px; }
+.cn-multi-option::before { content: ""; width: 18px; height: 18px; border: 1.5px solid var(--cn-edge); border-radius: var(--cn-radius-xs); background: var(--cn-field); }
+.cn-multi-option[aria-selected="true"]::before {
+  border-color: var(--cn-action);
+  background: var(--cn-action);
+}
+.cn-multi-option::after { content: ""; grid-area: 1 / 1; justify-self: center; width: 10px; height: 6px; margin-top: -3px; border: solid transparent; border-width: 0 0 2px 2px; rotate: -45deg; }
+.cn-multi-option::before { grid-area: 1 / 1; }
+.cn-multi-option[aria-selected="true"]::after { border-color: var(--cn-on-action); }
+.cn-multi-option:hover { background: var(--cn-hover); }
+.cn-multi-option[data-cn-active] { outline: 2px solid var(--cn-focus); outline-offset: -2px; }
+.cn-multi-option[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.cn-multi-empty { padding: 8px 11px; color: var(--cn-ink-muted); }
+@media (forced-colors: active) {
+  .cn-multi-popup { border: 2px solid CanvasText; }
+  .cn-multi-tag { border: 1px solid CanvasText; }
+  .cn-multi-option[data-cn-active] { outline-color: Highlight; }
+  .cn-multi-option[aria-selected="true"]::before { forced-color-adjust: none; border-color: Highlight; background: Highlight; }
+  .cn-multi-option[aria-selected="true"]::after { forced-color-adjust: none; border-color: HighlightText; }
+}

@@ -39,6 +39,10 @@ fn every_component_is_fully_described() {
     assert_eq!(default("size"), "Medium");
     assert_eq!(default("loading"), "false");
     assert_eq!(default("icon"), "none");
+    // Its `assert!` names another field first.
+    let code = describe("one_time_code").unwrap();
+    let digits = code.types[0].properties.iter().find(|p| p.name == "digits");
+    assert_eq!(digits.unwrap().default, "6");
     let area = describe("field").unwrap();
     let area = area.types.iter().find(|t| t.name == "TextArea").unwrap();
     assert_eq!(
@@ -100,7 +104,10 @@ fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
             "code_block",
             "command_menu",
             "confirm_dialog",
+            "data_table",
+            "date_range",
             "dialog",
+            "drawer",
             "toast"
         ]
     );
@@ -112,7 +119,10 @@ fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
             "code_block",
             "command_menu",
             "confirm_dialog",
+            "data_table",
+            "date_range",
             "dialog",
+            "drawer",
             "toast"
         ]
     );
@@ -447,13 +457,13 @@ fn find_points_at_the_line_that_says_it_in_the_apps_copy() {
     let root = scratch("find");
     let first = |need| find(&root, need).unwrap().remove(0);
     // A visible text of the gallery that nothing else says.
-    let server = first("Falkenstein");
+    let server = first("Nuremberg");
     assert_eq!(server.name, "field");
     assert!(
         server.file.ends_with("forms/field/examples.rs"),
         "{server:?}"
     );
-    assert!(server.text.contains("Falkenstein"), "{server:?}");
+    assert!(server.text.contains("Nuremberg"), "{server:?}");
 
     let mut app = App::init(&root, Init::default()).unwrap();
     app.eject(&["button"], false).unwrap();

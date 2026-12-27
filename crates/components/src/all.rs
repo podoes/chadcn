@@ -28,12 +28,18 @@ pub mod combobox;
 pub mod command_menu;
 #[path = "overlays/confirm_dialog/confirm_dialog.rs"]
 pub mod confirm_dialog;
+#[path = "display/data_table/data_table.rs"]
+pub mod data_table;
 #[path = "forms/date_picker/date_picker.rs"]
 pub mod date_picker;
+#[path = "forms/date_range/date_range.rs"]
+pub mod date_range;
 #[path = "overlays/dialog/dialog.rs"]
 pub mod dialog;
 #[path = "display/disclosure/disclosure.rs"]
 pub mod disclosure;
+#[path = "overlays/drawer/drawer.rs"]
+pub mod drawer;
 #[path = "display/empty_state/empty_state.rs"]
 pub mod empty_state;
 #[path = "forms/field/field.rs"]
@@ -52,12 +58,18 @@ pub mod log_view;
 pub mod menu;
 #[path = "display/meter/meter.rs"]
 pub mod meter;
+#[path = "forms/multi_select/multi_select.rs"]
+pub mod multi_select;
 #[path = "display/notice/notice.rs"]
 pub mod notice;
+#[path = "forms/one_time_code/one_time_code.rs"]
+pub mod one_time_code;
 #[path = "navigation/page_head/page_head.rs"]
 pub mod page_head;
 #[path = "navigation/pagination/pagination.rs"]
 pub mod pagination;
+#[path = "overlays/popover/popover.rs"]
+pub mod popover;
 #[path = "forms/save_bar/save_bar.rs"]
 pub mod save_bar;
 #[path = "forms/search_field/search_field.rs"]
@@ -103,9 +115,12 @@ pub const PARTS: &[Part] = &[
     Part { name: "combobox", css: include_str!("forms/combobox/combobox.css"), js: include_str!("forms/combobox/combobox.js") },
     Part { name: "command_menu", css: include_str!("overlays/command_menu/command_menu.css"), js: include_str!("overlays/command_menu/command_menu.js") },
     Part { name: "confirm_dialog", css: include_str!("overlays/confirm_dialog/confirm_dialog.css"), js: include_str!("overlays/confirm_dialog/confirm_dialog.js") },
+    Part { name: "data_table", css: include_str!("display/data_table/data_table.css"), js: include_str!("display/data_table/data_table.js") },
     Part { name: "date_picker", css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js") },
+    Part { name: "date_range", css: include_str!("forms/date_range/date_range.css"), js: include_str!("forms/date_range/date_range.js") },
     Part { name: "dialog", css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js") },
     Part { name: "disclosure", css: include_str!("display/disclosure/disclosure.css"), js: "" },
+    Part { name: "drawer", css: include_str!("overlays/drawer/drawer.css"), js: "" },
     Part { name: "empty_state", css: include_str!("display/empty_state/empty_state.css"), js: "" },
     Part { name: "field", css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js") },
     Part { name: "file_drop", css: include_str!("forms/file_drop/file_drop.css"), js: include_str!("forms/file_drop/file_drop.js") },
@@ -115,9 +130,12 @@ pub const PARTS: &[Part] = &[
     Part { name: "log_view", css: include_str!("display/log_view/log_view.css"), js: include_str!("display/log_view/log_view.js") },
     Part { name: "menu", css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js") },
     Part { name: "meter", css: include_str!("display/meter/meter.css"), js: "" },
+    Part { name: "multi_select", css: include_str!("forms/multi_select/multi_select.css"), js: include_str!("forms/multi_select/multi_select.js") },
     Part { name: "notice", css: include_str!("display/notice/notice.css"), js: "" },
+    Part { name: "one_time_code", css: include_str!("forms/one_time_code/one_time_code.css"), js: include_str!("forms/one_time_code/one_time_code.js") },
     Part { name: "page_head", css: include_str!("navigation/page_head/page_head.css"), js: "" },
     Part { name: "pagination", css: include_str!("navigation/pagination/pagination.css"), js: "" },
+    Part { name: "popover", css: include_str!("overlays/popover/popover.css"), js: include_str!("overlays/popover/popover.js") },
     Part { name: "save_bar", css: include_str!("forms/save_bar/save_bar.css"), js: include_str!("forms/save_bar/save_bar.js") },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
     Part { name: "sidebar", css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js") },
@@ -149,9 +167,12 @@ pub const SOURCES: &[Source] = &[
     Source { name: "combobox", dir: "forms/combobox/", rust: include_str!("forms/combobox/combobox.rs"), css: include_str!("forms/combobox/combobox.css"), js: include_str!("forms/combobox/combobox.js"), examples: include_str!("forms/combobox/examples.rs") },
     Source { name: "command_menu", dir: "overlays/command_menu/", rust: include_str!("overlays/command_menu/command_menu.rs"), css: include_str!("overlays/command_menu/command_menu.css"), js: include_str!("overlays/command_menu/command_menu.js"), examples: include_str!("overlays/command_menu/examples.rs") },
     Source { name: "confirm_dialog", dir: "overlays/confirm_dialog/", rust: include_str!("overlays/confirm_dialog/confirm_dialog.rs"), css: include_str!("overlays/confirm_dialog/confirm_dialog.css"), js: include_str!("overlays/confirm_dialog/confirm_dialog.js"), examples: include_str!("overlays/confirm_dialog/examples.rs") },
+    Source { name: "data_table", dir: "display/data_table/", rust: include_str!("display/data_table/data_table.rs"), css: include_str!("display/data_table/data_table.css"), js: include_str!("display/data_table/data_table.js"), examples: include_str!("display/data_table/examples.rs") },
     Source { name: "date_picker", dir: "forms/date_picker/", rust: include_str!("forms/date_picker/date_picker.rs"), css: include_str!("forms/date_picker/date_picker.css"), js: include_str!("forms/date_picker/date_picker.js"), examples: include_str!("forms/date_picker/examples.rs") },
+    Source { name: "date_range", dir: "forms/date_range/", rust: include_str!("forms/date_range/date_range.rs"), css: include_str!("forms/date_range/date_range.css"), js: include_str!("forms/date_range/date_range.js"), examples: include_str!("forms/date_range/examples.rs") },
     Source { name: "dialog", dir: "overlays/dialog/", rust: include_str!("overlays/dialog/dialog.rs"), css: include_str!("overlays/dialog/dialog.css"), js: include_str!("overlays/dialog/dialog.js"), examples: include_str!("overlays/dialog/examples.rs") },
     Source { name: "disclosure", dir: "display/disclosure/", rust: include_str!("display/disclosure/disclosure.rs"), css: include_str!("display/disclosure/disclosure.css"), js: "", examples: include_str!("display/disclosure/examples.rs") },
+    Source { name: "drawer", dir: "overlays/drawer/", rust: include_str!("overlays/drawer/drawer.rs"), css: include_str!("overlays/drawer/drawer.css"), js: "", examples: include_str!("overlays/drawer/examples.rs") },
     Source { name: "empty_state", dir: "display/empty_state/", rust: include_str!("display/empty_state/empty_state.rs"), css: include_str!("display/empty_state/empty_state.css"), js: "", examples: include_str!("display/empty_state/examples.rs") },
     Source { name: "field", dir: "forms/field/", rust: include_str!("forms/field/field.rs"), css: include_str!("forms/field/field.css"), js: include_str!("forms/field/field.js"), examples: include_str!("forms/field/examples.rs") },
     Source { name: "file_drop", dir: "forms/file_drop/", rust: include_str!("forms/file_drop/file_drop.rs"), css: include_str!("forms/file_drop/file_drop.css"), js: include_str!("forms/file_drop/file_drop.js"), examples: include_str!("forms/file_drop/examples.rs") },
@@ -161,9 +182,12 @@ pub const SOURCES: &[Source] = &[
     Source { name: "log_view", dir: "display/log_view/", rust: include_str!("display/log_view/log_view.rs"), css: include_str!("display/log_view/log_view.css"), js: include_str!("display/log_view/log_view.js"), examples: include_str!("display/log_view/examples.rs") },
     Source { name: "menu", dir: "overlays/menu/", rust: include_str!("overlays/menu/menu.rs"), css: include_str!("overlays/menu/menu.css"), js: include_str!("overlays/menu/menu.js"), examples: include_str!("overlays/menu/examples.rs") },
     Source { name: "meter", dir: "display/meter/", rust: include_str!("display/meter/meter.rs"), css: include_str!("display/meter/meter.css"), js: "", examples: include_str!("display/meter/examples.rs") },
+    Source { name: "multi_select", dir: "forms/multi_select/", rust: include_str!("forms/multi_select/multi_select.rs"), css: include_str!("forms/multi_select/multi_select.css"), js: include_str!("forms/multi_select/multi_select.js"), examples: include_str!("forms/multi_select/examples.rs") },
     Source { name: "notice", dir: "display/notice/", rust: include_str!("display/notice/notice.rs"), css: include_str!("display/notice/notice.css"), js: "", examples: include_str!("display/notice/examples.rs") },
+    Source { name: "one_time_code", dir: "forms/one_time_code/", rust: include_str!("forms/one_time_code/one_time_code.rs"), css: include_str!("forms/one_time_code/one_time_code.css"), js: include_str!("forms/one_time_code/one_time_code.js"), examples: include_str!("forms/one_time_code/examples.rs") },
     Source { name: "page_head", dir: "navigation/page_head/", rust: include_str!("navigation/page_head/page_head.rs"), css: include_str!("navigation/page_head/page_head.css"), js: "", examples: include_str!("navigation/page_head/examples.rs") },
     Source { name: "pagination", dir: "navigation/pagination/", rust: include_str!("navigation/pagination/pagination.rs"), css: include_str!("navigation/pagination/pagination.css"), js: "", examples: include_str!("navigation/pagination/examples.rs") },
+    Source { name: "popover", dir: "overlays/popover/", rust: include_str!("overlays/popover/popover.rs"), css: include_str!("overlays/popover/popover.css"), js: include_str!("overlays/popover/popover.js"), examples: include_str!("overlays/popover/examples.rs") },
     Source { name: "save_bar", dir: "forms/save_bar/", rust: include_str!("forms/save_bar/save_bar.rs"), css: include_str!("forms/save_bar/save_bar.css"), js: include_str!("forms/save_bar/save_bar.js"), examples: include_str!("forms/save_bar/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },
     Source { name: "sidebar", dir: "navigation/sidebar/", rust: include_str!("navigation/sidebar/sidebar.rs"), css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js"), examples: include_str!("navigation/sidebar/examples.rs") },

@@ -13,14 +13,17 @@
     for (const dialog of document.querySelectorAll("dialog")) dialog.inert = true;
   }
   const state = document.body.dataset.state;
-  if (state === "open" || state === "wide") {
+  const open = state?.startsWith("open");
+  if (open || state === "wide") {
     document.querySelector("dialog[data-ui]")?.showModal();
     const trigger = document.querySelector('[popovertarget]:not([popovertargetaction="hide"])');
     if (trigger?.checkVisibility()) trigger.click();
-    document.querySelector(".cn-combobox-input")?.click();
+    document.querySelector(".cn-combobox-input, .cn-multi-input")?.click();
   }
-  if (state === "open" || state === "focus") {
-    const target = document.querySelector("[data-gallery-focus]");
+  if (open || state === "focus") {
+    let target = document.querySelector("[data-gallery-focus]");
+    // A select that a script put an input in front of.
+    if (target?.hidden) target = target.parentElement.querySelector("[role=combobox]");
     target?.focus({ focusVisible: true });
     if (window !== parent) {
       (target ?? document.querySelector("dialog[open] [autofocus]"))?.focus();

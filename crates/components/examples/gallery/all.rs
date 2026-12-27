@@ -26,12 +26,18 @@ mod combobox;
 mod command_menu;
 #[path = "../../src/overlays/confirm_dialog/examples.rs"]
 mod confirm_dialog;
+#[path = "../../src/display/data_table/examples.rs"]
+mod data_table;
 #[path = "../../src/forms/date_picker/examples.rs"]
 mod date_picker;
+#[path = "../../src/forms/date_range/examples.rs"]
+mod date_range;
 #[path = "../../src/overlays/dialog/examples.rs"]
 mod dialog;
 #[path = "../../src/display/disclosure/examples.rs"]
 mod disclosure;
+#[path = "../../src/overlays/drawer/examples.rs"]
+mod drawer;
 #[path = "../../src/display/empty_state/examples.rs"]
 mod empty_state;
 #[path = "../../src/forms/field/examples.rs"]
@@ -50,12 +56,18 @@ mod log_view;
 mod menu;
 #[path = "../../src/display/meter/examples.rs"]
 mod meter;
+#[path = "../../src/forms/multi_select/examples.rs"]
+mod multi_select;
 #[path = "../../src/display/notice/examples.rs"]
 mod notice;
+#[path = "../../src/forms/one_time_code/examples.rs"]
+mod one_time_code;
 #[path = "../../src/navigation/page_head/examples.rs"]
 mod page_head;
 #[path = "../../src/navigation/pagination/examples.rs"]
 mod pagination;
+#[path = "../../src/overlays/popover/examples.rs"]
+mod popover;
 #[path = "../../src/forms/save_bar/examples.rs"]
 mod save_bar;
 #[path = "../../src/forms/search_field/examples.rs"]
@@ -100,9 +112,12 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("combobox", combobox::STATES),
     ("command_menu", command_menu::STATES),
     ("confirm_dialog", confirm_dialog::STATES),
+    ("data_table", data_table::STATES),
     ("date_picker", date_picker::STATES),
+    ("date_range", date_range::STATES),
     ("dialog", dialog::STATES),
     ("disclosure", disclosure::STATES),
+    ("drawer", drawer::STATES),
     ("empty_state", empty_state::STATES),
     ("field", field::STATES),
     ("file_drop", file_drop::STATES),
@@ -112,9 +127,12 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("log_view", log_view::STATES),
     ("menu", menu::STATES),
     ("meter", meter::STATES),
+    ("multi_select", multi_select::STATES),
     ("notice", notice::STATES),
+    ("one_time_code", one_time_code::STATES),
     ("page_head", page_head::STATES),
     ("pagination", pagination::STATES),
+    ("popover", popover::STATES),
     ("save_bar", save_bar::STATES),
     ("search_field", search_field::STATES),
     ("sidebar", sidebar::STATES),

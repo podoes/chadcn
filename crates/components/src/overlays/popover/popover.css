@@ -1,0 +1,27 @@
+.cn-popover-root { display: inline-flex; }
+.cn-popover {
+  inset: auto;
+  width: max-content;
+  min-width: 220px;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  margin: 7px 0;
+  padding: var(--cn-space-4);
+  overflow: auto;
+  border: 1px solid var(--cn-line-strong);
+  border-radius: var(--cn-radius-lg);
+  background: var(--cn-raised);
+  color: var(--cn-ink);
+  box-shadow: var(--cn-shadow-float);
+  font: 400 var(--cn-text-md) / 22px var(--cn-font-sans);
+  overflow-wrap: anywhere;
+}
+.cn-popover:popover-open { display: flex; flex-direction: column; gap: var(--cn-space-4); }
+.cn-popover > p { margin: 0; }
+/* Everything a button opens beside itself. */
+[data-cn-anchored] { position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --cn-below, --cn-above; }
+/* A panel too wide for either side of its button keeps off the edge of the screen. */
+@position-try --cn-below { position-area: bottom span-all; margin: 7px 8px; }
+@position-try --cn-above { position-area: top span-all; margin: 7px 8px; }
+[data-cn-anchored="end"] { position-area: bottom span-left; }
+@media (forced-colors: active) { .cn-popover { border-color: CanvasText; } }
