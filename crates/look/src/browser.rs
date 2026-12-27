@@ -129,6 +129,8 @@ impl Page {
                 "--password-store=basic",
                 "--use-mock-keychain",
                 "--force-color-profile=srgb",
+                // Coloured text edges follow the machine's font settings; grey ones are the same anywhere.
+                "--disable-lcd-text",
                 "--mute-audio",
                 "--hide-scrollbars",
             ])
