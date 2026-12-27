@@ -1,0 +1,18 @@
+.cn-sched { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-2) var(--cn-space-3); color: var(--cn-ink-muted); font: 400 var(--cn-text-md) / 22px var(--cn-font-sans); }
+.cn-sched [hidden] { display: none; }
+.cn-sched-part { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-2); }
+.cn-sched .cn-select { display: block; }
+.cn-sched .cn-select > .cn-input, .cn-sched-time, .cn-sched-minute { width: auto; }
+.cn-sched-minute { min-width: 72px; }
+.cn-sched-cron { flex: 1 1 12rem; width: auto; min-width: 0; font-family: var(--cn-font-mono); }
+.cn-sched-invalid .cn-sched .cn-input { border-color: var(--cn-danger); }
+.cn-sched-days { display: flex; flex-wrap: wrap; gap: 4px; }
+.cn-sched-day { position: relative; display: grid; place-items: center; min-width: 36px; height: 42px; padding: 0 6px; border: 1px solid var(--cn-edge); border-radius: var(--cn-radius-sm); background: var(--cn-field); color: var(--cn-ink); font-size: var(--cn-text-sm); font-weight: 500; cursor: pointer; }
+/* The whole day is the checkbox's target; the label draws it. */
+.cn-sched-day > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.cn-sched-day:has(:checked) { border-color: var(--cn-action); background: var(--cn-action); color: var(--cn-on-action); font-weight: 600; }
+.cn-sched-day:has(:focus-visible) { outline: 2px solid var(--cn-focus); outline-offset: 2px; }
+.cn-sched-day:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+@media (forced-colors: active) { .cn-sched-day:has(:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+/* The controls only work with script; the expression can still be typed. */
+@media (scripting: none) { .cn-sched > .cn-select { display: none; } }

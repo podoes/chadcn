@@ -76,6 +76,8 @@ mod permission_grid;
 mod popover;
 #[path = "../../src/forms/save_bar/examples.rs"]
 mod save_bar;
+#[path = "../../src/forms/schedule_field/examples.rs"]
+mod schedule_field;
 #[path = "../../src/forms/search_field/examples.rs"]
 mod search_field;
 #[path = "../../src/navigation/sidebar/examples.rs"]
@@ -143,6 +145,7 @@ pub(crate) const FOLDERS: &[(&str, &[Example])] = &[
     ("permission_grid", permission_grid::STATES),
     ("popover", popover::STATES),
     ("save_bar", save_bar::STATES),
+    ("schedule_field", schedule_field::STATES),
     ("search_field", search_field::STATES),
     ("sidebar", sidebar::STATES),
     ("slider", slider::STATES),

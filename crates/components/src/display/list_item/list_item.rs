@@ -116,6 +116,7 @@ impl Render for List<'_> {
 #[must_use = "a row does nothing until a list holds it"]
 pub struct ListItem<'a> {
     title: &'a str,
+    mono: bool,
     href: Option<&'a str>,
     icon: Option<Icon>,
     tone: Tone,
@@ -130,6 +131,7 @@ impl<'a> ListItem<'a> {
     pub fn new(title: &'a str) -> Self {
         Self {
             title,
+            mono: false,
             href: None,
             icon: None,
             tone: Tone::Neutral,
@@ -138,6 +140,12 @@ impl<'a> ListItem<'a> {
             actions: Markup::default(),
             attrs: Attrs::default(),
         }
+    }
+
+    /// The title is code: a key, a domain, a user name.
+    pub fn mono(mut self) -> Self {
+        self.mono = true;
+        self
     }
 
     /// Where the row leads.
@@ -198,14 +206,15 @@ impl Render for ListItem<'_> {
             out.push_str("</span>");
         }
         out.push_str("<div class=\"cn-list-text\">");
+        let class = ["cn-list-title", if self.mono { "cn-list-mono" } else { "" }];
         if let Some(href) = self.href {
             Tag::open(out, "a")
                 .attr("href", href)
-                .finish(&["cn-list-title"], &Attrs::default());
+                .finish(&class, &Attrs::default());
             self.title.render_to(out);
             out.push_str("</a>");
         } else {
-            out.push_str("<span class=\"cn-list-title\">");
+            Tag::open(out, "span").finish(&class, &Attrs::default());
             self.title.render_to(out);
             out.push_str("</span>");
         }

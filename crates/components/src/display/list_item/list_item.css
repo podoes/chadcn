@@ -11,6 +11,7 @@
 .cn-list-text { grid-column: 2; min-width: 0; overflow-wrap: anywhere; }
 .cn-list-item > .cn-list-text:first-child { grid-column: 1 / 3; }
 .cn-list-title { color: var(--cn-ink-strong); font-weight: 600; text-decoration: none; }
+.cn-list-mono { font-family: var(--cn-font-mono); font-size: var(--cn-text-sm); }
 a.cn-list-title { display: inline-block; min-width: 24px; margin-block: -2px; padding-block: 2px; }
 a.cn-list-title:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* The link's target is the row; what else can be pressed lies above it. */

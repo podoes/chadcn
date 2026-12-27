@@ -78,6 +78,8 @@ pub mod permission_grid;
 pub mod popover;
 #[path = "forms/save_bar/save_bar.rs"]
 pub mod save_bar;
+#[path = "forms/schedule_field/schedule_field.rs"]
+pub mod schedule_field;
 #[path = "forms/search_field/search_field.rs"]
 pub mod search_field;
 #[path = "navigation/sidebar/sidebar.rs"]
@@ -146,6 +148,7 @@ pub const PARTS: &[Part] = &[
     Part { name: "permission_grid", css: include_str!("forms/permission_grid/permission_grid.css"), js: include_str!("forms/permission_grid/permission_grid.js") },
     Part { name: "popover", css: include_str!("overlays/popover/popover.css"), js: include_str!("overlays/popover/popover.js") },
     Part { name: "save_bar", css: include_str!("forms/save_bar/save_bar.css"), js: include_str!("forms/save_bar/save_bar.js") },
+    Part { name: "schedule_field", css: include_str!("forms/schedule_field/schedule_field.css"), js: include_str!("forms/schedule_field/schedule_field.js") },
     Part { name: "search_field", css: include_str!("forms/search_field/search_field.css"), js: "" },
     Part { name: "sidebar", css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js") },
     Part { name: "slider", css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js") },
@@ -201,6 +204,7 @@ pub const SOURCES: &[Source] = &[
     Source { name: "permission_grid", dir: "forms/permission_grid/", rust: include_str!("forms/permission_grid/permission_grid.rs"), css: include_str!("forms/permission_grid/permission_grid.css"), js: include_str!("forms/permission_grid/permission_grid.js"), examples: include_str!("forms/permission_grid/examples.rs") },
     Source { name: "popover", dir: "overlays/popover/", rust: include_str!("overlays/popover/popover.rs"), css: include_str!("overlays/popover/popover.css"), js: include_str!("overlays/popover/popover.js"), examples: include_str!("overlays/popover/examples.rs") },
     Source { name: "save_bar", dir: "forms/save_bar/", rust: include_str!("forms/save_bar/save_bar.rs"), css: include_str!("forms/save_bar/save_bar.css"), js: include_str!("forms/save_bar/save_bar.js"), examples: include_str!("forms/save_bar/examples.rs") },
+    Source { name: "schedule_field", dir: "forms/schedule_field/", rust: include_str!("forms/schedule_field/schedule_field.rs"), css: include_str!("forms/schedule_field/schedule_field.css"), js: include_str!("forms/schedule_field/schedule_field.js"), examples: include_str!("forms/schedule_field/examples.rs") },
     Source { name: "search_field", dir: "forms/search_field/", rust: include_str!("forms/search_field/search_field.rs"), css: include_str!("forms/search_field/search_field.css"), js: "", examples: include_str!("forms/search_field/examples.rs") },
     Source { name: "sidebar", dir: "navigation/sidebar/", rust: include_str!("navigation/sidebar/sidebar.rs"), css: include_str!("navigation/sidebar/sidebar.css"), js: include_str!("navigation/sidebar/sidebar.js"), examples: include_str!("navigation/sidebar/examples.rs") },
     Source { name: "slider", dir: "forms/slider/", rust: include_str!("forms/slider/slider.rs"), css: include_str!("forms/slider/slider.css"), js: include_str!("forms/slider/slider.js"), examples: include_str!("forms/slider/examples.rs") },

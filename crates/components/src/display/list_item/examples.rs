@@ -15,6 +15,7 @@ pub(crate) const STATES: &[Example] = &[
     ("actions", actions),
     ("plain", plain),
     ("long", long),
+    ("code", code),
 ];
 
 fn default() -> Markup {
@@ -59,6 +60,16 @@ fn plain() -> Markup {
         (Card::new().title("Incidents").flush().body(List::new(Label("Incidents"))
             .item(ListItem::new("Down 2 hours ago").detail("Back up after 4 min"))
             .item(ListItem::new("Down 3 days ago").detail("Back up after 31 s"))
+            .render()))
+    })
+}
+
+fn code() -> Markup {
+    column(&html! {
+        (Card::new().title("Variables").flush().body(List::new(Label("Variables"))
+            .item(ListItem::new("DATABASE_URL").mono().detail("Value hidden")
+                .status(Badge::new("Secret").render()))
+            .item(ListItem::new("LOG_LEVEL").mono().detail("info"))
             .render()))
     })
 }

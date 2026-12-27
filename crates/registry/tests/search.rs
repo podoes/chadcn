@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 118] = [
+const NEEDS: [(&str, &str); 121] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -121,6 +121,9 @@ const NEEDS: [(&str, &str); 118] = [
     ("choose which events to send", "checkbox_group"),
     ("rows with an icon a title and a button", "list_item"),
     ("list of rules each with a status", "list_item"),
+    ("run a backup every night", "schedule_field"),
+    ("cron expression", "schedule_field"),
+    ("repeat a job weekly", "schedule_field"),
 ];
 
 #[test]

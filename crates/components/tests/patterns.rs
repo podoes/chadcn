@@ -29,6 +29,7 @@ use chadcn_components::multi_select::MultiSelect;
 use chadcn_components::one_time_code::OneTimeCode;
 use chadcn_components::permission_grid::PermissionGrid;
 use chadcn_components::save_bar::SaveBar;
+use chadcn_components::schedule_field::ScheduleField;
 use chadcn_look::{Key, Page, find};
 use maud::{Markup, Render, html};
 use serde_json::json;
@@ -140,6 +141,16 @@ fn ticks_page() -> Markup {
     }
 }
 
+fn schedule_page() -> Markup {
+    html! {
+        form #schedule {
+            (ScheduleField::new(Label("Backups"), "cron").value("0 3 * * *").flag("data-bind:cron"))
+        }
+        output #signals data-text="$cron" {}
+        button #set data-on:click="$cron = '30 4 * * 1-5'" { "Set" }
+    }
+}
+
 async fn page(Path(name): Path<String>) -> Html<String> {
     let body = match name.as_str() {
         "save" => save_page(),
@@ -148,6 +159,7 @@ async fn page(Path(name): Path<String>) -> Html<String> {
         "options" => options_page(),
         "many" => many_page(),
         "ticks" => ticks_page(),
+        "schedule" => schedule_page(),
         _ => secret_page(),
     };
     Html(
@@ -678,5 +690,68 @@ fn a_tick_for_several_ticks_those_that_can_change_and_follows_them() {
         browser.eval("[...new FormData(document.querySelector('#ticks')).keys()].join()"),
         "bad,down,vl"
     );
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+}
+
+#[test]
+fn a_schedule_is_written_as_cron_and_read_back() {
+    let mut browser = Browser::open("schedule");
+    let shown = "[...document.querySelectorAll('.cn-sched select, .cn-sched input')]\
+                 .filter(e => e.getClientRects().length)\
+                 .map(e => e.type === 'checkbox' ? Number(e.checked) : e.value).join(' ')";
+    let pick = |name: &str, value: &str| {
+        format!(
+            "(e => {{ e.value = '{value}'; e.dispatchEvent(new Event('input', {{ bubbles: true }})) }})\
+             (document.querySelector('[data-cn-sched=\"{name}\"]'))"
+        )
+    };
+    let day =
+        |value: u8| format!("document.querySelector('.cn-sched-day [value=\"{value}\"]').click()");
+    browser.until(&format!("{SIGNALS} === '0 3 * * *'"));
+    assert_eq!(browser.eval(shown), "daily 03:00");
+
+    browser.eval(&pick("time", "21:05"));
+    browser.until(&format!("{SIGNALS} === '5 21 * * *'"));
+    browser.eval(&pick("repeat", "monthly"));
+    browser.until(&format!("{SIGNALS} === '5 21 1 * *'"));
+    browser.eval(&pick("repeat", "hours"));
+    browser.eval(&pick("hours", "6"));
+    browser.until(&format!("{SIGNALS} === '0 */6 * * *'"));
+    browser.eval(&pick("repeat", "minutes"));
+    browser.eval(&pick("minutes", "15"));
+    browser.until(&format!("{SIGNALS} === '*/15 * * * *'"));
+
+    browser.eval(&pick("repeat", "weekly"));
+    browser.until(&format!("{SIGNALS} === '5 21 * * 1'"));
+    browser.eval(&day(0));
+    browser.until(&format!("{SIGNALS} === '5 21 * * 1,0'"));
+    // Without a day there is no schedule to write, and the form says so.
+    browser.eval(&day(0));
+    browser.eval(&day(1));
+    let valid = "document.querySelector('#schedule').checkValidity()";
+    assert_eq!(browser.eval(valid), false);
+    assert_eq!(browser.eval(SIGNALS), "5 21 * * 1");
+
+    browser.eval(&pick("repeat", "off"));
+    browser.until(&format!("{SIGNALS} === ''"));
+    assert_eq!(browser.eval(valid), true);
+
+    browser.eval("document.querySelector('#set').click()");
+    browser.until(&format!("{shown} === 'weekly 1 1 1 1 1 0 0 04:30'"));
+    for (cron, says) in [
+        ("* * * * *", "minutes 1"),
+        ("7 * * * *", "hours 1 7"),
+        ("0 4 * * 7", "weekly 0 0 0 0 0 0 1 04:00"),
+        ("0 4 31 * *", "custom 0 4 31 * *"),
+        ("0 4 1 * 1", "custom 0 4 1 * 1"),
+        ("*/7 * * * *", "custom */7 * * * *"),
+        ("0 25 * * *", "custom 0 25 * * *"),
+        ("0 0 3 * * *", "custom 0 0 3 * * *"),
+    ] {
+        browser.eval(&format!(
+            "(e => {{ e.value = '{cron}'; document.dispatchEvent(new Event('reset')) }})(document.querySelector('#cron'))"
+        ));
+        browser.until(&format!("{shown} === '{says}'"));
+    }
     assert_eq!(browser.0.console_errors(), Vec::<String>::new());
 }
