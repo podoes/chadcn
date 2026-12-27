@@ -28,8 +28,10 @@
 //! use chadcn_components::uptime_bar::{Day, UptimeBar};
 //! use maud::Render;
 //!
-//! let new = UptimeBar::new(Label("New server")).day(Day::NoData).range("60 days ago", "today");
-//! assert!(new.render().into_string().contains("today"));
+//! let new = UptimeBar::new(Label("New server"))
+//!     .titled_day(Day::Degraded, "3 March: 97.2%")
+//!     .range("60 days ago", "today");
+//! assert!(new.render().into_string().contains("3 March: 97.2%"));
 //! ```
 
 use std::fmt::Write as _;
@@ -60,7 +62,7 @@ const NARROWEST: usize = 30;
 #[must_use = "a component does nothing until it is rendered"]
 pub struct UptimeBar<'a> {
     label: Label<'a>,
-    days: Vec<Day>,
+    days: Vec<(Day, Option<String>)>,
     range: Option<(&'a str, &'a str)>,
     attrs: Attrs,
 }
@@ -78,13 +80,19 @@ impl<'a> UptimeBar<'a> {
 
     /// Adds the next day.
     pub fn day(mut self, day: Day) -> Self {
-        self.days.push(day);
+        self.days.push((day, None));
+        self
+    }
+
+    /// Adds the next day with what pointing at it shows, such as "3 March: 97.2%".
+    pub fn titled_day(mut self, day: Day, title: impl Into<String>) -> Self {
+        self.days.push((day, Some(title.into())));
         self
     }
 
     /// Adds many days.
     pub fn days(mut self, days: impl IntoIterator<Item = Day>) -> Self {
-        self.days.extend(days);
+        self.days.extend(days.into_iter().map(|day| (day, None)));
         self
     }
 
@@ -103,7 +111,7 @@ impl Attributes for UptimeBar<'_> {
 
 impl Render for UptimeBar<'_> {
     fn render_to(&self, out: &mut String) {
-        let count = |day| self.days.iter().filter(|d| **d == day).count();
+        let count = |day| self.days.iter().filter(|(d, _)| *d == day).count();
         let mut summary = String::from(self.label.0);
         // Writing into a String cannot fail.
         let _ = write!(
@@ -125,7 +133,7 @@ impl Render for UptimeBar<'_> {
         html! {
             svg class="cn-uptime-days" viewBox={ "0 0 " (slots * STEP) " 32" }
                 preserveAspectRatio="none" role="img" aria-label=(summary) {
-                @for (at, day) in self.days.iter().enumerate() {
+                @for (at, (day, title)) in self.days.iter().enumerate() {
                     @let (class, height) = match day {
                         Day::Up => ("cn-uptime-up", 32),
                         Day::Degraded => ("cn-uptime-degraded", 23),
@@ -133,7 +141,9 @@ impl Render for UptimeBar<'_> {
                         Day::NoData => ("cn-uptime-none", 5),
                     };
                     @let width = if matches!(day, Day::Degraded | Day::Down) { bad } else { 7 };
-                    rect class=(class) x=((first + at) * STEP) y=(32 - height) width=(width) height=(height) {}
+                    rect class=(class) x=((first + at) * STEP) y=(32 - height) width=(width) height=(height) {
+                        @if let Some(title) = title { title { (title) } }
+                    }
                 }
             }
             @if let Some((from, to)) = self.range {

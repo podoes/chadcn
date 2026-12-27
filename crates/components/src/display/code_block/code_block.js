@@ -8,10 +8,7 @@
     const status = block.querySelector("[role=status]");
     const label = button.querySelector("span");
     let said = "Copied";
-    try {
-      await navigator.clipboard.writeText(code.textContent);
-    } catch {
-      // A page served over plain HTTP has no clipboard.
+    if (!(await window.chadcn.copy(code.textContent))) {
       getSelection().selectAllChildren(code);
       said = "Selected";
     }

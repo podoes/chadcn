@@ -24,6 +24,7 @@ use chadcn_components::data_table::DataTable;
 use chadcn_components::date_range::DateRange;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::field::{CopyField, Input, SecretField};
+use chadcn_components::log_view::{Level, LogLine, LogView};
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::multi_select::MultiSelect;
 use chadcn_components::one_time_code::OneTimeCode;
@@ -164,6 +165,25 @@ fn schedule_page() -> Markup {
     }
 }
 
+fn logs_page() -> Markup {
+    let quiet: Vec<String> = (0..40).map(|n| format!("request {n}")).collect();
+    html! {
+        div data-signals="{ended: false}" {
+            (LogView::new(Id::new("log"), Label("Build log")).title("Build log").tools()
+                .attr("data-attr:data-cn-ended", "$ended")
+                .lines(quiet.iter().map(|q| LogLine::new(q).level(Level::Debug)))
+                .line(LogLine::new("Compiling api"))
+                .line(LogLine::new("unused Port").level(Level::Warn))
+                .line(LogLine::new("port taken").level(Level::Error)))
+            button #end data-on:click="$ended = true" { "End" }
+        }
+        template #next {
+            (LogLine::new("late detail").level(Level::Debug))
+            (LogLine::new("late failure on a port").level(Level::Error))
+        }
+    }
+}
+
 async fn page(Path(name): Path<String>) -> Html<String> {
     let body = match name.as_str() {
         "save" => save_page(),
@@ -173,6 +193,7 @@ async fn page(Path(name): Path<String>) -> Html<String> {
         "many" => many_page(),
         "ticks" => ticks_page(),
         "schedule" => schedule_page(),
+        "logs" => logs_page(),
         "menu" => menu_page(),
         _ => secret_page(),
     };
@@ -793,4 +814,56 @@ fn a_menu_item_that_turns_busy_in_its_click_still_opens_its_dialog() {
         browser.eval("document.querySelector('#actions').matches(':popover-open')"),
         false
     );
+}
+
+#[test]
+fn log_tools_filter_search_copy_and_follow_while_lines_arrive() {
+    let mut browser = Browser::open("logs");
+    const SHOWN: &str = "[...document.querySelectorAll('.cn-log-line')]\
+        .filter(l => l.checkVisibility()).map(l => l.lastChild.textContent).join()";
+    const AT_END: &str = "(l => l.scrollHeight - l.scrollTop - l.clientHeight < 8)\
+        (document.querySelector('#log'))";
+    const FOLLOW: &str = "document.querySelector('[data-cn-log-follow]').checked";
+    const APPEND: &str = "document.querySelector('#log').append(document.querySelector('#next').content.cloneNode(true))";
+    let level = |b: &mut Browser, level: &str| {
+        b.eval(&format!(
+            "document.querySelector('.cn-segment-input[value={level}]').click()"
+        ));
+    };
+    browser.until(AT_END);
+
+    level(&mut browser, "warn");
+    assert_eq!(browser.eval(SHOWN), "unused Port,port taken");
+    browser.eval(APPEND);
+    browser.until(&format!(
+        "{SHOWN} === 'unused Port,port taken,late failure on a port'"
+    ));
+    browser.write(".cn-search-input", "PORT T");
+    browser.until(&format!("{SHOWN} === 'port taken'"));
+
+    browser.eval("navigator.clipboard.writeText = async (text) => { window.copied = text }");
+    browser.eval("document.querySelector('[data-cn-log-copy]').click()");
+    browser.until("window.copied === 'error port taken'");
+
+    browser.write(".cn-search-input", "nothing says this");
+    browser.until("document.querySelector('.cn-log-none').checkVisibility()");
+    browser.eval("(e => { e.value = ''; e.dispatchEvent(new Event('input', { bubbles: true })) })(document.querySelector('.cn-search-input'))");
+    level(&mut browser, "all");
+    browser.until("!document.querySelector('.cn-log-none').checkVisibility()");
+    browser.until(AT_END);
+
+    browser.eval("document.querySelector('#log').scrollTop = 0");
+    browser.until(&format!("!{FOLLOW}"));
+    browser.eval(APPEND);
+    std::thread::sleep(Duration::from_millis(150));
+    assert_eq!(browser.eval("document.querySelector('#log').scrollTop"), 0);
+    browser.eval("document.querySelector('[data-cn-log-follow]').click()");
+    browser.until(AT_END);
+    assert_eq!(browser.eval(FOLLOW), true);
+
+    let says = "document.querySelector('.cn-log-live').textContent";
+    assert_eq!(browser.eval(says), "Live");
+    browser.eval("document.querySelector('#end').click()");
+    browser.until(&format!("{says} === 'Ended'"));
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
 }

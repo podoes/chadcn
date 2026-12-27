@@ -108,6 +108,7 @@ fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
             "date_range",
             "dialog",
             "drawer",
+            "log_view",
             "toast"
         ]
     );
@@ -123,6 +124,7 @@ fn eject_names_who_keeps_the_library_copy_and_can_take_them_along() {
             "date_range",
             "dialog",
             "drawer",
+            "log_view",
             "toast"
         ]
     );

@@ -17,6 +17,27 @@
       popover.style.top = `${Math.max(8, top)}px`;
     },
   };
+  // Copies `text`; whether it worked. A page served over plain HTTP has no clipboard, but can
+  // copy what is selected.
+  window.chadcn.copy = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const back = document.activeElement;
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.readOnly = true;
+      area.style.cssText = "position:fixed;opacity:0";
+      // Inside an open dialog: what is outside it cannot be selected.
+      (back?.closest("dialog") ?? document.body).append(area);
+      area.select();
+      const done = document.execCommand("copy");
+      area.remove();
+      back?.focus();
+      return done;
+    }
+  };
   // Ticks marked `data-cn-all` stand for others: `boxes(root, all)` are those of one, or every
   // one of `root`. `after` runs once they agree.
   window.chadcn.tickAll = (ROOT, boxes, after) => {
