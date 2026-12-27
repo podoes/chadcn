@@ -20,7 +20,7 @@
 }
 .cn-code-text code { font: inherit; }
 .cn-code-text:focus-visible { outline-offset: -2px; }
-.cn-code-copy { flex: none; padding: var(--cn-space-2) var(--cn-space-2) var(--cn-space-2) 0; }
+.cn-code-copy { flex: none; padding: var(--cn-space-2); }
 .cn-code-copy .cn-button { min-width: 76px; }
 @media (scripting: none) { .cn-code-copy { display: none; } }
 @media (forced-colors: active) { .cn-code { border-color: CanvasText; } }

@@ -8,26 +8,35 @@ use chadcn_components::breadcrumb::Breadcrumb;
 use chadcn_components::button::{Button, IconButton, Variant};
 use chadcn_components::card::Card;
 use chadcn_components::chart::{AreaChart, BarChart};
+use chadcn_components::checkbox_group::CheckboxGroup;
 use chadcn_components::choice::{Checkbox, RadioCard, RadioCards, Segmented, Switch};
 use chadcn_components::code_block::CodeBlock;
 use chadcn_components::combobox::Combobox;
 use chadcn_components::command_menu::{CommandItem, CommandMenu, CommandResults};
 use chadcn_components::confirm_dialog::ConfirmDialog;
+use chadcn_components::data_table::{DataColumn, DataTable, Order};
 use chadcn_components::date_picker::DayPicker;
+use chadcn_components::date_range::DateRange;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::disclosure::Disclosure;
+use chadcn_components::drawer::Drawer;
 use chadcn_components::empty_state::EmptyState;
 use chadcn_components::field::{CopyField, SecretField};
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use chadcn_components::file_drop::FileDrop;
 use chadcn_components::kbd::Kbd;
 use chadcn_components::key_value::KeyValue;
+use chadcn_components::list_item::{List, ListItem};
 use chadcn_components::log_view::{Level, LogLine, LogView};
 use chadcn_components::menu::{Item, Menu};
 use chadcn_components::meter::{Meter, ShareMeter};
+use chadcn_components::multi_select::MultiSelect;
 use chadcn_components::notice::{Notice, Tone as NoticeTone};
+use chadcn_components::one_time_code::OneTimeCode;
 use chadcn_components::page_head::PageHead;
 use chadcn_components::pagination::Pagination;
+use chadcn_components::permission_grid::PermissionGrid;
+use chadcn_components::popover::Popover;
 use chadcn_components::save_bar::SaveBar;
 use chadcn_components::search_field::SearchField;
 use chadcn_components::sidebar::{NavFolder, NavGroup, NavItem, Sidebar};
@@ -935,6 +944,26 @@ fn the_new_patterns_escape_what_they_are_given() {
             .error(nasty)
             .render(),
         SaveBar::new(&["a"]).error(nasty).render(),
+        MultiSelect::new(Label(nasty), "m")
+            .placeholder(nasty)
+            .group(nasty)
+            .detailed(nasty, nasty, nasty)
+            .error(nasty)
+            .render(),
+        DateRange::new(Label(nasty), "from", "to")
+            .value(nasty, nasty)
+            .preset(nasty, nasty, nasty)
+            .placeholder(nasty)
+            .render(),
+        OneTimeCode::new(Label(nasty), "o").value(nasty).render(),
+        Popover::new(Id::new("p"), Label(nasty)).render(),
+        Drawer::new(Id::new("w"), nasty).description(nasty).render(),
+        DataTable::new(Id::new("t"), Label(nasty))
+            .sort_href("\"><script>{sort}")
+            .column(DataColumn::new(nasty).sort(nasty))
+            .bulk(nasty, html! { "Delete" })
+            .row(nasty, Label(nasty), [html! { (nasty) }])
+            .render(),
     ];
     for html in rendered.map(maud::Markup::into_string) {
         assert!(!html.contains("<script>"), "{html}");
@@ -1127,4 +1156,125 @@ fn a_folder_listed_once_never_draws_a_link_twice() {
         assert_eq!(html.matches("href=\"/db\"").count(), 1, "{html}");
         assert_eq!(html.matches("href=\"/api\"").count(), 1, "{html}");
     }
+}
+
+#[test]
+fn a_data_table_links_each_column_to_its_next_order() {
+    let table = |order| {
+        text(
+            &DataTable::new(Id::new("apps"), Label("Apps"))
+                .sort_href("/apps?q=a&sort={sort}")
+                .sorted("name", order)
+                .column(DataColumn::new("Name").sort("name"))
+                .column(DataColumn::new("Memory").sort("memory"))
+                .column("Region")
+                .row(
+                    "1",
+                    Label("api"),
+                    [html! { "api" }, html! { "1" }, html! { "fsn" }],
+                ),
+        )
+    };
+    let up = table(Order::Ascending);
+    assert!(
+        up.contains(
+            "aria-sort=\"ascending\"><a class=\"cn-data-sort\" href=\"/apps?q=a&amp;sort=-name\""
+        ),
+        "{up}"
+    );
+    assert!(up.contains("href=\"/apps?q=a&amp;sort=memory\""), "{up}");
+    assert!(up.contains("<th scope=\"col\">Region</th>"), "{up}");
+    assert!(!up.contains("type=\"checkbox\""), "{up}");
+    let down = table(Order::Descending);
+    assert!(
+        down.contains(
+            "aria-sort=\"descending\"><a class=\"cn-data-sort\" href=\"/apps?q=a&amp;sort=name\""
+        ),
+        "{down}"
+    );
+}
+
+#[test]
+fn a_date_range_says_the_year_once_unless_it_changes() {
+    let says = |from, to| text(&DateRange::new(Label("Period"), "from", "to").value(from, to));
+    for (from, to, expected) in [
+        ("2026-03-09", "2026-03-15", ">9 Mar – 15 Mar 2026<"),
+        ("2025-12-30", "2026-01-02", ">30 Dec 2025 – 2 Jan 2026<"),
+        ("2026-03-09", "2026-03-09", ">9 Mar 2026<"),
+        ("2026-03-09", "", ">From 9 Mar 2026<"),
+        ("", "2026-03-15", ">Until 15 Mar 2026<"),
+        ("", "", ">Choose dates<"),
+        ("2026-13-09", "nonsense", ">Choose dates<"),
+    ] {
+        let html = says(from, to);
+        assert!(html.contains(expected), "{expected}: {html}");
+    }
+}
+
+#[test]
+fn a_stacked_data_table_labels_its_cells() {
+    let table = || {
+        DataTable::new(Id::new("apps"), Label("Apps"))
+            .column("Name")
+            .column("Region")
+            .row("1", Label("api"), [html! { "api" }, html! { "fsn" }])
+    };
+    let html = text(&table().stacked());
+    assert!(
+        html.contains("<td data-label=\"Region\">fsn</td>"),
+        "{html}"
+    );
+    assert!(!text(&table()).contains("data-label"));
+}
+
+#[test]
+fn a_list_item_links_its_title_and_leaves_out_what_it_lacks() {
+    let html = text(&List::new(Label("Apps")).item(ListItem::new("<api>").href("/a?b&c")));
+    assert!(
+        html.contains("<a href=\"/a?b&amp;c\" class=\"cn-list-title\">&lt;api&gt;</a>"),
+        "{html}"
+    );
+    for part in [
+        "cn-list-icon",
+        "cn-list-detail",
+        "cn-list-status",
+        "cn-list-actions",
+    ] {
+        assert!(!html.contains(part), "{part} in {html}");
+    }
+}
+
+#[test]
+fn a_tick_for_all_needs_more_than_one_to_tick() {
+    let one =
+        || CheckboxGroup::new(Label("Send to"), "to").option(Checkbox::new(Label("ops"), "a"));
+    assert!(!text(&one()).contains("data-cn-all"));
+    let two = text(&one().option(Checkbox::new(Label("dev"), "b")));
+    assert_eq!(two.matches("data-cn-all").count(), 1, "{two}");
+    assert!(two.contains("aria-label=\"Select all: Send to\""), "{two}");
+}
+
+#[test]
+fn a_permission_grid_names_every_tick_and_marks_what_does_not_exist() {
+    let html = text(
+        &PermissionGrid::new(Label("Permissions"))
+            .action("View")
+            .action("Delete")
+            .row(
+                "Audit log",
+                [
+                    Some(Checkbox::new(Label("View the audit log"), "read_audit")),
+                    None,
+                ],
+            ),
+    );
+    assert!(
+        html.contains("<label for=\"read_audit\" class=\"cn-label\">View the audit log</label>"),
+        "{html}"
+    );
+    assert_eq!(html.matches("cn-perm-none").count(), 1, "{html}");
+    assert!(
+        html.contains("<caption class=\"cn-sr\">Permissions</caption>"),
+        "{html}"
+    );
 }

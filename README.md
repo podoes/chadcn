@@ -10,8 +10,8 @@ application uses them from the library, and copies one (`chadcn eject`) to chang
 ```
 
 So far: button, icon button, field family, search field, slider, stepper, file drop, date
-input and day picker, checkbox, switch, radio cards, segmented control, dialog, menu,
-tabs, card, badge, table, toast, empty state, tooltip and icons, with a neutral and a warm
+input and day picker, date range, schedule field, multi-select, one-time code, checkbox, checkbox group, permission grid, switch, radio cards, segmented control, dialog, drawer, popover, menu,
+tabs, card, badge, table, data table, list item, toast, empty state, tooltip and icons, with a neutral and a warm
 theme, light and dark.
 
 ## Start
@@ -22,7 +22,7 @@ cd my-app && chadcn init          # then `use ui::button::Button;`
 chadcn find delete confirm        # which component, in which file
 chadcn eject button               # own its source; call sites stay as they are
 chadcn remove button             # back to the library's version
-cargo run --example gallery        # in this repository: every component and state
+cargo run --example gallery        # in this repository: a page for each component
 ```
 
 ## Tools for you and your agent

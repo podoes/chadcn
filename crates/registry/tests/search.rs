@@ -2,7 +2,7 @@
 
 use chadcn_registry::{describe_all, search::search};
 
-const NEEDS: [(&str, &str); 100] = [
+const NEEDS: [(&str, &str); 121] = [
     ("pick one option", "choice"),
     ("single choice from a few", "choice"),
     ("choose a plan where each needs explaining", "choice"),
@@ -103,6 +103,27 @@ const NEEDS: [(&str, &str); 100] = [
     ("typeahead to choose a repository", "combobox"),
     ("dropdown with a search box", "combobox"),
     ("help text with a link under a field", "field"),
+    ("filters behind a button", "popover"),
+    ("small panel beside a button", "popover"),
+    ("side panel with details", "drawer"),
+    ("slide in panel with a long form", "drawer"),
+    ("two factor code", "one_time_code"),
+    ("verification code from an sms", "one_time_code"),
+    ("pick several options from a list", "multi_select"),
+    ("select multiple labels as tags", "multi_select"),
+    ("start and end date", "date_range"),
+    ("last 7 days period of a report", "date_range"),
+    ("sortable table", "data_table"),
+    ("select rows for bulk actions", "data_table"),
+    ("what a role may do", "permission_grid"),
+    ("matrix of permissions", "permission_grid"),
+    ("tick all options at once", "checkbox_group"),
+    ("choose which events to send", "checkbox_group"),
+    ("rows with an icon a title and a button", "list_item"),
+    ("list of rules each with a status", "list_item"),
+    ("run a backup every night", "schedule_field"),
+    ("cron expression", "schedule_field"),
+    ("repeat a job weekly", "schedule_field"),
 ];
 
 #[test]

@@ -1,5 +1,6 @@
 //! The save bar, the confirm dialog, the combobox, the copy and secret fields,
-//! unavailable options and the wide dialog, in a real browser with Datastar and a server that answers as an app's would.
+//! unavailable options, the wide dialog, the multi-select, the date range, the one time code
+//! and the data table, in a real browser with Datastar and a server that answers as an app's would.
 
 #![allow(clippy::unwrap_used, reason = "helpers of tests fail the test too")]
 
@@ -14,13 +15,21 @@ use axum::routing::{get, post};
 use chadcn::{Attributes, Bundle, Id, Label};
 use chadcn_components::PARTS;
 use chadcn_components::button::Button;
+use chadcn_components::checkbox_group::CheckboxGroup;
+use chadcn_components::choice::Checkbox;
 use chadcn_components::choice::{RadioCard, RadioCards};
 use chadcn_components::combobox::{Combobox, ComboboxOptions};
 use chadcn_components::confirm_dialog::ConfirmDialog;
+use chadcn_components::data_table::DataTable;
+use chadcn_components::date_range::DateRange;
 use chadcn_components::dialog::Dialog;
 use chadcn_components::field::{CopyField, Input, SecretField};
 use chadcn_components::menu::{Item, Menu};
+use chadcn_components::multi_select::MultiSelect;
+use chadcn_components::one_time_code::OneTimeCode;
+use chadcn_components::permission_grid::PermissionGrid;
 use chadcn_components::save_bar::SaveBar;
+use chadcn_components::schedule_field::ScheduleField;
 use chadcn_look::{Key, Page, find};
 use maud::{Markup, Render, html};
 use serde_json::json;
@@ -96,12 +105,75 @@ fn secret_page() -> Markup {
     }
 }
 
+fn many_page() -> Markup {
+    html! {
+        form #many {
+            (MultiSelect::new(Label("Regions"), "regions").required().flag("data-bind:regions")
+                .option("fsn", "Falkenstein").option("hki", "Helsinki").option("ash", "Ashburn"))
+            (DateRange::new(Label("Period"), "from", "to").signals("from", "to")
+                .value("2026-03-09", "2026-03-15").max("2026-04-10")
+                .preset("February", "2026-02-01", "2026-02-28"))
+            (OneTimeCode::new(Label("Code"), "code"))
+        }
+        output #signals data-text="[$regions, $from, $to].join()" {}
+        button #set data-on:click="$regions = ['ash']; $from = '2025-12-30'; $to = '2026-01-02'" { "Set" }
+        (["1", "2", "3", "4"].into_iter().fold(
+            DataTable::new(Id::new("apps"), Label("Apps")).column("Name")
+                .bulk("/bulk", html! { (Button::new("Delete").submit()) }),
+            |table, key| table.row(key, Label(key), [html! { (key) }])))
+    }
+}
+
+fn ticks_page() -> Markup {
+    let tick =
+        |label, name: &'static str| Checkbox::new(Label(label), name).attr("data-bind", name);
+    html! {
+        form #ticks {
+            (CheckboxGroup::new(Label("Events"), "events")
+                .section("Deploys").option(tick("Deployed", "ok")).option(tick("Failed", "bad"))
+                .section("Servers").option(tick("Down", "down")).option(tick("Lost", "lost").disabled(true)))
+            (PermissionGrid::new(Label("Permissions")).action("View").action("Delete")
+                .row("Apps", [Some(tick("View apps", "va")), Some(tick("Delete apps", "da"))])
+                .row("Logs", [Some(tick("View logs", "vl")), None]))
+        }
+        output #signals data-text="[$ok, $bad, $down, $lost, $va, $da, $vl].map(Number).join('')" {}
+        button #set data-on:click="$ok = false; $va = false" { "Set" }
+    }
+}
+
+fn menu_page() -> Markup {
+    let edit = Id::new("edit-app");
+    // An app marks the item busy as its request starts, within the click itself.
+    let busy = "el.setAttribute('aria-disabled', 'true')";
+    html! {
+        (Menu::new(Id::new("actions"), Label("App actions"))
+            .item(Item::button("Edit").opens(edit).attr("data-on:click", busy))
+            .item(Item::button("Move").opens(edit).disabled(true))
+            .item(Item::button("Restart")))
+        (Dialog::new(edit, "Edit app").body(html! { "Name" }))
+    }
+}
+
+fn schedule_page() -> Markup {
+    html! {
+        form #schedule {
+            (ScheduleField::new(Label("Backups"), "cron").value("0 3 * * *").flag("data-bind:cron"))
+        }
+        output #signals data-text="$cron" {}
+        button #set data-on:click="$cron = '30 4 * * 1-5'" { "Set" }
+    }
+}
+
 async fn page(Path(name): Path<String>) -> Html<String> {
     let body = match name.as_str() {
         "save" => save_page(),
         "confirm" => confirm_page(),
         "combo" => combo_page(),
         "options" => options_page(),
+        "many" => many_page(),
+        "ticks" => ticks_page(),
+        "schedule" => schedule_page(),
+        "menu" => menu_page(),
         _ => secret_page(),
     };
     Html(
@@ -494,4 +566,231 @@ fn what_is_unavailable_is_passed_over_and_a_wide_dialog_is_a_sheet_on_a_phone() 
     browser.0.viewport(1200, 800, None).unwrap();
     let wide = browser.eval(edges);
     assert_eq!((&wide[0], &wide[1]), (&json!(220), &json!(760)), "{wide}");
+}
+
+const SIGNALS: &str = "document.querySelector('#signals').textContent";
+
+#[test]
+fn a_multi_select_ticks_by_keyboard_and_follows_its_signal() {
+    let mut browser = Browser::open("many");
+    let tags = "[...document.querySelectorAll('.cn-multi-tag')].map(t => t.textContent).join()";
+    let valid = "document.querySelector('#regions-input').validity.valid";
+    browser.until(&format!("{SIGNALS}.endsWith('2026-03-15')"));
+    assert_eq!(browser.eval(valid), false);
+
+    browser.write("#regions-input", "helsi");
+    browser.press(Key::Enter);
+    browser.until(&format!("{SIGNALS}.startsWith('hki,')"));
+    // The list stays open on what was ticked; the next one is below it.
+    browser.press(Key::ArrowDown);
+    browser.press(Key::Enter);
+    browser.until(&format!("{SIGNALS}.startsWith('hki,ash,')"));
+    assert_eq!(browser.eval(tags), "Helsinki,Ashburn");
+    assert_eq!(browser.eval(valid), true);
+    assert_eq!(
+        browser.eval("new FormData(document.querySelector('#many')).getAll('regions').join()"),
+        "hki,ash"
+    );
+    browser.eval("document.querySelector('.cn-multi-remove').click()");
+    assert_eq!(browser.eval(tags), "Ashburn");
+    assert_eq!(
+        browser.eval("document.querySelector('[data-ui=multi-select] [role=status]').textContent"),
+        "Helsinki removed"
+    );
+    browser.eval("document.querySelector('.cn-multi-remove').click()");
+    browser.eval("document.querySelector('#set').click()");
+    browser.until(&format!("{tags} === 'Ashburn'"));
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+}
+
+#[test]
+fn a_date_range_is_picked_in_either_order_within_its_limits() {
+    let mut browser = Browser::open("many");
+    let says = "document.querySelector('#from-range').textContent";
+    let day = |iso: &str| format!("document.querySelector('[data-cn-day=\"{iso}\"]')");
+    browser.eval(
+        "window.changes = 0; document.querySelector('[data-ui=date-range]')\
+         .addEventListener('change', () => changes++)",
+    );
+    browser.until(&format!("{SIGNALS}.endsWith('2026-03-15')"));
+
+    browser.eval("document.querySelector('#from-trigger').click()");
+    browser.until("document.activeElement.dataset.cnDay === '2026-03-09'");
+    browser.eval(&format!("{}.click()", day("2026-03-20")));
+    assert_eq!(browser.eval("changes"), 0);
+    browser.eval(&format!("{}.click()", day("2026-03-02")));
+    browser.until(&format!("{SIGNALS} === ',2026-03-02,2026-03-20'"));
+    assert_eq!(browser.eval(says), "2 Mar – 20 Mar 2026");
+    assert_eq!(browser.eval("changes"), 1);
+
+    browser.eval("document.querySelector('#from-trigger').click()");
+    browser.until("document.activeElement.dataset.cnDay === '2026-03-02'");
+    browser.eval("document.querySelector('[data-cn-turn=\"1\"]').click()");
+    assert_eq!(
+        browser.eval(&format!(
+            "[{}.disabled, {}.disabled]",
+            day("2026-04-10"),
+            day("2026-04-11")
+        )),
+        json!([false, true])
+    );
+    browser.eval("document.querySelector('.cn-range-preset').click()");
+    assert_eq!(browser.eval(says), "1 Feb – 28 Feb 2026");
+
+    browser.eval("document.querySelector('#set').click()");
+    browser.until(&format!("{says} === '30 Dec 2025 – 2 Jan 2026'"));
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+}
+
+#[test]
+fn a_pasted_code_keeps_only_its_digits() {
+    let mut browser = Browser::open("many");
+    browser.write("#code", "123 4-56");
+    assert_eq!(
+        browser.eval("document.querySelector('#code').value"),
+        "123456"
+    );
+}
+
+#[test]
+fn rows_are_selected_all_between_and_none() {
+    let mut browser = Browser::open("many");
+    let sent = "(f => [new FormData(f).getAll('selected').join(), \
+                f.querySelector('[role=status]').textContent, \
+                document.querySelector('[data-cn-all]').indeterminate])\
+                (document.querySelector('#apps-selection'))";
+    let click = |key: &str, shift: bool| {
+        format!(
+            "document.querySelector('#apps [value=\"{key}\"]')\
+             .dispatchEvent(new MouseEvent('click', {{ bubbles: true, shiftKey: {shift} }}))"
+        )
+    };
+    browser.eval(&click("2", false));
+    browser.eval(&click("4", true));
+    assert_eq!(browser.eval(sent), json!(["2,3,4", "3 selected", true]));
+    browser.eval("document.querySelector('[data-cn-all]').click()");
+    assert_eq!(browser.eval(sent), json!(["1,2,3,4", "4 selected", false]));
+    browser.eval("document.querySelector('[data-cn-none]').click()");
+    assert_eq!(browser.eval(sent), json!(["", "", false]));
+}
+
+#[test]
+fn a_tick_for_several_ticks_those_that_can_change_and_follows_them() {
+    let mut browser = Browser::open("ticks");
+    // Each "all" as 1, 0 or - for mixed: all events, deploys, servers, View, Delete.
+    let all = "[...document.querySelectorAll('[data-cn-all]')].map(b => b.indeterminate ? '-' : Number(b.checked)).join('')";
+    let click = |name: &str| format!("document.querySelector('[aria-label=\"{name}\"]').click()");
+    browser.until(&format!("{SIGNALS} === '0000000'"));
+    assert_eq!(browser.eval(all), "00000");
+
+    browser.eval(&click("Deploys: all"));
+    browser.until(&format!("{SIGNALS} === '1100000'"));
+    assert_eq!(browser.eval(all), "-1000");
+    browser.eval(&click("Select all: Events"));
+    browser.until(&format!("{SIGNALS} === '1110000'"));
+    assert_eq!(browser.eval(all), "11100");
+    assert_eq!(
+        browser.eval("document.querySelector('.cn-checks-count').textContent"),
+        "3 of 4 selected"
+    );
+    browser.eval(&click("View: all"));
+    browser.until(&format!("{SIGNALS} === '1110101'"));
+    assert_eq!(browser.eval(all), "11110");
+
+    browser.eval("document.querySelector('#set').click()");
+    browser.until(&format!("{SIGNALS} === '0110001'"));
+    browser.until(&format!("{all} === '--1-0'"));
+    assert_eq!(
+        browser.eval("[...new FormData(document.querySelector('#ticks')).keys()].join()"),
+        "bad,down,vl"
+    );
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+}
+
+#[test]
+fn a_schedule_is_written_as_cron_and_read_back() {
+    let mut browser = Browser::open("schedule");
+    let shown = "[...document.querySelectorAll('.cn-sched select, .cn-sched input')]\
+                 .filter(e => e.getClientRects().length)\
+                 .map(e => e.type === 'checkbox' ? Number(e.checked) : e.value).join(' ')";
+    let pick = |name: &str, value: &str| {
+        format!(
+            "(e => {{ e.value = '{value}'; e.dispatchEvent(new Event('input', {{ bubbles: true }})) }})\
+             (document.querySelector('[data-cn-sched=\"{name}\"]'))"
+        )
+    };
+    let day =
+        |value: u8| format!("document.querySelector('.cn-sched-day [value=\"{value}\"]').click()");
+    browser.until(&format!("{SIGNALS} === '0 3 * * *'"));
+    assert_eq!(browser.eval(shown), "daily 03:00");
+
+    browser.eval(&pick("time", "21:05"));
+    browser.until(&format!("{SIGNALS} === '5 21 * * *'"));
+    browser.eval(&pick("repeat", "monthly"));
+    browser.until(&format!("{SIGNALS} === '5 21 1 * *'"));
+    browser.eval(&pick("repeat", "hours"));
+    browser.eval(&pick("hours", "6"));
+    browser.until(&format!("{SIGNALS} === '0 */6 * * *'"));
+    browser.eval(&pick("repeat", "minutes"));
+    browser.eval(&pick("minutes", "15"));
+    browser.until(&format!("{SIGNALS} === '*/15 * * * *'"));
+
+    browser.eval(&pick("repeat", "weekly"));
+    browser.until(&format!("{SIGNALS} === '5 21 * * 1'"));
+    browser.eval(&day(0));
+    browser.until(&format!("{SIGNALS} === '5 21 * * 1,0'"));
+    // Without a day there is no schedule to write, and the form says so.
+    browser.eval(&day(0));
+    browser.eval(&day(1));
+    let valid = "document.querySelector('#schedule').checkValidity()";
+    assert_eq!(browser.eval(valid), false);
+    assert_eq!(browser.eval(SIGNALS), "5 21 * * 1");
+
+    browser.eval(&pick("repeat", "off"));
+    browser.until(&format!("{SIGNALS} === ''"));
+    assert_eq!(browser.eval(valid), true);
+
+    browser.eval("document.querySelector('#set').click()");
+    browser.until(&format!("{shown} === 'weekly 1 1 1 1 1 0 0 04:30'"));
+    for (cron, says) in [
+        ("* * * * *", "minutes 1"),
+        ("7 * * * *", "hours 1 7"),
+        ("0 4 * * 7", "weekly 0 0 0 0 0 0 1 04:00"),
+        ("0 4 31 * *", "custom 0 4 31 * *"),
+        ("0 4 1 * 1", "custom 0 4 1 * 1"),
+        ("*/7 * * * *", "custom */7 * * * *"),
+        ("0 25 * * *", "custom 0 25 * * *"),
+        ("0 0 3 * * *", "custom 0 0 3 * * *"),
+    ] {
+        browser.eval(&format!(
+            "(e => {{ e.value = '{cron}'; document.dispatchEvent(new Event('reset')) }})(document.querySelector('#cron'))"
+        ));
+        browser.until(&format!("{shown} === '{says}'"));
+    }
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+}
+
+#[test]
+fn a_menu_item_that_turns_busy_in_its_click_still_opens_its_dialog() {
+    let mut browser = Browser::open("menu");
+    let open = "document.querySelector('#edit-app').open";
+    let click = |at: u8| {
+        format!(
+            "document.querySelector('#actions-trigger').click(); \
+             document.querySelectorAll('#actions [role=menuitem]')[{at}].click()"
+        )
+    };
+    browser.eval(&click(1));
+    assert_eq!(browser.eval(open), false);
+    browser.eval("document.querySelector('#actions').hidePopover()");
+
+    browser.eval(&click(2));
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
+
+    browser.eval(&click(0));
+    browser.until(open);
+    assert_eq!(
+        browser.eval("document.querySelector('#actions').matches(':popover-open')"),
+        false
+    );
 }

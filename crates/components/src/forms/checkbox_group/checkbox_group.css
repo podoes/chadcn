@@ -1,0 +1,24 @@
+.cn-checks { container-type: inline-size; overflow: hidden; border: 1px solid var(--cn-line-strong); border-radius: var(--cn-radius-md); color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-checks-invalid { border-color: var(--cn-danger); }
+.cn-checks-top { display: flex; align-items: center; justify-content: space-between; gap: var(--cn-space-3); padding: 0 var(--cn-space-4); background: var(--cn-raised); }
+.cn-checks-count { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); font-variant-numeric: tabular-nums; }
+.cn-checks-part { padding: var(--cn-space-2) var(--cn-space-4); }
+.cn-checks > * + .cn-checks-part { border-top: 1px solid var(--cn-line); }
+.cn-checks-titled { display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: var(--cn-space-4); }
+.cn-checks-all { display: flex; align-items: center; align-self: start; gap: 11px; min-height: 36px; color: var(--cn-ink-strong); font-weight: 600; overflow-wrap: anywhere; }
+label.cn-checks-all { cursor: pointer; }
+.cn-checks-all > .cn-checkbox:indeterminate { border-color: var(--cn-action); background: var(--cn-action); }
+.cn-checks-all > .cn-checkbox:indeterminate::before { height: 0; margin-top: 0; border-width: 0 0 2px; border-color: var(--cn-on-action); rotate: none; }
+.cn-checks-all:has(:disabled) { opacity: 0.5; cursor: not-allowed; }
+.cn-checks-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); column-gap: var(--cn-space-4); }
+.cn-checks-options .cn-toggle { padding-block: 8px; overflow-wrap: anywhere; }
+/* The gap between two options belongs to them, for a finger. */
+.cn-checks-options .cn-label { margin-block: -8px; padding-block: 8px; }
+@container (max-width: 40rem) {
+  .cn-checks-titled { grid-template-columns: minmax(0, 1fr); }
+  .cn-checks-titled > .cn-checks-options { padding-left: 31px; }
+}
+@media (scripting: none) {
+  .cn-checks-top, .cn-checks-all > .cn-checkbox { display: none; }
+  .cn-checks-top + .cn-checks-part { border-top: 0; }
+}

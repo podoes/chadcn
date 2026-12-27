@@ -1,6 +1,6 @@
-//! Every component in every state: `cargo run --example gallery`.
+//! The components' site: `cargo run --example gallery`.
 //!
-//! - `/?theme=warm-dark` shows everything on one page.
+//! - `/?theme=warm-dark` is the front page, `/components/{component}` presents one.
 //! - `/c/{component}?state={state}&theme={theme}` renders one state alone, without
 //!   animation, for screenshots and tools.
 //! - `/index.json` lists every such address.
@@ -10,6 +10,9 @@
 //! `vscode://file{path}`.
 
 mod all;
+mod code;
+mod showcase;
+mod site;
 mod states;
 
 use std::sync::LazyLock;
@@ -19,9 +22,8 @@ use axum::extract::{Path, Query};
 use axum::http::{StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
 use axum::routing::get;
-use chadcn::{Bundle, Label};
+use chadcn::Bundle;
 use chadcn_components::PARTS;
-use chadcn_components::tabs::LinkTabs;
 use maud::{DOCTYPE, Markup, PreEscaped, html};
 use states::State;
 
@@ -32,6 +34,13 @@ const THEMES: [(&str, &str, &str); 4] = [
     ("warm-light", "warm", "light"),
     ("warm-dark", "warm", "dark"),
 ];
+
+/// The neutral theme uses the system's fonts, which differ from one machine to the next.
+/// The gallery shows it in the bundled ones, so a screenshot is the same everywhere.
+const NEUTRAL_FONTS: &str = ":root{--cn-font-sans:\"Inter\",sans-serif;--cn-font-display:\"Inter\",sans-serif;--cn-font-mono:\"JetBrains Mono\",monospace}";
+
+/// Nothing moves on a page that is photographed.
+const STILL: &str = "*,*::before,*::after,::backdrop{animation:none!important;transition:none!important;caret-color:transparent!important}";
 
 /// The components' styles and scripts; a theme goes in front of the styles.
 static COMPONENTS: LazyLock<Bundle> = LazyLock::new(|| Bundle::new("", PARTS, &[]));
@@ -66,6 +75,27 @@ fn source(name: &str, editor: Option<&str>) -> Markup {
     }
 }
 
+/// Whether a component takes the width of the page.
+fn is_wide(component: &str) -> bool {
+    matches!(
+        component,
+        "data_table" | "log_view" | "page_head" | "stat" | "table" | "top_bar"
+    )
+}
+
+/// A state alone on its page, as wide as an application would give it.
+fn stage(state: &State) -> Markup {
+    if state.component == "app_shell" {
+        return (state.view)();
+    }
+    let class = if is_wide(state.component) {
+        "g-bare g-bare-page"
+    } else {
+        "g-bare"
+    };
+    html! { main class=(class) { ((state.view)()) } }
+}
+
 const PAGE_CSS: &str = include_str!("gallery.css");
 
 const FONTS: [(&str, &[u8]); 3] = [
@@ -84,6 +114,7 @@ const FONTS: [(&str, &[u8]); 3] = [
 struct Params {
     state: Option<String>,
     theme: Option<String>,
+    q: Option<String>,
 }
 
 fn params(query: &[(String, String)]) -> Params {
@@ -92,6 +123,7 @@ fn params(query: &[(String, String)]) -> Params {
         match key.as_str() {
             "state" => params.state = Some(value.clone()),
             "theme" => params.theme = Some(value.clone()),
+            "q" => params.q = Some(value.clone()),
             _ => {}
         }
     }
@@ -120,9 +152,8 @@ fn document(
                 title { (title) " · chadcn" }
                 link rel="stylesheet" href={ "/assets/" (sheet) ".css" };
                 script src="/assets/gallery.js" defer {}
-                @if bare {
-                    style { (PreEscaped("*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}")) }
-                }
+                @if sheet == "neutral" { style { (PreEscaped(NEUTRAL_FONTS)) } }
+                @if bare { style { (PreEscaped(STILL)) } }
             }
             body data-state=(state) { (body) }
         }
@@ -130,58 +161,36 @@ fn document(
     Html(page.into_string())
 }
 
-fn overview(id: &str, sheet: &str, mode: &str) -> Html<String> {
-    let descriptions = chadcn_registry::describe_all().expect("every component is described");
-    let mut switch = LinkTabs::new(Label("Theme"));
-    let links: Vec<String> = THEMES.iter().map(|t| format!("/?theme={}", t.0)).collect();
-    for (theme, link) in THEMES.iter().zip(&links) {
-        switch = if theme.0 == id {
-            switch.current(theme.0, link)
-        } else {
-            switch.tab(theme.0, link)
-        };
+async fn home(Query(query): Query<Vec<(String, String)>>) -> Response {
+    match theme(params(&query).theme.as_deref()) {
+        Some((id, sheet, mode)) => {
+            document("Components", sheet, mode, false, "", &site::home(id)).into_response()
+        }
+        None => unknown(),
     }
+}
+
+async fn page(Path(name): Path<String>, Query(query): Query<Vec<(String, String)>>) -> Response {
     let editor = std::env::var("CHADCN_EDITOR_URL")
         .ok()
         .filter(|url| !url.is_empty());
-    let body = html! {
-        div class="g-shell" {
-            nav class="g-side" aria-label="Components" {
-                strong { "chadcn" }
-                @for d in &descriptions { a href={ "#" (d.name) } { (d.name.replace('_', " ")) } }
-            }
-            main class="g-main" {
-                header class="g-head" {
-                    h1 { "Components" }
-                    p { "Components you own, for maud applications." }
-                    (switch)
-                }
-                @for d in &descriptions {
-                    section id=(d.name) class="g-section" {
-                        h2 { (d.name.replace('_', " ")) }
-                        p { (d.purpose.replace('`', "")) }
-                        (source(d.name, editor.as_deref()))
-                        div class="g-states" {
-                            @for state in STATES.iter().filter(|s| s.component == d.name) {
-                                figure class="g-state" {
-                                    figcaption {
-                                        a href={ "/c/" (d.name) "?state=" (state.name) "&theme=" (id) } { (state.name) }
-                                    }
-                                    div class="g-stage" { ((state.view)()) }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    let Some((id, sheet, mode)) = theme(params(&query).theme.as_deref()) else {
+        return unknown();
     };
-    document("Components", sheet, mode, false, "", &body)
+    match site::component(&name, id, editor.as_deref()) {
+        Some(body) => {
+            document(&name.replace('_', " "), sheet, mode, false, "", &body).into_response()
+        }
+        None => unknown(),
+    }
 }
 
-async fn home(Query(query): Query<Vec<(String, String)>>) -> Response {
-    match theme(params(&query).theme.as_deref()) {
-        Some((id, sheet, mode)) => overview(id, sheet, mode).into_response(),
+async fn search(Query(query): Query<Vec<(String, String)>>) -> Response {
+    let params = params(&query);
+    match theme(params.theme.as_deref()) {
+        Some((id, ..)) => {
+            Html(site::search(&params.q.unwrap_or_default(), id).into_string()).into_response()
+        }
         None => unknown(),
     }
 }
@@ -205,7 +214,7 @@ async fn component(
             mode,
             true,
             state.name,
-            &html! { main class="g-bare" { ((state.view)()) } },
+            &stage(state),
         )
         .into_response(),
         _ => unknown(),
@@ -254,13 +263,18 @@ async fn asset(Path(name): Path<String>) -> Response {
     else {
         return unknown();
     };
-    let css = [sheet, &COMPONENTS.css, PAGE_CSS].concat();
+    let components = COMPONENTS
+        .css
+        .replace(":focus-visible", ":is(:focus-visible, .g-focused)");
+    let css = [sheet, &components, PAGE_CSS].concat();
     ([(header::CONTENT_TYPE, "text/css")], css).into_response()
 }
 
 fn router() -> Router {
     Router::new()
         .route("/", get(home))
+        .route("/components/{name}", get(page))
+        .route("/search", get(search))
         .route("/c/{component}", get(component))
         .route("/index.json", get(|| async { axum::Json(index()) }))
         .route("/assets/{name}", get(asset))
@@ -279,9 +293,82 @@ async fn main() -> std::io::Result<()> {
 
 #[cfg(test)]
 mod test {
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
     use chadcn_look::{Options, Page, find, inspect};
 
-    use super::{STATES, index, router, source};
+    use super::{STATES, index, router, site, source};
+
+    /// What each approved picture shows: both sides of the design, and a phone.
+    const APPROVED: [(&str, u32); 3] = [
+        ("neutral-light", 390),
+        ("neutral-light", 1440),
+        ("warm-dark", 1440),
+    ];
+
+    /// Every state against the picture the owner approved. What differs or is new stays in
+    /// `target/approval`; `scripts/approve.sh` takes it from there.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn every_state_looks_as_approved() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let gallery = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, router()).await });
+        let problems = tokio::task::spawn_blocking(move || {
+            let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+            let approved = root.join("tests/approved");
+            let out = root.join("../../target/approval");
+            let _ = std::fs::remove_dir_all(&out);
+            let mut left: BTreeSet<_> = std::fs::read_dir(&approved)
+                .into_iter()
+                .flatten()
+                .map(|file| file.unwrap().path())
+                .collect();
+            let mut page = Page::open(&find(None).unwrap()).unwrap();
+            let mut problems = Vec::new();
+            for state in STATES.iter() {
+                for (theme, width) in APPROVED {
+                    let address =
+                        format!("c/{}?state={}&theme={theme}", state.component, state.name);
+                    let name = address.replace(|c: char| !c.is_ascii_alphanumeric(), "-");
+                    let picture = approved.join(format!("{name}-{width}.png"));
+                    let known = left.remove(&picture);
+                    let mut options = Options::default();
+                    options.widths = vec![width];
+                    options.out.clone_from(&out);
+                    options.reference = known.then_some(picture);
+                    let url = format!("{gallery}/{address}");
+                    let report = inspect(&mut page, &url, &options).unwrap();
+                    match &report.views[0].difference {
+                        None => problems.push(format!("new: {address} {width}px")),
+                        Some(d) => {
+                            if let Some(region) = d.regions.first() {
+                                problems.push(format!(
+                                    "changed: {address} {width}px at {}; {}",
+                                    region.selector.as_deref().unwrap_or("the page"),
+                                    d.picture.display()
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+            problems.extend(
+                left.iter()
+                    .map(|p| format!("no such state: {}", p.display())),
+            );
+            problems
+        })
+        .await
+        .unwrap();
+        assert!(
+            problems.is_empty(),
+            "{} pictures are not as approved. Look at each in target/approval and show them \
+             to the owner; only they approve (scripts/approve.sh).\n{}",
+            problems.len(),
+            problems.join("\n")
+        );
+    }
 
     /// Every address of `/index.json` in a real browser, on a phone and on a desktop.
     #[tokio::test(flavor = "multi_thread")]
@@ -294,8 +381,12 @@ mod test {
             let mut options = Options::default();
             options.out = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/gallery-shots").into();
             let mut found = String::new();
-            for state in index()["states"].as_array().unwrap() {
-                let url = format!("{gallery}{}", state["url"].as_str().unwrap());
+            let index = index();
+            let states = index["states"].as_array().unwrap().iter();
+            let addresses = states.map(|state| state["url"].as_str().unwrap());
+            let pages = site::addresses("neutral-light");
+            for address in addresses.chain(pages.iter().map(String::as_str)) {
+                let url = format!("{gallery}{address}");
                 let report = inspect(&mut page, &url, &options).unwrap();
                 if report.has_findings() {
                     found.push_str(&report.to_text(false));
@@ -345,15 +436,129 @@ mod test {
     }
 
     #[test]
-    fn ids_are_unique_across_the_overview() {
-        let html: String = STATES.iter().map(|s| (s.view)().into_string()).collect();
-        let mut ids: Vec<&str> = html
-            .split(" id=\"")
-            .skip(1)
-            .filter_map(|rest| rest.split('"').next())
-            .collect();
-        ids.sort_unstable();
-        let repeated: Vec<_> = ids.windows(2).filter(|w| w[0] == w[1]).collect();
-        assert!(repeated.is_empty(), "{repeated:?}");
+    fn ids_are_unique_on_every_page() {
+        for address in site::addresses("warm-dark") {
+            let name = address
+                .strip_prefix("/components/")
+                .and_then(|a| a.split('?').next());
+            let html = match name {
+                Some(name) => site::component(name, "warm-dark", None).unwrap(),
+                None => site::home("warm-dark"),
+            }
+            .into_string();
+            let mut ids: Vec<&str> = html
+                .split(" id=\"")
+                .skip(1)
+                .filter_map(|rest| rest.split('"').next())
+                .collect();
+            ids.sort_unstable();
+            let repeated: Vec<_> = ids.windows(2).filter(|w| w[0] == w[1]).collect();
+            assert!(repeated.is_empty(), "{address}: {repeated:?}");
+        }
+    }
+
+    #[test]
+    fn every_state_has_code_to_copy() {
+        for state in STATES.iter() {
+            let examples = chadcn_registry::catalog::component(state.component)
+                .unwrap()
+                .examples;
+            let code = super::code::of_state(examples, state.name).unwrap_or_default();
+            assert!(!code.is_empty(), "{} {}", state.component, state.name);
+            for left in ["data-gallery-focus", "column(&", "row(&", "\"g-"] {
+                assert!(
+                    !code.contains(left),
+                    "{} {}: {code}",
+                    state.component,
+                    state.name
+                );
+            }
+        }
+    }
+
+    /// Every piece of Rust a component's page offers to copy, in a new app outside the
+    /// workspace. An example's imports are all it needs and no more.
+    #[test]
+    fn all_code_to_copy_compiles_in_an_app() {
+        use std::fmt::Write as _;
+
+        let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let root = workspace.join("target/gallery-snippets");
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("src")).unwrap();
+        chadcn_registry::App::init(&root, chadcn_registry::Init::default()).unwrap();
+        let manifest = format!(
+            "[package]\nname = \"gallery-snippets\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n\
+             [dependencies]\nchadcn = {{ path = {:?} }}\nchadcn-components = {{ path = {:?} }}\n\
+             maud = \"0.27.0\"\n\n[workspace]\n",
+            workspace.join("crates/chadcn"),
+            workspace.join("crates/components")
+        );
+        std::fs::write(root.join("Cargo.toml"), manifest).unwrap();
+        // The same versions as the workspace, so nothing is downloaded.
+        std::fs::copy(workspace.join("Cargo.lock"), root.join("Cargo.lock")).unwrap();
+
+        let mut app =
+            "#![allow(unused, reason = \"snippets\")]\nmod ui;\nfn main() {}\n".to_owned();
+        for state in STATES.iter() {
+            let examples = chadcn_registry::catalog::component(state.component)
+                .unwrap()
+                .examples;
+            let code = super::code::of_state(examples, state.name).unwrap();
+            let (imports, code) = code.split_once("\n\n").unwrap();
+            // The helpers follow the expression that a view returns.
+            let helpers = ["\n\nfn ", "\n\nconst "]
+                .iter()
+                .filter_map(|start| code.find(start))
+                .min();
+            let (view, helpers) = code.split_at(helpers.unwrap_or(code.len()));
+            let name = state.name.replace('-', "_");
+            let component = state.component;
+            write!(
+                app,
+                "#[deny(unused_imports)]\nmod {component}_{name}_example {{\n{imports}\nfn view() -> maud::Markup {{\n{view}\n}}{helpers}\n}}\n"
+            )
+            .unwrap();
+        }
+        for d in chadcn_registry::describe_all().unwrap() {
+            let usage = super::code::of_docs(&d.examples[0]);
+            write!(
+                app,
+                "mod {0}_usage {{ fn usage() {{\n{usage}\n}} }}\nmod {0}_import {{ {1} }}\n",
+                d.name,
+                site::import(&d)
+            )
+            .unwrap();
+        }
+        std::fs::write(root.join("src/main.rs"), app).unwrap();
+        let output = std::process::Command::new(env!("CARGO"))
+            .args(["check", "--offline", "--quiet"])
+            .env("CARGO_TARGET_DIR", workspace.join("target/example-app"))
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+
+    #[test]
+    fn search_finds_half_a_name_and_a_need() {
+        let first = |typed| {
+            let html = site::search(typed, "warm-dark").into_string();
+            html.split("href=\"")
+                .nth(1)
+                .and_then(|h| h.split('"').next())
+                .unwrap_or_default()
+                .to_owned()
+        };
+        assert_eq!(first("butt"), "/components/button?theme=warm-dark");
+        assert_eq!(
+            first("pick a date"),
+            "/components/date_picker?theme=warm-dark"
+        );
+        assert_eq!(first("qqqq"), "");
     }
 }

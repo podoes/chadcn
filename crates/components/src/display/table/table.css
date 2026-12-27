@@ -9,9 +9,10 @@
   .cn-table-stacked table, .cn-table-stacked tbody { display: block; }
   .cn-table-stacked thead { display: none; }
   .cn-table-stacked tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cn-space-1) var(--cn-space-3); padding: var(--cn-space-3); border-top: 1px solid var(--cn-line); }
-  .cn-table-stacked tr > * { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; white-space: normal; }
+  .cn-table-stacked tbody tr > * { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; white-space: normal; }
   .cn-table-stacked tbody th { grid-column: 1 / -1; }
-  .cn-table-stacked td[data-label]::before { content: attr(data-label); display: block; color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
+  .cn-table-stacked td[data-label]::before { content: attr(data-label); display: block; color: var(--cn-ink-muted); font-family: var(--cn-font-sans); font-size: var(--cn-text-sm); }
+  .cn-table-stacked tbody td.cn-numeric { text-align: left; }
   .cn-table-stacked .cn-table-act { grid-column: 1 / -1; width: auto; text-align: left; }
 }
 .cn-table tbody tr:hover { background: var(--cn-raised); }

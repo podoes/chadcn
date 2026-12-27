@@ -1,0 +1,44 @@
+.cn-data { display: flex; flex-direction: column; gap: var(--cn-space-3); min-width: 0; color: var(--cn-ink); font: 400 var(--cn-text-md) / 20px var(--cn-font-sans); }
+.cn-data-frame { min-width: 0; overflow: hidden; border: 1px solid var(--cn-line); border-radius: var(--cn-radius-lg); background: var(--cn-surface); box-shadow: var(--cn-shadow-edge); }
+/* The tools and the actions on a selection share one place, so nothing moves. */
+.cn-data-top { display: grid; align-items: center; min-height: var(--cn-control-h); }
+.cn-data-tools, .cn-data-bulk { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--cn-space-2); min-width: 0; margin: 0; }
+.cn-data-tools > form { display: contents; }
+.cn-data-tools [data-ui="search-field"] { flex: 1 1 220px; max-width: 340px; }
+/* One height for whatever stands side by side here. */
+.cn-data-tools .cn-search { min-height: var(--cn-control-h); }
+.cn-data-tools .cn-segments { padding-block: 2px; }
+.cn-data-tools > .cn-button:last-child:not(:first-child) { margin-left: auto; }
+.cn-data td > .cn-badge { vertical-align: top; }
+.cn-data-note { color: var(--cn-ink-muted); font-size: var(--cn-text-sm); }
+.cn-data-count { margin-right: var(--cn-space-2); color: var(--cn-ink-strong); font-weight: 600; }
+.cn-data-bulk > [data-cn-none] { margin-left: auto; }
+@media (scripting: enabled) {
+  .cn-data:not([data-cn-some]) .cn-data-bulk, .cn-data[data-cn-some] .cn-data-tools { visibility: hidden; }
+}
+@media (scripting: none) {
+  .cn-data-bulk { grid-area: 2 / 1; }
+  .cn-data-bulk > [data-cn-none], .cn-data-pick [data-cn-all] { display: none; }
+}
+.cn-data .cn-table :is(th, td) { padding: 12px 16px; }
+.cn-data .cn-table thead :is(th, td) { padding-block: 6px; border-top: 0; }
+.cn-data .cn-table .cn-data-pick { width: 1px; padding: 0 0 0 8px; }
+.cn-data-pick > label { display: grid; place-items: center; width: 36px; height: 36px; cursor: pointer; }
+.cn-data-pick .cn-checkbox:indeterminate { border-color: var(--cn-action); background: var(--cn-action); }
+.cn-data-pick .cn-checkbox:indeterminate::before { height: 0; margin-top: 0; border-width: 0 0 2px; border-color: var(--cn-on-action); rotate: none; }
+.cn-data tbody tr:has(.cn-data-pick :checked) { background: var(--cn-action-soft); }
+.cn-data-sort { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-inline: -8px; padding: 0 8px; border-radius: var(--cn-radius-xs); color: inherit; text-decoration: none; }
+.cn-data-sort:hover { background: var(--cn-hover); color: var(--cn-ink-strong); }
+.cn-data-sort > .cn-icon { width: 14px; height: 14px; }
+.cn-data .cn-table th[aria-sort] { color: var(--cn-ink-strong); font-weight: 500; }
+@container (max-width: 36rem) {
+  .cn-data .cn-table-stacked tr { position: relative; padding: var(--cn-space-3) var(--cn-space-4); }
+  .cn-data .cn-table-stacked tbody tr:first-child { border-top: 0; }
+  .cn-data .cn-table-stacked tbody tr > * { padding: 0; }
+  .cn-data .cn-table-stacked tbody .cn-data-pick { position: absolute; top: 4px; right: 8px; width: auto; }
+  .cn-data .cn-table-stacked .cn-data-pick + th { padding-right: 40px; }
+}
+@media (forced-colors: active) {
+  .cn-data-frame { border-color: CanvasText; }
+  .cn-data tbody tr:has(.cn-data-pick :checked) { outline: 2px solid Highlight; outline-offset: -2px; }
+}

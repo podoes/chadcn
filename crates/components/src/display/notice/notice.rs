@@ -1,7 +1,7 @@
 //! A short message in the page about what is happening or what to do next.
 //!
 //! ## Use when
-//! - Something about this page needs saying and stays true while it is true: a failed
+//! - A message about this page that stays while it is true: a failed
 //!   deploy, a certificate that expires soon, a mode that is switched on.
 //! - A banner with a warning above the content.
 //!

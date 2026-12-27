@@ -136,13 +136,27 @@
     return area.left >= right - 1 || area.right <= left + 1;
   };
 
+  // The part of an element that the boxes around it do not cut off or scroll away.
+  const shownBox = (element) => {
+    let { left, right, top, bottom } = element.getBoundingClientRect();
+    const end = layer(element)?.parentElement ?? document.body;
+    for (let at = element.parentElement; at && at !== end; at = at.parentElement) {
+      const { overflowX, overflowY } = getComputedStyle(at);
+      const box = at.getBoundingClientRect();
+      if (overflowX !== "visible") [left, right] = [Math.max(left, box.left), Math.min(right, box.right)];
+      if (overflowY !== "visible") [top, bottom] = [Math.max(top, box.top), Math.min(bottom, box.bottom)];
+    }
+    return { left, right, top, bottom };
+  };
+
   const overlap = (controls, report) => {
+    const boxes = new Map(controls.map((control) => [control, shownBox(control)]));
     for (let i = 0; i < controls.length; i += 1) {
       const a = controls[i];
-      const first = a.getBoundingClientRect();
+      const first = boxes.get(a);
       for (const b of controls.slice(i + 1)) {
         if (a.contains(b) || b.contains(a) || layer(a) !== layer(b)) continue;
-        const second = b.getBoundingClientRect();
+        const second = boxes.get(b);
         const area = {
           left: Math.max(first.left, second.left),
           right: Math.min(first.right, second.right),
@@ -301,6 +315,15 @@
       (element.localName === "input" ? `${element.type} input` : element.localName === "a" ? "link" : element.localName);
     return text.trim() ? `${kind} ${quote(text)}` : kind;
   };
+  // Where `element` is for someone who comes from or goes to `other`. Both are measured at
+  // the same time, as the focus scrolls; what is in a scrolling box is where the box is.
+  const place = (element, other) => {
+    let shown = element;
+    for (let at = element.parentElement; at && !at.contains(other); at = at.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(at).overflow)) shown = at;
+    }
+    return shown.getBoundingClientRect();
+  };
   // What has the focus now: "out" between the end and the start of the page, or null once
   // the order has come round.
   const focused = () => {
@@ -308,20 +331,20 @@
     if (!element || element === document.body) return "out";
     if (visited.has(element)) return null;
     visited.add(element);
-    const box = element.getBoundingClientRect();
-    const at = { left: box.left + scrollX, right: box.right + scrollX, top: box.top + scrollY, bottom: box.bottom + scrollY };
     let problem = null;
     if (element.tabIndex > 0) {
       problem = `tabindex="${element.tabIndex}" moves it ahead of the order of the page`;
-    } else if (previous && previous.element.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      const above = at.bottom <= previous.at.top + 1 && at.left < previous.at.right;
-      const sameRow = Math.min(at.bottom, previous.at.bottom) - Math.max(at.top, previous.at.top) >
-        Math.min(box.height, previous.at.bottom - previous.at.top) / 2;
-      if (above || (sameRow && at.right <= previous.at.left + 1)) {
-        problem = `focus goes back ${above ? "up" : "left"} from ${selector(previous.element)}: the order on screen is not the order in the source`;
+    } else if (previous && previous.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      const at = place(element, previous);
+      const before = place(previous, element);
+      const above = at.bottom <= before.top + 1 && at.left < before.right;
+      const sameRow = Math.min(at.bottom, before.bottom) - Math.max(at.top, before.top) >
+        Math.min(at.height, before.height) / 2;
+      if (above || (sameRow && at.right <= before.left + 1)) {
+        problem = `focus goes back ${above ? "up" : "left"} from ${selector(previous)}: the order on screen is not the order in the source`;
       }
     }
-    previous = { element, at };
+    previous = element;
     return { name: label(element), ...where(element), problem };
   };
 
