@@ -33,6 +33,13 @@ const THEMES: [(&str, &str, &str); 4] = [
     ("warm-dark", "warm", "dark"),
 ];
 
+/// The neutral theme uses the system's fonts, which differ from one machine to the next.
+/// The gallery shows it in the bundled ones, so a screenshot is the same everywhere.
+const NEUTRAL_FONTS: &str = ":root{--cn-font-sans:\"Inter\",sans-serif;--cn-font-display:\"Inter\",sans-serif;--cn-font-mono:\"JetBrains Mono\",monospace}";
+
+/// Nothing moves on a page that is photographed.
+const STILL: &str = "*,*::before,*::after,::backdrop{animation:none!important;transition:none!important;caret-color:transparent!important}";
+
 /// The components' styles and scripts; a theme goes in front of the styles.
 static COMPONENTS: LazyLock<Bundle> = LazyLock::new(|| Bundle::new("", PARTS, &[]));
 
@@ -64,6 +71,28 @@ fn source(name: &str, editor: Option<&str>) -> Markup {
             button class="g-path" type="button" data-copy=(shown) title="Copy the path" { (shown) }
         }
     }
+}
+
+/// The classes of a state's tile and frame on the overview, if it needs a page of its own:
+/// what opens over the page, and what fills one.
+fn frame(state: &State) -> Option<(&'static str, &'static str)> {
+    match (state.component, state.name) {
+        ("app_shell", "open") => Some(("g-state", "g-frame g-frame-phone")),
+        ("app_shell", _) | (_, "wide") => Some(("g-state g-state-page", "g-frame")),
+        ("menu" | "tooltip", "open") => Some(("g-state", "g-frame g-frame-low")),
+        (_, "open") => Some(("g-state", "g-frame")),
+        _ => None,
+    }
+}
+
+/// A state alone on its page, as wide as an application would give it.
+fn stage(state: &State) -> Markup {
+    let class = match state.component {
+        "app_shell" => return (state.view)(),
+        "log_view" | "page_head" | "stat" | "table" | "top_bar" => "g-bare g-bare-page",
+        _ => "g-bare",
+    };
+    html! { main class=(class) { ((state.view)()) } }
 }
 
 const PAGE_CSS: &str = include_str!("gallery.css");
@@ -120,9 +149,8 @@ fn document(
                 title { (title) " · chadcn" }
                 link rel="stylesheet" href={ "/assets/" (sheet) ".css" };
                 script src="/assets/gallery.js" defer {}
-                @if bare {
-                    style { (PreEscaped("*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}")) }
-                }
+                @if sheet == "neutral" { style { (PreEscaped(NEUTRAL_FONTS)) } }
+                @if bare { style { (PreEscaped(STILL)) } }
             }
             body data-state=(state) { (body) }
         }
@@ -163,11 +191,15 @@ fn overview(id: &str, sheet: &str, mode: &str) -> Html<String> {
                         (source(d.name, editor.as_deref()))
                         div class="g-states" {
                             @for state in STATES.iter().filter(|s| s.component == d.name) {
-                                figure class="g-state" {
-                                    figcaption {
-                                        a href={ "/c/" (d.name) "?state=" (state.name) "&theme=" (id) } { (state.name) }
+                                @let page = format!("/c/{}?state={}&theme={id}", d.name, state.name);
+                                @let own = frame(state);
+                                figure class=(own.map_or("g-state", |(tile, _)| tile)) data-state=(state.name) {
+                                    figcaption { a href=(page) { (state.name) } }
+                                    @if let Some((_, class)) = own {
+                                        iframe class=(class) src=(page) loading="lazy" inert title={ (d.name) " " (state.name) } {}
+                                    } @else {
+                                        div class="g-stage" { ((state.view)()) }
                                     }
-                                    div class="g-stage" { ((state.view)()) }
                                 }
                             }
                         }
@@ -205,7 +237,7 @@ async fn component(
             mode,
             true,
             state.name,
-            &html! { main class="g-bare" { ((state.view)()) } },
+            &stage(state),
         )
         .into_response(),
         _ => unknown(),
@@ -254,7 +286,10 @@ async fn asset(Path(name): Path<String>) -> Response {
     else {
         return unknown();
     };
-    let css = [sheet, &COMPONENTS.css, PAGE_CSS].concat();
+    let components = COMPONENTS
+        .css
+        .replace(":focus-visible", ":is(:focus-visible, .g-focused)");
+    let css = [sheet, &components, PAGE_CSS].concat();
     ([(header::CONTENT_TYPE, "text/css")], css).into_response()
 }
 
@@ -279,9 +314,82 @@ async fn main() -> std::io::Result<()> {
 
 #[cfg(test)]
 mod test {
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
     use chadcn_look::{Options, Page, find, inspect};
 
     use super::{STATES, index, router, source};
+
+    /// What each approved picture shows: both sides of the design, and a phone.
+    const APPROVED: [(&str, u32); 3] = [
+        ("neutral-light", 390),
+        ("neutral-light", 1440),
+        ("warm-dark", 1440),
+    ];
+
+    /// Every state against the picture the owner approved. What differs or is new stays in
+    /// `target/approval`; `scripts/approve.sh` takes it from there.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn every_state_looks_as_approved() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let gallery = format!("http://{}", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, router()).await });
+        let problems = tokio::task::spawn_blocking(move || {
+            let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+            let approved = root.join("tests/approved");
+            let out = root.join("../../target/approval");
+            let _ = std::fs::remove_dir_all(&out);
+            let mut left: BTreeSet<_> = std::fs::read_dir(&approved)
+                .into_iter()
+                .flatten()
+                .map(|file| file.unwrap().path())
+                .collect();
+            let mut page = Page::open(&find(None).unwrap()).unwrap();
+            let mut problems = Vec::new();
+            for state in STATES.iter() {
+                for (theme, width) in APPROVED {
+                    let address =
+                        format!("c/{}?state={}&theme={theme}", state.component, state.name);
+                    let name = address.replace(|c: char| !c.is_ascii_alphanumeric(), "-");
+                    let picture = approved.join(format!("{name}-{width}.png"));
+                    let known = left.remove(&picture);
+                    let mut options = Options::default();
+                    options.widths = vec![width];
+                    options.out.clone_from(&out);
+                    options.reference = known.then_some(picture);
+                    let url = format!("{gallery}/{address}");
+                    let report = inspect(&mut page, &url, &options).unwrap();
+                    match &report.views[0].difference {
+                        None => problems.push(format!("new: {address} {width}px")),
+                        Some(d) => {
+                            if let Some(region) = d.regions.first() {
+                                problems.push(format!(
+                                    "changed: {address} {width}px at {}; {}",
+                                    region.selector.as_deref().unwrap_or("the page"),
+                                    d.picture.display()
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+            problems.extend(
+                left.iter()
+                    .map(|p| format!("no such state: {}", p.display())),
+            );
+            problems
+        })
+        .await
+        .unwrap();
+        assert!(
+            problems.is_empty(),
+            "{} pictures are not as approved. Look at each in target/approval and show them \
+             to the owner; only they approve (scripts/approve.sh).\n{}",
+            problems.len(),
+            problems.join("\n")
+        );
+    }
 
     /// Every address of `/index.json` in a real browser, on a phone and on a desktop.
     #[tokio::test(flavor = "multi_thread")]
@@ -294,8 +402,11 @@ mod test {
             let mut options = Options::default();
             options.out = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/gallery-shots").into();
             let mut found = String::new();
-            for state in index()["states"].as_array().unwrap() {
-                let url = format!("{gallery}{}", state["url"].as_str().unwrap());
+            let index = index();
+            let states = index["states"].as_array().unwrap().iter();
+            let addresses = states.map(|state| state["url"].as_str().unwrap());
+            for address in addresses.chain(["/?theme=neutral-light"]) {
+                let url = format!("{gallery}{address}");
                 let report = inspect(&mut page, &url, &options).unwrap();
                 if report.has_findings() {
                     found.push_str(&report.to_text(false));

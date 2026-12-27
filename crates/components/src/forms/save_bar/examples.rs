@@ -11,7 +11,7 @@ pub(crate) const STATES: &[Example] = &[("dirty", save_dirty), ("error", save_er
 
 fn save_dirty() -> Markup {
     column(&html! {
-        form id="save-name-form" {
+        form id="save-name-form" class="g-column" {
             (Input::new(Label("Name"), "save-name").value("api"))
             (SaveBar::new(&["name"]).flag("data-dirty"))
         }
@@ -20,7 +20,7 @@ fn save_dirty() -> Markup {
 
 fn save_error() -> Markup {
     column(&html! {
-        form id="save-host-form" {
+        form id="save-host-form" class="g-column" {
             (Input::new(Label("SMTP host"), "save-host").value("mail.example.com"))
             (SaveBar::new(&["host"]).flag("data-dirty")
                 .error("The server could not connect to mail.example.com."))

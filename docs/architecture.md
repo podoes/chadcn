@@ -48,6 +48,30 @@ The rules are in `crates/look/src/audit.js`. Contrast is WCAG AA, a target must 
 test `look_has_no_findings_on_any_state` runs every gallery address through it, so a new
 state is checked too.
 
+## Approved pictures
+
+The rules above cannot tell that something looks wrong. So
+`crates/components/tests/approved` holds a picture of every state that the owner has
+approved: neutral light on a phone and on a desktop, and warm dark on a desktop. The test
+`every_state_looks_as_approved` fails when a state is new or no longer looks like its
+picture.
+
+```sh
+cargo test -p chadcn-components --example gallery every_state_looks_as_approved
+```
+
+After a change to a component:
+
+1. Run the test. It writes the new pictures, and a `-diff.png` with the changed pixels in
+   magenta, to `target/approval`.
+2. Open each picture it names. Fix what looks wrong.
+3. Show the owner the old and the new picture of each change.
+4. Only when the owner says yes, run `scripts/approve.sh <component>...` and commit the
+   pictures with the change.
+
+An agent never approves its own pictures. The pictures are taken with Chromium 159; another
+version may draw text differently and need a new approval.
+
 ## MCP and docs
 
 `chadcn mcp` speaks JSON-RPC over stdio for the app it starts in; paths must stay inside
@@ -75,7 +99,8 @@ fails when a build changes the tree.
    A test checks the last two.
 4. Classes start with `cn-<name>`; colours, corners and type come from tokens. Cover
    `forced-colors`; `base.css` already handles reduced motion.
-5. `examples.rs`: `pub(crate) const STATES: &[Example]`, the gallery's states.
+5. `examples.rs`: `pub(crate) const STATES: &[Example]`, the gallery's states. They need
+   approved pictures, see above.
 6. Tests in `tests/render.rs`, including the escaping test.
 
 ## Theme

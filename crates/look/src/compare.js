@@ -18,15 +18,27 @@ async (shot, reference) => {
   const TILE = 32;
   const columns = Math.ceil(width / TILE);
   const tiles = new Uint16Array(columns * Math.ceil(height / TILE));
-  let changed = 0;
+  const faint = new Uint16Array(tiles.length);
+  const deltas = new Uint8Array(width * height);
+  const tileOf = (x, y) => Math.floor(y / TILE) * columns + Math.floor(x / TILE);
   for (let y = 0, i = 0; y < height; y += 1) {
     for (let x = 0; x < width; x += 1, i += 4) {
       let delta = 0;
       for (let c = 0; c < 4; c += 1) delta = Math.max(delta, Math.abs(first.data[i + c] - second.data[i + c]));
-      // Antialiasing differs by a little everywhere text is.
-      if (delta > 24) {
+      deltas[i / 4] = delta;
+      if (delta > 2) faint[tileOf(x, y)] += 1;
+    }
+  }
+  let changed = 0;
+  for (let y = 0, i = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1, i += 4) {
+      const delta = deltas[i / 4];
+      const tile = tileOf(x, y);
+      // Antialiasing differs by a little everywhere text is; a little over a whole area is
+      // a tint that came or went.
+      if (delta > 24 || (delta > 2 && faint[tile] > (TILE * TILE) / 4)) {
         changed += 1;
-        tiles[Math.floor(y / TILE) * columns + Math.floor(x / TILE)] += 1;
+        tiles[tile] += 1;
         first.data.set([255, 0, 255, 255], i);
       } else {
         for (let c = 0; c < 3; c += 1) first.data[i + c] = first.data[i + c] * 0.35 + 160;
