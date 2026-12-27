@@ -25,7 +25,7 @@ use chadcn_components::field::{CopyField, SecretField};
 use chadcn_components::field::{Input, InputKind, PasswordField, SelectField, TextArea};
 use chadcn_components::file_drop::FileDrop;
 use chadcn_components::kbd::Kbd;
-use chadcn_components::key_value::KeyValue;
+use chadcn_components::key_value::{KeyValue, Layout};
 use chadcn_components::list_item::{List, ListItem};
 use chadcn_components::log_view::{Level, LogLine, LogView};
 use chadcn_components::menu::{Item, Menu};
@@ -811,6 +811,38 @@ fn the_shell_ties_its_menu_buttons_to_the_drawer_and_has_a_way_past_it() {
     );
     assert_eq!(html.matches("popovertarget=\"shell-drawer\"").count(), 2);
     assert!(!html.contains("<script>"), "{html}");
+}
+
+#[test]
+fn a_page_head_keeps_its_status_beside_the_title_and_out_of_it() {
+    let html = text(
+        &PageHead::new("edge-1")
+            .mark(html! { i {} })
+            .beside(html! { b { "Online" } }),
+    );
+    assert!(
+        html.contains("<div class=\"cn-page-mark\"><i></i></div>"),
+        "{html}"
+    );
+    assert!(html.contains(">edge-1</h1><b>Online</b></div>"), "{html}");
+    let bare = text(&PageHead::new("edge-1"));
+    assert!(
+        !bare.contains("cn-page-mark") && !bare.contains("cn-page-line"),
+        "{bare}"
+    );
+}
+
+#[test]
+fn a_fact_without_a_value_leaves_no_row() {
+    let html = text(
+        &KeyValue::new()
+            .layout(Layout::Above)
+            .maybe_row("Port", Some(html! { "8080" }))
+            .maybe_row("Digest", None),
+    );
+    assert!(html.contains("cn-kv-above"), "{html}");
+    assert_eq!(html.matches("<dt").count(), 1, "{html}");
+    assert!(!html.contains("Digest"), "{html}");
 }
 
 #[test]

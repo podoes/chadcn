@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use chadcn::Label;
+use chadcn::{Attributes, Label};
 use chadcn_components::field::SelectField;
 use chadcn_look::{Key, Page, find};
 use maud::Render;
@@ -66,4 +66,38 @@ fn a_select_keeps_its_name_and_can_be_chosen_from_with_the_keyboard() {
         )
         .unwrap();
     assert_eq!(state, json!(["us", true]));
+}
+
+#[test]
+fn the_arrow_stays_inside_a_select_made_narrower() {
+    let field = SelectField::new(Label("Environment"), "environment")
+        .option("", "All environments")
+        .class("narrow")
+        .render()
+        .into_string();
+    let parts = chadcn_components::PARTS
+        .iter()
+        .filter(|part| ["base", "icon", "field"].contains(&part.name));
+    let css: String = [chadcn_registry::catalog::theme("neutral").unwrap()]
+        .into_iter()
+        .chain(parts.map(|part| part.css))
+        .collect();
+    let file = Path::new(env!("CARGO_TARGET_TMPDIR")).join("narrow-select.html");
+    std::fs::write(
+        &file,
+        format!("<!doctype html><style>{css} .narrow {{ max-width: 300px; }}</style><body>{field}"),
+    )
+    .unwrap();
+
+    let mut page = Page::open(&find(None).unwrap()).unwrap();
+    page.viewport(800, 600, None).unwrap();
+    page.goto(&format!("file://{}", file.display())).unwrap();
+    let measured = page
+        .eval(
+            "(() => { const box = document.querySelector('select').getBoundingClientRect(); \
+             const arrow = document.querySelector('.cn-select > .cn-icon').getBoundingClientRect(); \
+             return [box.width, Math.round(box.right - arrow.right)]; })()",
+        )
+        .unwrap();
+    assert_eq!(measured, json!([300, 14]));
 }

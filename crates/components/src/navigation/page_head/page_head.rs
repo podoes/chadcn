@@ -31,6 +31,14 @@
 //! let head = PageHead::new("api").tabs(tabs.render());
 //! assert!(head.render().into_string().contains("cn-page-tabs"));
 //! ```
+//! ```
+//! use chadcn_components::badge::{Badge, Tone};
+//! use chadcn_components::page_head::PageHead;
+//! use maud::Render;
+//!
+//! let head = PageHead::new("edge-1").beside(Badge::new("Online").tone(Tone::Success).render());
+//! assert!(head.render().into_string().contains("</h1><span"));
+//! ```
 
 use chadcn::{Attributes, Attrs, Tag};
 use maud::{Markup, Render};
@@ -41,7 +49,9 @@ use maud::{Markup, Render};
 pub struct PageHead<'a> {
     title: &'a str,
     description: Option<&'a str>,
+    mark: Markup,
     eyebrow: Markup,
+    beside: Markup,
     lede: Markup,
     actions: Markup,
     tabs: Markup,
@@ -54,7 +64,9 @@ impl<'a> PageHead<'a> {
         Self {
             title,
             description: None,
+            mark: Markup::default(),
             eyebrow: Markup::default(),
+            beside: Markup::default(),
             lede: Markup::default(),
             actions: Markup::default(),
             tabs: Markup::default(),
@@ -65,6 +77,18 @@ impl<'a> PageHead<'a> {
     /// A sentence under the title.
     pub fn description(mut self, description: &'a str) -> Self {
         self.description = Some(description);
+        self
+    }
+
+    /// The logo or picture of what the page is about, before the title.
+    pub fn mark(mut self, mark: Markup) -> Self {
+        self.mark = mark;
+        self
+    }
+
+    /// What stands next to the title: a status, badges, a menu that switches the page.
+    pub fn beside(mut self, beside: Markup) -> Self {
+        self.beside = beside;
         self
     }
 
@@ -104,15 +128,28 @@ impl Render for PageHead<'_> {
         Tag::open(out, "header")
             .attr("data-ui", "page-head")
             .finish(&["cn-page-head"], &self.attrs);
-        out.push_str("<div class=\"cn-page-row\"><div class=\"cn-page-name\">");
+        out.push_str("<div class=\"cn-page-row\">");
+        if !self.mark.0.is_empty() {
+            out.push_str("<div class=\"cn-page-mark\">");
+            self.mark.render_to(out);
+            out.push_str("</div>");
+        }
+        out.push_str("<div class=\"cn-page-name\">");
         if !self.eyebrow.0.is_empty() {
             out.push_str("<p class=\"cn-page-eyebrow\">");
             self.eyebrow.render_to(out);
             out.push_str("</p>");
         }
+        if !self.beside.0.is_empty() {
+            out.push_str("<div class=\"cn-page-line\">");
+        }
         out.push_str("<h1 class=\"cn-page-title\">");
         self.title.render_to(out);
         out.push_str("</h1>");
+        if !self.beside.0.is_empty() {
+            self.beside.render_to(out);
+            out.push_str("</div>");
+        }
         if let Some(description) = self.description {
             out.push_str("<p class=\"cn-page-text\">");
             description.render_to(out);
