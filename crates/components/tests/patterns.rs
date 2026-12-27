@@ -148,7 +148,8 @@ fn menu_page() -> Markup {
     html! {
         (Menu::new(Id::new("actions"), Label("App actions"))
             .item(Item::button("Edit").opens(edit).attr("data-on:click", busy))
-            .item(Item::button("Move").opens(edit).disabled(true)))
+            .item(Item::button("Move").opens(edit).disabled(true))
+            .item(Item::button("Restart")))
         (Dialog::new(edit, "Edit app").body(html! { "Name" }))
     }
 }
@@ -782,6 +783,9 @@ fn a_menu_item_that_turns_busy_in_its_click_still_opens_its_dialog() {
     browser.eval(&click(1));
     assert_eq!(browser.eval(open), false);
     browser.eval("document.querySelector('#actions').hidePopover()");
+
+    browser.eval(&click(2));
+    assert_eq!(browser.0.console_errors(), Vec::<String>::new());
 
     browser.eval(&click(0));
     browser.until(open);

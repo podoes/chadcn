@@ -68,7 +68,7 @@
     const item = pressed(event);
     if (!item || off) return;
     const m = item.closest(".cn-menu");
-    const opener = item.getAttribute("command") === "show-modal" && document.getElementById(item.getAttribute("commandfor"));
+    const opener = item.getAttribute("command") === "show-modal" ? document.getElementById(item.getAttribute("commandfor")) : null;
     m.hidePopover();
     // The dialog would give focus back to a hidden item; give it to the menu's button.
     opener?.addEventListener("close", () => trigger(m)?.focus(), { once: true });
