@@ -29,7 +29,8 @@
 .cn-nav-link[aria-current="page"] > .cn-badge { background: var(--cn-surface); }
 .cn-nav-link > svg { flex: none; width: 18px; height: 18px; }
 .cn-nav-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.cn-nav-link > .cn-badge { flex: none; max-width: 50%; }
+.cn-nav-link > .cn-badge { flex: none; }
+.cn-nav-row:has(> .cn-nav-actions) > .cn-nav-link { padding-right: var(--cn-space-1); }
 .cn-nav-folder > summary { list-style: none; }
 .cn-nav-folder > summary::-webkit-details-marker { display: none; }
 .cn-nav-shut { display: flex; flex: none; }

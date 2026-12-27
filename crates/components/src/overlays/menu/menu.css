@@ -34,6 +34,10 @@
   white-space: nowrap;
   cursor: pointer;
 }
+/* When one item has an icon, the text of an item without one lines up with the others. */
+.cn-menu:has(> .cn-menu-item > .cn-icon:first-child) > .cn-menu-item:not(:has(> :first-child:not(.cn-menu-after))) {
+  padding-left: calc(11px + 1.15em + var(--cn-space-3));
+}
 .cn-menu-item:hover,
 .cn-menu-item:focus-visible { background: var(--cn-selected); color: var(--cn-ink-strong); }
 .cn-menu-item:focus-visible { outline-offset: -2px; }
